@@ -1,0 +1,1125 @@
+{% extends "base.html" %}
+{% block title %}Experiment {{ exp.exp_no }}: {{ exp.title }} | VirtualLab-SOM{% endblock %}
+
+{% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --lab-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --lab-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --lab-surface: #ffffff;
+    --lab-header-grad: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eef2ff 100%);
+    --lab-subtle: #f1f5f9;
+    --lab-rig-bg: #e2e8f0;
+    --lab-border: #cbd5e1;
+    --lab-border-strong: #94a3b8;
+    --lab-ink: #0f172a;
+    --lab-ink-label: #1e3a8a;
+    --lab-ink-secondary: #334155;
+    --lab-accent: #1d4ed8;
+    --lab-accent-hover: #1e40af;
+    --lab-accent-soft: #eff6ff;
+  }
+
+  .exp-header,
+  .glass-card,
+  .manual-card,
+  .manual-box,
+  .formula-box,
+  .result-banner,
+  .readout-bar,
+  .table-box,
+  .machine-step-panel,
+  .stage-btn,
+  .graph-link-btn,
+  .obs-table {
+    font-family: var(--lab-font-sans) !important;
+  }
+
+  .exp-badge,
+  .formula-box code,
+  .formula-box,
+  .readout-bar,
+  .power-pill {
+    font-family: var(--lab-font-mono) !important;
+  }
+
+  .exp-header {
+    background: var(--lab-header-grad) !important;
+    color: var(--lab-ink-secondary) !important;
+    border: 1px solid var(--lab-border) !important;
+    border-radius: 14px !important;
+    padding: 18px 22px !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .exp-header .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .exp-header .top-bar .lab-btn {
+    background: #ffffff !important;
+    color: var(--lab-ink-label) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+
+  .exp-header .top-bar .lab-btn:hover {
+    background: var(--lab-accent-soft) !important;
+    border-color: var(--lab-accent) !important;
+  }
+
+  .exp-header .exp-badge {
+    background: #dbeafe !important;
+    color: #1e3a8a !important;
+    border: 1px solid #93c5fd !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    padding: 4px 12px !important;
+    border-radius: 999px !important;
+    letter-spacing: 0.02em;
+  }
+
+  .exp-header h1 {
+    color: var(--lab-ink) !important;
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+    margin: 2px 0 6px !important;
+  }
+
+  .exp-header p {
+    color: var(--lab-ink-secondary) !important;
+    font-size: 0.94rem !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+  }
+
+  .glass-card,
+  .manual-card,
+  .manual-box,
+  .formula-box,
+  .result-banner,
+  .readout-bar,
+  .table-box {
+    background: var(--lab-surface) !important;
+    color: var(--lab-ink-secondary) !important;
+    border-color: var(--lab-border) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  .glass-card h2,
+  .manual-card h2,
+  .manual-box h3,
+  .readout-bar strong {
+    color: var(--lab-ink) !important;
+    font-weight: 700 !important;
+  }
+
+  .glass-card label,
+  .glass-card .control-label,
+  .glass-card .field-label,
+  .manual-card-sub,
+  .readout-bar span {
+    color: var(--lab-ink-label) !important;
+    font-weight: 600 !important;
+  }
+
+  .manual-box p,
+  .manual-box li,
+  .glass-card small,
+  .glass-card .hint,
+  .glass-card .val-label,
+  .glass-card .slider-val {
+    color: var(--lab-ink-secondary) !important;
+  }
+
+  .glass-card select,
+  .glass-card input[type="number"],
+  .glass-card input[type="text"] {
+    background: #ffffff !important;
+    color: var(--lab-ink) !important;
+    border-color: var(--lab-border-strong) !important;
+    font-family: var(--lab-font-sans) !important;
+  }
+
+  .btn-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  #resetExpBtn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: var(--lab-subtle) !important;
+    color: var(--lab-ink) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    font-weight: 700;
+  }
+
+  #resetExpBtn:hover {
+    background: #e2e8f0 !important;
+  }
+
+  .exp-rig-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .graph-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #ffffff;
+    background: var(--lab-accent);
+    border: 1px solid var(--lab-accent-hover);
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .graph-link-btn:hover {
+    transform: translateY(-1px);
+    background: var(--lab-accent-hover);
+  }
+
+  .exp-rig-panel .rig-box {
+    position: relative;
+    width: 100%;
+    min-height: 430px;
+    height: 430px;
+    border-radius: 10px;
+    border: 1px solid var(--lab-border-strong);
+    background: var(--lab-rig-bg);
+    overflow: hidden;
+  }
+
+  .exp-rig-panel #machineCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: var(--lab-rig-bg);
+  }
+
+  .exp-rig-panel .graph-box {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 900px;
+    height: 460px;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .machine-step-panel {
+    margin: 14px 0 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--lab-subtle);
+    border: 1px solid var(--lab-border);
+  }
+
+  .machine-step-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--lab-ink);
+    margin-bottom: 10px;
+  }
+
+  .power-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .power-pill.is-on {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+  }
+
+  .stage-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stage-btn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--lab-border-strong);
+    background: #ffffff;
+    color: var(--lab-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+  }
+
+  .stage-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--lab-subtle);
+  }
+
+  .stage-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .stage-btn.power-on.active {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+
+  .stage-btn.mount-btn.active {
+    background: var(--lab-accent-soft);
+    border-color: var(--lab-accent);
+    color: #1e3a8a;
+  }
+
+  .stage-btn.unmount-btn:not(:disabled) {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+
+  .stage-btn.power-off:not(:disabled) {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+
+  .obs-table th,
+  .obs-table th * {
+    background: var(--lab-subtle) !important;
+    color: var(--lab-ink) !important;
+    border-color: var(--lab-border) !important;
+  }
+
+  .obs-table td,
+  .obs-table td * {
+    color: var(--lab-ink-secondary) !important;
+    border-color: var(--lab-border) !important;
+  }
+
+  .rig-locked-overlay {
+    filter: saturate(0.75) brightness(0.96);
+    transition: filter 0.2s ease;
+  }
+
+  @media (max-width: 768px) {
+    .exp-rig-panel .rig-box {
+      min-height: 320px;
+      height: 320px;
+    }
+    .stage-btn-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="exp-header">
+  <div class="top-bar">
+    <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
+    <span class="exp-badge">{{ exp.code }} &bull; {{ exp.manual_page }}</span>
+  </div>
+  <h1>Experiment {{ exp.exp_no }}: {{ exp.title }}</h1>
+  <p>{{ exp.description }}</p>
+</div>
+
+<div class="glass-card manual-card">
+  <div class="manual-card-head">
+    <h2>SSIT Lab Manual Sheet (22ME404)</h2>
+    <span class="manual-card-sub">Dept. of Mechanical Engineering, SSIT Tumakuru</span>
+  </div>
+  <div class="manual-grid">
+    <div class="manual-box">
+      <h3>Aim</h3>
+      <p>{% block aim %}{% endblock %}</p>
+    </div>
+    <div class="manual-box">
+      <h3>Apparatus</h3>
+      <p>{% block apparatus %}{% endblock %}</p>
+    </div>
+    <div class="manual-box">
+      <h3>Theory &amp; Key Formula</h3>
+      <p>{% block theory %}{% endblock %}</p>
+    </div>
+    <div class="manual-box">
+      <h3>Procedure</h3>
+      <ol>{% block procedure %}{% endblock %}</ol>
+    </div>
+  </div>
+</div>
+
+<div class="lab-grid">
+  <div class="glass-card">
+    <h2>1. Controls &amp; Observations</h2>
+    <div class="formula-box">{% block formula_box %}{% endblock %}</div>
+    {% block controls %}{% endblock %}
+
+    <div class="machine-step-panel" id="machineStepPanel">
+      <div class="machine-step-status">
+        <span id="rigStageText">Step 1: Turn On Machine</span>
+        <span id="powerBadge" class="power-pill">● Machine OFF</span>
+      </div>
+      <div class="stage-btn-grid">
+        <button type="button" id="turnOnBtn" class="stage-btn power-on">1. Turn On Machine</button>
+        <button type="button" id="mountBtn" class="stage-btn mount-btn" disabled>2. Mount Specimen</button>
+        <button type="button" id="unmountBtn" class="stage-btn unmount-btn" disabled>Unmount Specimen</button>
+        <button type="button" id="turnOffBtn" class="stage-btn power-off" disabled>Turn Off Machine</button>
+      </div>
+    </div>
+
+    <div class="btn-row" id="expActionRow">
+      <button type="button" id="runExpBtn" class="lab-btn primary" disabled>Run Test &amp; Plot</button>
+      <button type="button" id="resetExpBtn" class="lab-btn">Reset</button>
+    </div>
+    <div id="expBanner" class="result-banner">{% block initial_banner %}Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong> before running a trial.{% endblock %}</div>
+  </div>
+
+  <div class="glass-card exp-rig-panel">
+    <div class="panel-head-row">
+      <h2>2. Live Machine Simulation &amp; Tabulation</h2>
+      <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
+        Open Graph Page &rarr;
+      </a>
+    </div>
+    <div class="rig-box" id="rigBoxWrapper">
+      <canvas id="machineCanvas"></canvas>
+    </div>
+    <div class="readout-bar" id="expReadout"></div>
+    <div class="graph-box" aria-hidden="true">
+      <canvas id="expChart"></canvas>
+    </div>
+    <div class="table-box">
+      <table class="obs-table">
+        <thead><tr>{% block table_headers %}{% endblock %}</tr></thead>
+        <tbody id="expTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  if (!Array.prototype.findLastIndex) {
+    Array.prototype.findLastIndex = function (pred) {
+      for (let i = this.length - 1; i >= 0; i--) {
+        if (pred(this[i], i, this)) return i;
+      }
+      return -1;
+    };
+  }
+
+  const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
+
+  function syncGraphPayloadToStorage(chartInstance) {
+    try {
+      const scales = (chartInstance && chartInstance.options && chartInstance.options.scales) || {};
+      const xTitle = (scales.x && scales.x.title && scales.x.title.text) || "";
+      const yTitle = (scales.y && scales.y.title && scales.y.title.text) || "";
+      const ySuggestedMax = (scales.y && scales.y.suggestedMax) || null;
+      const readoutEl = document.getElementById("expReadout");
+      const theadEl = document.querySelector(".obs-table thead");
+      const tbodyEl = document.getElementById("expTbody");
+
+      const rawDatasets = (chartInstance && chartInstance.data && chartInstance.data.datasets) || [];
+      const cleanDatasets = rawDatasets.map((ds) => ({
+        label: ds.label || "Series",
+        data: Array.isArray(ds.data) ? ds.data.slice() : [],
+        borderColor: ds.borderColor || "#1d4ed8",
+        backgroundColor: ds.backgroundColor || "rgba(29,78,216,0.12)",
+        pointBackgroundColor: ds.pointBackgroundColor || "#ea580c",
+        pointBorderColor: ds.pointBorderColor || "#ffffff",
+        pointRadius: Array.isArray(ds.pointRadius) ? ds.pointRadius.slice() : (ds.pointRadius ?? 3),
+        borderWidth: ds.borderWidth || 3,
+        fill: ds.fill !== undefined ? ds.fill : true,
+        tension: ds.tension !== undefined ? ds.tension : 0.25
+      }));
+
+      const payload = {
+        chartType: (chartInstance && chartInstance.config && chartInstance.config.type) || "line",
+        labels: (chartInstance && chartInstance.data && Array.isArray(chartInstance.data.labels))
+          ? chartInstance.data.labels.slice()
+          : [],
+        datasets: cleanDatasets,
+        xTitle,
+        yTitle,
+        ySuggestedMax,
+        readoutText: readoutEl ? readoutEl.innerText.replace(/\s+/g, " ").trim() : "",
+        theadHTML: theadEl ? theadEl.innerHTML : "",
+        tbodyHTML: tbodyEl ? tbodyEl.innerHTML : ""
+      };
+
+      sessionStorage.setItem(GRAPH_STORAGE_KEY, JSON.stringify(payload));
+    } catch (err) {
+      // Ignore storage errors
+    }
+  }
+
+  function wrapChartInstanceForSync(instance) {
+    if (!instance || instance.__graphSyncWrapped) return instance;
+    instance.__graphSyncWrapped = true;
+    const origUpdate = instance.update.bind(instance);
+    instance.update = function (...args) {
+      const res = origUpdate(...args);
+      syncGraphPayloadToStorage(instance);
+      return res;
+    };
+    return instance;
+  }
+
+  function installChartSyncHook() {
+    if (!window.Chart || window.Chart.__somSyncInstalled) return;
+    const NativeChart = window.Chart;
+
+    function SyncedChart(ctx, cfg) {
+      const inst = new NativeChart(ctx, cfg);
+      wrapChartInstanceForSync(inst);
+      syncGraphPayloadToStorage(inst);
+      return inst;
+    }
+
+    Object.setPrototypeOf(SyncedChart, NativeChart);
+    SyncedChart.prototype = NativeChart.prototype;
+    SyncedChart.register = NativeChart.register ? NativeChart.register.bind(NativeChart) : undefined;
+    SyncedChart.unregister = NativeChart.unregister ? NativeChart.unregister.bind(NativeChart) : undefined;
+    SyncedChart.getChart = NativeChart.getChart ? NativeChart.getChart.bind(NativeChart) : undefined;
+    SyncedChart.__somSyncInstalled = true;
+    window.Chart = SyncedChart;
+  }
+
+  if (typeof window.Chart !== "function") {
+    window.Chart = function (ctx, cfg) {
+      const canvas = ctx.canvas;
+      this.config = cfg;
+      this.data = cfg.data;
+      this.options = cfg.options || {};
+      this.update = () => {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(240, rect.width || 500);
+        const h = Math.max(160, rect.height || 240);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const c = canvas.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.clearRect(0, 0, w, h);
+
+        const padL = 52, padR = 20, padT = 22, padB = 36;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        c.strokeStyle = "#94a3b8";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(padL, padT);
+        c.lineTo(padL, padT + plotH);
+        c.lineTo(padL + plotW, padT + plotH);
+        c.stroke();
+
+        const seriesList = this.data.datasets || [];
+        let maxY = 1;
+        seriesList.forEach((ds) => {
+          (ds.data || []).forEach((v) => {
+            if (typeof v === "number" && !Number.isNaN(v) && v > maxY) maxY = v;
+          });
+        });
+
+        seriesList.forEach((ds) => {
+          const pts = ds.data || [];
+          if (!pts.length) return;
+          c.strokeStyle = ds.borderColor || "#1d4ed8";
+          c.lineWidth = 2.5;
+          c.beginPath();
+          let started = false;
+          pts.forEach((v, idx) => {
+            if (typeof v !== "number" || Number.isNaN(v)) {
+              started = false;
+              return;
+            }
+            const x = padL + (pts.length === 1 ? 0 : (idx / (pts.length - 1)) * plotW);
+            const y = padT + plotH - (v / maxY) * plotH;
+            if (!started) { c.moveTo(x, y); started = true; }
+            else { c.lineTo(x, y); }
+          });
+          c.stroke();
+        });
+        syncGraphPayloadToStorage(this);
+      };
+    };
+  }
+  installChartSyncHook();
+
+  // Auto-add Copper metal option to Material dropdowns & expose Copper properties
+  (function injectCopperMaterial() {
+    const COPPER_OPTION_TEXT = "Copper (E = 115 GPa, Yield = 120 MPa, UTS = 220 MPa)";
+    const COPPER_PROPS = {
+      name: "Copper",
+      E_GPa: 115,
+      yield_MPa: 120,
+      uts_MPa: 220,
+      sigma_y: 120,
+      sigma_uts: 220,
+      shear_MPa: 140,
+      tau_max: 140,
+      G_GPa: 44,
+      bhn: 65,
+      rhn_b: 35,
+      elongation_pct: 38,
+      color: "#d97706"
+    };
+
+    window.SOM_COPPER_MATERIAL = COPPER_PROPS;
+
+    function ensureCopperInMaterialsObj() {
+      if (!window.MATERIALS || typeof window.MATERIALS !== "object") return;
+      if (Array.isArray(window.MATERIALS)) {
+        const exists = window.MATERIALS.some((m) =>
+          m && (m.key === "copper" || m.id === "copper" || /copper/i.test(m.name || ""))
+        );
+        if (!exists) {
+          window.MATERIALS.push({ key: "copper", id: "copper", ...COPPER_PROPS });
+        }
+      } else if (!window.MATERIALS.copper) {
+        window.MATERIALS.copper = { ...COPPER_PROPS };
+      }
+    }
+
+    function addCopperToSelects() {
+      ensureCopperInMaterialsObj();
+      const selects = document.querySelectorAll("select");
+      selects.forEach((sel) => {
+        const labelText = (
+          (sel.id || "") + " " +
+          (sel.name || "") + " " +
+          (sel.parentElement ? sel.parentElement.textContent : "")
+        ).toLowerCase();
+
+        const hasMaterialOptions = Array.from(sel.options || []).some((opt) =>
+          /steel|aluminum|aluminium|brass/i.test(opt.textContent || "")
+        );
+
+        if (!labelText.includes("material") && !hasMaterialOptions) return;
+
+        const alreadyHasCopper = Array.from(sel.options || []).some((opt) =>
+          /copper/i.test((opt.value || "") + " " + (opt.textContent || ""))
+        );
+        if (!alreadyHasCopper) {
+          const opt = document.createElement("option");
+          opt.value = "copper";
+          opt.textContent = COPPER_OPTION_TEXT;
+          opt.dataset.eGpa = String(COPPER_PROPS.E_GPa);
+          opt.dataset.yieldMpa = String(COPPER_PROPS.yield_MPa);
+          opt.dataset.utsMpa = String(COPPER_PROPS.uts_MPa);
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    addCopperToSelects();
+    window.addEventListener("DOMContentLoaded", addCopperToSelects);
+    window.addEventListener("load", () => {
+      addCopperToSelects();
+      setTimeout(addCopperToSelects, 100);
+    });
+  })();
+
+  // Machine Power, Specimen Mount/Unmount Workflow & Dynamic Jaw Travel
+  (function setupMachineWorkflow() {
+    const RIG_BG = "#e2e8f0";
+    let machineOn = false;
+    let specimenMounted = false;
+    let mountProgress = 0; // 0 = on tray & jaw empty, 1 = fitted in jaw
+    let isAnimatingMount = false;
+    let mountAnimFrame = null;
+
+    const turnOnBtn = document.getElementById("turnOnBtn");
+    const mountBtn = document.getElementById("mountBtn");
+    const unmountBtn = document.getElementById("unmountBtn");
+    const turnOffBtn = document.getElementById("turnOffBtn");
+    const runBtn = document.getElementById("runExpBtn");
+    const resetBtn = document.getElementById("resetExpBtn");
+    const powerBadge = document.getElementById("powerBadge");
+    const rigStageText = document.getElementById("rigStageText");
+    const bannerEl = document.getElementById("expBanner");
+    const rigWrapper = document.getElementById("rigBoxWrapper");
+    const mCanvas = document.getElementById("machineCanvas");
+
+    function ensureResetButtonVisible() {
+      const actionRow = document.getElementById("expActionRow");
+      let btn = document.getElementById("resetExpBtn");
+      if (!btn && actionRow) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "resetExpBtn";
+        btn.className = "lab-btn";
+        btn.textContent = "Reset";
+        actionRow.appendChild(btn);
+      }
+      if (btn) {
+        btn.style.display = "inline-flex";
+        btn.style.visibility = "visible";
+        btn.style.opacity = "1";
+        btn.disabled = false;
+      }
+      return btn;
+    }
+
+    function isCopperSelected() {
+      const selects = document.querySelectorAll("select");
+      for (const sel of selects) {
+        const val = (sel.value || "").toLowerCase();
+        const txt = (sel.options[sel.selectedIndex]?.textContent || "").toLowerCase();
+        if (val.includes("copper") || txt.includes("copper")) return true;
+      }
+      return false;
+    }
+
+    function getTestMotionState() {
+      let progressRatio = 0;
+      const rangeInputs = document.querySelectorAll('input[type="range"]');
+      rangeInputs.forEach((inp) => {
+        const idOrLabel = (
+          (inp.id || "") + " " +
+          (inp.name || "") + " " +
+          (inp.parentElement ? inp.parentElement.textContent : "")
+        ).toLowerCase();
+        const min = parseFloat(inp.min || "0");
+        const max = parseFloat(inp.max || "100");
+        const val = parseFloat(inp.value || "0");
+        if (idOrLabel.includes("progress") && max > min) {
+          progressRatio = Math.max(0, Math.min(1, (val - min) / (max - min)));
+        }
+      });
+
+      const readoutText = (document.getElementById("expReadout")?.textContent || "").toLowerCase();
+      const slug = "{{ exp.slug }}";
+      const isCompression =
+        slug === "compression" ||
+        slug === "brinell" ||
+        slug === "rockwell" ||
+        readoutText.includes("barreling") ||
+        readoutText.includes("shortening");
+
+      return { progressRatio, isCompression };
+    }
+
+    function renderHydraulicsAndMount() {
+      if (!mCanvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const cw = mCanvas.width / dpr;
+      const ch = mCanvas.height / dpr;
+      if (cw <= 0 || ch <= 0) return;
+
+      const ctx = mCanvas.getContext("2d");
+      if (!ctx) return;
+
+      const cx = cw / 2;
+      const cy = ch / 2 + 8;
+      const copperMode = isCopperSelected();
+
+      const { progressRatio, isCompression } = getTestMotionState();
+      const travel = specimenMounted ? progressRatio * 14 : 0;
+      const upperOffsetY = isCompression ? travel * 0.85 : -travel;
+      const lowerOffsetY = isCompression ? -travel * 0.35 : travel * 0.65;
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Upper Hydraulic Actuator Barrel + Piston Rod + Moving Jaw/Platen
+      const upperBarrelY = cy - 116 + upperOffsetY * 0.45;
+      const upperRodY = upperBarrelY + 34;
+      const upperJawY = cy - 46 + upperOffsetY;
+
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(cx - 24, upperBarrelY, 48, 34);
+      ctx.strokeRect(cx - 24, upperBarrelY, 48, 34);
+
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(cx - 8, upperRodY, 16, Math.max(12, upperJawY - upperRodY));
+      ctx.fillStyle = "#ea580c";
+      ctx.fillRect(cx - 12, upperRodY - 2, 24, 4);
+
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(cx - 36, upperJawY, 72, 10);
+
+      // Lower Hydraulic Ram Barrel + Piston Rod + Moving Jaw/Platen
+      const lowerJawY = cy + 36 + lowerOffsetY;
+      const lowerRodEndY = cy + 80 + lowerOffsetY * 0.45;
+
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(cx - 36, lowerJawY, 72, 10);
+
+      ctx.fillStyle = "#ea580c";
+      ctx.fillRect(cx - 12, lowerRodEndY - 2, 24, 4);
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(cx - 8, lowerJawY + 10, 16, Math.max(12, lowerRodEndY - (lowerJawY + 10)));
+
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = "#0f172a";
+      ctx.fillRect(cx - 24, lowerRodEndY, 48, 36);
+      ctx.strokeRect(cx - 24, lowerRodEndY, 48, 36);
+
+      // Keep jaw gap empty until the specimen actually reaches the center jaw
+      if (!specimenMounted && (!isAnimatingMount || mountProgress < 0.96)) {
+        ctx.fillStyle = RIG_BG;
+        ctx.fillRect(cx - 12, cy - 28, 24, 56);
+      }
+
+      if (mountProgress < 0.999) {
+        const leftTrayX = Math.max(46, cx - 185);
+        const trayY = cy + 68;
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(leftTrayX - 24, trayY, 48, 8);
+        ctx.strokeRect(leftTrayX - 24, trayY, 48, 8);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "bold 9px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("TRAY", leftTrayX, trayY + 20);
+
+        if (machineOn || isAnimatingMount) {
+          const startX = leftTrayX;
+          const startY = trayY - 26;
+          const endX = cx;
+          const endY = cy;
+
+          const curX = startX + (endX - startX) * mountProgress;
+          const curY = startY + (endY - startY) * mountProgress;
+
+          const specW = 12;
+          const specH = 50;
+          ctx.fillStyle = copperMode ? "#d97706" : "#94a3b8";
+          ctx.fillRect(curX - specW / 2, curY - specH / 2, specW, specH);
+          ctx.strokeStyle = copperMode ? "#78350f" : "#1e293b";
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(curX - specW / 2, curY - specH / 2, specW, specH);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 9px sans-serif";
+          ctx.fillText(
+            isAnimatingMount
+              ? (mountProgress > 0.5 ? "FITTING IN JAW..." : "MOVING TO JAW...")
+              : (copperMode ? "CU SPECIMEN" : "SPECIMEN"),
+            curX,
+            curY - specH / 2 - 7
+          );
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function hookRefreshOnce() {
+      if (typeof window.refresh !== "function" || window.refresh.__hydraulicsHooked) return;
+      const origRefresh = window.refresh;
+      const wrapped = function (...args) {
+        const res = origRefresh.apply(this, args);
+        renderHydraulicsAndMount();
+        return res;
+      };
+      wrapped.__hydraulicsHooked = true;
+      window.refresh = wrapped;
+    }
+
+    function applyWorkflowUI() {
+      hookRefreshOnce();
+      ensureResetButtonVisible();
+
+      if (powerBadge) {
+        powerBadge.textContent = machineOn
+          ? (specimenMounted ? "● Machine ON • Fitted in Jaw" : "● Machine ON • Jaw Empty")
+          : "● Machine OFF";
+        powerBadge.classList.toggle("is-on", machineOn);
+      }
+
+      if (rigStageText) {
+        if (!machineOn) {
+          rigStageText.textContent = "Step 1: Turn On Machine";
+        } else if (isAnimatingMount) {
+          rigStageText.textContent = mountProgress >= 0.5
+            ? "Fitting Specimen into Jaw..."
+            : "Unmounting Specimen to Tray...";
+        } else if (!specimenMounted) {
+          rigStageText.textContent = "Step 2: Click Mount Specimen";
+        } else {
+          rigStageText.textContent = "Specimen Fitted in Jaw — Ready";
+        }
+      }
+
+      if (turnOnBtn) {
+        turnOnBtn.disabled = machineOn || isAnimatingMount;
+        turnOnBtn.classList.toggle("active", machineOn);
+      }
+
+      if (mountBtn) {
+        mountBtn.disabled = !machineOn || specimenMounted || isAnimatingMount;
+        mountBtn.classList.toggle("active", machineOn && specimenMounted && !isAnimatingMount);
+      }
+
+      if (unmountBtn) {
+        unmountBtn.disabled = !machineOn || !specimenMounted || isAnimatingMount;
+      }
+
+      if (turnOffBtn) {
+        turnOffBtn.disabled = !machineOn || isAnimatingMount;
+      }
+
+      if (rigWrapper) {
+        rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
+      }
+
+      if (runBtn) {
+        const canRun = machineOn && specimenMounted && !isAnimatingMount;
+        if (!canRun) {
+          runBtn.disabled = true;
+        } else if (typeof updateButtonLabel === "function") {
+          updateButtonLabel();
+        } else {
+          runBtn.disabled = false;
+        }
+      }
+    }
+
+    function animateMountProgress(targetProgress, finalMountedState, msgAfter) {
+      if (mountAnimFrame) cancelAnimationFrame(mountAnimFrame);
+      isAnimatingMount = true;
+      if (!finalMountedState) {
+        specimenMounted = false;
+      }
+      const startVal = mountProgress;
+      const duration = 1600;
+      const startTime = performance.now();
+      applyWorkflowUI();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        mountProgress = startVal + (targetProgress - startVal) * eased;
+
+        if (typeof window.refresh === "function") {
+          window.refresh(false);
+        } else {
+          renderHydraulicsAndMount();
+        }
+
+        if (t < 1) {
+          mountAnimFrame = requestAnimationFrame(step);
+        } else {
+          mountProgress = targetProgress;
+          isAnimatingMount = false;
+          specimenMounted = finalMountedState;
+          mountAnimFrame = null;
+          if (typeof window.refresh === "function") {
+            window.refresh(false);
+          } else {
+            renderHydraulicsAndMount();
+          }
+          if (bannerEl && msgAfter) bannerEl.innerHTML = msgAfter;
+          applyWorkflowUI();
+        }
+      }
+
+      mountAnimFrame = requestAnimationFrame(step);
+    }
+
+    document.addEventListener("change", (ev) => {
+      const target = ev.target;
+      if (!target || target.tagName !== "SELECT") return;
+      if (mountAnimFrame) {
+        cancelAnimationFrame(mountAnimFrame);
+        mountAnimFrame = null;
+      }
+      isAnimatingMount = false;
+      if (machineOn) {
+        mountProgress = specimenMounted ? 1 : 0;
+      }
+      applyWorkflowUI();
+      if (typeof window.refresh === "function") window.refresh(false);
+      else renderHydraulicsAndMount();
+    });
+
+    if (turnOnBtn) {
+      turnOnBtn.addEventListener("click", () => {
+        if (mountAnimFrame) {
+          cancelAnimationFrame(mountAnimFrame);
+          mountAnimFrame = null;
+        }
+        isAnimatingMount = false;
+        machineOn = true;
+        specimenMounted = false;
+        mountProgress = 0;
+        if (bannerEl) {
+          bannerEl.innerHTML = "Hydraulic rig <strong>ON</strong>. Click <strong>2. Mount Specimen</strong> to move it into the jaws.";
+        }
+        applyWorkflowUI();
+        if (typeof window.refresh === "function") window.refresh(false);
+        else renderHydraulicsAndMount();
+      });
+    }
+
+    if (mountBtn) {
+      mountBtn.addEventListener("click", () => {
+        if (!machineOn || specimenMounted || isAnimatingMount) return;
+        if (bannerEl) {
+          bannerEl.innerHTML = "Moving specimen from tray to jaw...";
+        }
+        animateMountProgress(
+          1,
+          true,
+          "Specimen <strong>fitted in jaw</strong>. Click <strong>Run Trial</strong> to test or <strong>Unmount Specimen</strong> to release it."
+        );
+      });
+    }
+
+    if (unmountBtn) {
+      unmountBtn.addEventListener("click", () => {
+        if (!machineOn || !specimenMounted || isAnimatingMount) return;
+        if (bannerEl) {
+          bannerEl.innerHTML = "Releasing specimen back to tray...";
+        }
+        animateMountProgress(
+          0,
+          false,
+          "Specimen <strong>unmounted</strong> and returned to the tray. Click <strong>2. Mount Specimen</strong> to mount again."
+        );
+      });
+    }
+
+    if (turnOffBtn) {
+      turnOffBtn.addEventListener("click", () => {
+        if (mountAnimFrame) {
+          cancelAnimationFrame(mountAnimFrame);
+          mountAnimFrame = null;
+        }
+        isAnimatingMount = false;
+        machineOn = false;
+        specimenMounted = false;
+        mountProgress = 0;
+        if (bannerEl) {
+          bannerEl.innerHTML = "Hydraulic rig powered <strong>OFF</strong>. Click <strong>1. Turn On Machine</strong> to start again.";
+        }
+        applyWorkflowUI();
+        if (typeof window.refresh === "function") window.refresh(false);
+        else renderHydraulicsAndMount();
+      });
+    }
+
+    function handleResetAction() {
+      if (mountAnimFrame) {
+        cancelAnimationFrame(mountAnimFrame);
+        mountAnimFrame = null;
+      }
+      isAnimatingMount = false;
+      machineOn = false;
+      specimenMounted = false;
+      mountProgress = 0;
+
+      const progressSliders = document.querySelectorAll('input[type="range"]');
+      progressSliders.forEach((inp) => {
+        const min = parseFloat(inp.min || "0");
+        if (!Number.isNaN(min)) inp.value = String(min);
+      });
+
+      if (bannerEl) {
+        bannerEl.innerHTML = "Reset complete. Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong> before running a trial.";
+      }
+
+      setTimeout(() => {
+        applyWorkflowUI();
+        if (typeof window.refresh === "function") window.refresh(false);
+        else renderHydraulicsAndMount();
+      }, 0);
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", handleResetAction);
+    }
+
+    const observer = new MutationObserver(() => {
+      ensureResetButtonVisible();
+      if (!machineOn || !specimenMounted || isAnimatingMount) {
+        if (runBtn && !runBtn.disabled) runBtn.disabled = true;
+      }
+    });
+    if (runBtn) {
+      observer.observe(runBtn, { attributes: true, attributeFilter: ["disabled"] });
+    }
+    const actionRow = document.getElementById("expActionRow");
+    if (actionRow) {
+      observer.observe(actionRow, { childList: true, subtree: true });
+    }
+
+    window.addEventListener("load", () => {
+      hookRefreshOnce();
+      applyWorkflowUI();
+      if (typeof window.refresh === "function") window.refresh(false);
+      else renderHydraulicsAndMount();
+      setTimeout(() => {
+        hookRefreshOnce();
+        applyWorkflowUI();
+        if (typeof window.refresh === "function") window.refresh(false);
+        else renderHydraulicsAndMount();
+      }, 150);
+    });
+    applyWorkflowUI();
+  })();
+</script>
+<script
+  src="https://cdn.jsdelivr.net/npm/chart.js"
+  onload="installChartSyncHook(); if (typeof refresh === 'function') refresh(false);">
+</script>
+{% block exp_script %}{% endblock %}
+{% endblock %}

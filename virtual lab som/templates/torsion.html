@@ -1,0 +1,1392 @@
+{% extends "_exp_base.html" %}
+{% block title %}Experiment {{ exp.exp_no }}: {{ exp.title }} | VirtualLab-SOM{% endblock %}
+
+{% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --lab-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --lab-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --lab-surface: #ffffff;
+    --lab-header-grad: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eef2ff 100%);
+    --lab-subtle: #f1f5f9;
+    --lab-rig-bg: #e2e8f0;
+    --lab-border: #cbd5e1;
+    --lab-border-strong: #94a3b8;
+    --lab-ink: #0f172a;
+    --lab-ink-label: #1e3a8a;
+    --lab-ink-secondary: #334155;
+    --lab-accent: #1d4ed8;
+    --lab-accent-hover: #1e40af;
+    --lab-accent-soft: #eff6ff;
+  }
+
+  .exp-header,
+  .glass-card,
+  .manual-card,
+  .manual-box,
+  .formula-box,
+  .result-banner,
+  .readout-bar,
+  .table-box,
+  .machine-step-panel,
+  .stage-btn,
+  .graph-link-btn,
+  .obs-table {
+    font-family: var(--lab-font-sans) !important;
+  }
+
+  .exp-badge,
+  .formula-box,
+  .readout-bar,
+  .power-pill {
+    font-family: var(--lab-font-mono) !important;
+  }
+
+  .exp-header {
+    background: var(--lab-header-grad) !important;
+    color: var(--lab-ink-secondary) !important;
+    border: 1px solid var(--lab-border) !important;
+    border-radius: 14px !important;
+    padding: 18px 22px !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .exp-header .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .exp-header .top-bar .lab-btn {
+    background: #ffffff !important;
+    color: var(--lab-ink-label) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+
+  .exp-header .top-bar .lab-btn:hover {
+    background: var(--lab-accent-soft) !important;
+    border-color: var(--lab-accent) !important;
+  }
+
+  .exp-header .exp-badge {
+    background: #dbeafe !important;
+    color: #1e3a8a !important;
+    border: 1px solid #93c5fd !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    padding: 4px 12px !important;
+    border-radius: 999px !important;
+    letter-spacing: 0.02em;
+  }
+
+  .exp-header h1 {
+    color: var(--lab-ink) !important;
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+    margin: 2px 0 6px !important;
+  }
+
+  .exp-header p {
+    color: var(--lab-ink-secondary) !important;
+    font-size: 0.94rem !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+  }
+
+  .glass-card,
+  .manual-card,
+  .manual-box,
+  .formula-box,
+  .result-banner,
+  .readout-bar,
+  .table-box {
+    background: var(--lab-surface) !important;
+    color: var(--lab-ink-secondary) !important;
+    border-color: var(--lab-border) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  .glass-card h2,
+  .manual-card h2,
+  .manual-box h3,
+  .readout-bar strong {
+    color: var(--lab-ink) !important;
+    font-weight: 700 !important;
+  }
+
+  .glass-card label,
+  .glass-card .control-label,
+  .glass-card .field-label,
+  .manual-card-sub,
+  .readout-bar span {
+    color: var(--lab-ink-label) !important;
+    font-weight: 600 !important;
+  }
+
+  .manual-box p,
+  .manual-box li,
+  .glass-card small,
+  .glass-card .hint,
+  .glass-card .val-label,
+  .glass-card .slider-val {
+    color: var(--lab-ink-secondary) !important;
+  }
+
+  .glass-card select,
+  .glass-card input[type="number"],
+  .glass-card input[type="text"] {
+    background: #ffffff !important;
+    color: var(--lab-ink) !important;
+    border-color: var(--lab-border-strong) !important;
+    font-family: var(--lab-font-sans) !important;
+  }
+
+  .btn-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  #resetExpBtn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: var(--lab-subtle) !important;
+    color: var(--lab-ink) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    font-weight: 700;
+  }
+
+  #resetExpBtn:hover {
+    background: #e2e8f0 !important;
+  }
+
+  .exp-rig-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .graph-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #ffffff;
+    background: var(--lab-accent);
+    border: 1px solid var(--lab-accent-hover);
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .graph-link-btn:hover {
+    transform: translateY(-1px);
+    background: var(--lab-accent-hover);
+  }
+
+  .exp-rig-panel .rig-box {
+    position: relative;
+    width: 100%;
+    min-height: 430px;
+    height: 430px;
+    border-radius: 10px;
+    border: 1px solid var(--lab-border-strong);
+    background: var(--lab-rig-bg);
+    overflow: hidden;
+  }
+
+  .exp-rig-panel #machineCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: var(--lab-rig-bg);
+  }
+
+  .exp-rig-panel .graph-box {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 900px;
+    height: 460px;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .machine-step-panel {
+    margin: 14px 0 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--lab-subtle);
+    border: 1px solid var(--lab-border);
+  }
+
+  .machine-step-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--lab-ink);
+    margin-bottom: 10px;
+  }
+
+  .power-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .power-pill.is-on {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+
+  .stage-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stage-btn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--lab-border-strong);
+    background: #ffffff;
+    color: var(--lab-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+  }
+
+  .stage-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--lab-subtle);
+  }
+
+  .stage-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .stage-btn.power-on.active {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+
+  .stage-btn.mount-btn.active {
+    background: var(--lab-accent-soft);
+    border-color: var(--lab-accent);
+    color: #1e3a8a;
+  }
+
+  .stage-btn.unmount-btn:not(:disabled) {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+
+  .stage-btn.power-off:not(:disabled) {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+
+  .obs-table th,
+  .obs-table th * {
+    background: var(--lab-subtle) !important;
+    color: var(--lab-ink) !important;
+    border-color: var(--lab-border) !important;
+  }
+
+  .obs-table td,
+  .obs-table td * {
+    color: var(--lab-ink-secondary) !important;
+    border-color: var(--lab-border) !important;
+  }
+
+  .rig-locked-overlay {
+    filter: saturate(0.75) brightness(0.96);
+    transition: filter 0.2s ease;
+  }
+
+  .th-name {
+    display: block;
+    font-weight: 700;
+    color: #fb923c;
+    font-size: 0.86rem;
+  }
+
+  .th-formula {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #fde68a;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 768px) {
+    .exp-rig-panel .rig-box {
+      min-height: 320px;
+      height: 320px;
+    }
+    .stage-btn-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="exp-header">
+  <div class="top-bar">
+    <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
+   
+  </div>
+  <h1>Experiment {{ exp.exp_no }}: {{ exp.title }}</h1>
+  <p>{{ exp.description }}</p>
+</div>
+
+<div class="glass-card manual-card">
+  <div class="manual-card-head">
+    <h2>SSIT Lab Manual Sheet (22ME404)</h2>
+    <span class="manual-card-sub">Dept. of Mechanical Engineering, SSIT Tumakuru</span>
+  </div>
+  <div class="manual-grid">
+    <div class="manual-box">
+      <h3>Aim</h3>
+      <p>To determine modulus of rigidity (G) and maximum shear stress (&tau;_max) of a circular shaft under torsion across 3 trials.</p>
+    </div>
+    <div class="manual-box">
+      <h3>Apparatus</h3>
+      <p>Torsion Testing Machine with fixed headstock &amp; rotating torque-head chucks, angular degree scale, torque indicator, circular shaft specimen.</p>
+    </div>
+    <div class="manual-box">
+      <h3>Theory &amp; Key Formula</h3>
+      <p>Polar Moment of Inertia J = &pi;&middot;d&sup4;/32 [mm&sup4;]; Torsion Equation T/J = G&middot;&theta;/L = &tau;_max/r; Rigidity Modulus G = (T&middot;L) / (J&middot;&theta;) [GPa]; Max Shear Stress &tau;_max = (16&middot;T) / (&pi;&middot;d&sup3;) [MPa].</p>
+    </div>
+    <div class="manual-box">
+      <h3>Procedure</h3>
+      <ol>
+        <li>Select shaft material, diameter d, and gauge length L.</li>
+        <li>Turn on the torsion machine and chuck the cylindrical specimen between headstocks.</li>
+        <li>Click Run Trial for Trial 1, Trial 2, and Trial 3.</li>
+        <li>Observe torque build-up, helical surface twist held in the twisted stage, G value, and record all 3 trials.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="lab-grid">
+  <div class="glass-card">
+    <h2>1. Controls &amp; Observations</h2>
+    <div class="formula-box">J = &pi;d&sup4;/32 &nbsp;|&nbsp; G = (T&middot;L) / (J&middot;&theta;) &nbsp;|&nbsp; &tau;_max = 16T / (&pi;d&sup3;)</div>
+
+    <div class="control-group">
+      <label for="matSelect">Shaft Material</label>
+      <select id="matSelect">
+        <option value="ms">Mild Steel (G ≈ 78–82 GPa)</option>
+        <option value="al">Aluminum Alloy (G ≈ 25–28 GPa)</option>
+        <option value="br">Cartridge Brass (G ≈ 36–40 GPa)</option>
+        <option value="as">Alloy Steel (G ≈ 79–84 GPa)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="diaSlider">Shaft Diameter d (mm): <span id="diaVal">20.0</span> mm</label>
+      <input type="range" id="diaSlider" min="14" max="26" step="2" value="20.0" />
+    </div>
+    <div class="control-group">
+      <label for="lenSlider">Gauge Length L (mm): <span id="lenVal">250</span> mm</label>
+      <input type="range" id="lenSlider" min="150" max="400" step="25" value="250" />
+    </div>
+    <div class="control-group">
+      <label for="progSlider">Test Progress Target (%): <span id="progVal">100</span>%</label>
+      <input type="range" id="progSlider" min="10" max="100" step="5" value="100" />
+    </div>
+
+    <div class="machine-step-panel" id="machineStepPanel">
+      <div class="machine-step-status">
+        <span id="rigStageText">Step 1: Turn On Machine</span>
+        <span id="powerBadge" class="power-pill">&#9679; Machine OFF</span>
+      </div>
+      <div class="stage-btn-grid">
+        <button type="button" id="turnOnBtn" class="stage-btn power-on">1. Turn On Machine</button>
+        <button type="button" id="mountBtn" class="stage-btn mount-btn" disabled>2. Chuck Shaft</button>
+        <button type="button" id="unmountBtn" class="stage-btn unmount-btn" disabled>Release Shaft</button>
+        <button type="button" id="turnOffBtn" class="stage-btn power-off" disabled>Turn Off Machine</button>
+      </div>
+    </div>
+
+    <div class="btn-row" id="expActionRow">
+      <button type="button" id="runExpBtn" class="lab-btn primary" disabled>Run Trial 1 of 3</button>
+      <button type="button" id="resetExpBtn" class="lab-btn">Reset</button>
+    </div>
+    <div id="expBanner" class="result-banner">Click <strong>1. Turn On Machine</strong>, then <strong>2. Chuck Shaft</strong> before running a trial.</div>
+  </div>
+
+  <div class="glass-card exp-rig-panel">
+    <div class="panel-head-row">
+      <h2>2. Live Machine Simulation &amp; Tabulation</h2>
+      <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
+        Open Graph Page &rarr;
+      </a>
+    </div>
+    <div class="rig-box" id="rigBoxWrapper">
+      <canvas id="machineCanvas"></canvas>
+    </div>
+    <div class="readout-bar" id="expReadout"></div>
+    <div class="graph-box" aria-hidden="true">
+      <canvas id="expChart"></canvas>
+    </div>
+    <div class="table-box">
+      <table class="obs-table">
+        <thead>
+          <tr>
+            <th><span class="th-name">Trial</span><span class="th-formula">Run (1–3)</span></th>
+            <th><span class="th-name">Material</span><span class="th-formula">Dia d &amp; Len L</span></th>
+            <th><span class="th-name">Peak Torque</span><span class="th-formula">T [N&middot;m]</span></th>
+            <th><span class="th-name">Twist Angle &theta;</span><span class="th-formula">deg [rad]</span></th>
+            <th><span class="th-name">Rigidity Modulus</span><span class="th-formula">G [GPa]</span></th>
+            <th><span class="th-name">Max Shear Stress</span><span class="th-formula">&tau;_max [MPa]</span></th>
+          </tr>
+        </thead>
+        <tbody id="expTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
+  const RIG_BG = "#e2e8f0";
+  const MAX_TRIALS = 3;
+  const FULL_RUN_STEPS = 200;
+  const STEP_MS = 100;
+
+  const TRIAL_VARIATIONS = [
+    { gScale: 0.985 },
+    { gScale: 1.000 },
+    { gScale: 1.015 }
+  ];
+
+  const MATS = {
+    ms: { name: "Mild Steel", baseGGPa: 80.0, light: "#f1f5f9", base: "#64748b", dark: "#334155" },
+    al: { name: "Aluminum Alloy", baseGGPa: 26.5, light: "#f8fafc", base: "#94a3b8", dark: "#475569" },
+    br: { name: "Cartridge Brass", baseGGPa: 38.0, light: "#fef08a", base: "#ca8a04", dark: "#854d0e" },
+    as: { name: "Alloy Steel", baseGGPa: 81.5, light: "#cbd5e1", base: "#475569", dark: "#1e293b" }
+  };
+
+  const turnOnBtn = document.getElementById("turnOnBtn");
+  const mountBtn = document.getElementById("mountBtn");
+  const unmountBtn = document.getElementById("unmountBtn");
+  const turnOffBtn = document.getElementById("turnOffBtn");
+  const runBtn = document.getElementById("runExpBtn");
+  const resetBtn = document.getElementById("resetExpBtn");
+  const powerBadge = document.getElementById("powerBadge");
+  const rigStageText = document.getElementById("rigStageText");
+  const bannerEl = document.getElementById("expBanner");
+  const rigWrapper = document.getElementById("rigBoxWrapper");
+
+  const matSelect = document.getElementById("matSelect");
+  const diaSlider = document.getElementById("diaSlider");
+  const lenSlider = document.getElementById("lenSlider");
+  const progSlider = document.getElementById("progSlider");
+  const mCanvas = document.getElementById("machineCanvas");
+  const mCtx = mCanvas.getContext("2d");
+
+  let machineOn = false;
+  let specimenMounted = false;
+  let mountProgress = 0;
+  let isAnimatingMount = false;
+  let mountAnimFrame = null;
+
+  let prog = 0;
+  let activeTrial = 1;
+  let completedTrials = 0;
+  let hasStarted = false;
+  let isRunning = false;
+  let timer = null;
+  let rows = [];
+
+  function smoothstep(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  }
+
+  function syncGraphPayloadToStorage(chartInstance) {
+    try {
+      const scales = (chartInstance && chartInstance.options && chartInstance.options.scales) || {};
+      const readoutEl = document.getElementById("expReadout");
+      const theadEl = document.querySelector(".obs-table thead");
+      const tbodyEl = document.getElementById("expTbody");
+      const rawDatasets = (chartInstance && chartInstance.data && chartInstance.data.datasets) || [];
+
+      const payload = {
+        chartType: (chartInstance && chartInstance.config && chartInstance.config.type) || "line",
+        labels: (chartInstance && chartInstance.data && Array.isArray(chartInstance.data.labels))
+          ? chartInstance.data.labels.slice()
+          : [],
+        datasets: rawDatasets.map((ds) => ({
+          label: ds.label || "Series",
+          data: Array.isArray(ds.data) ? ds.data.slice() : [],
+          borderColor: ds.borderColor || "#1d4ed8",
+          backgroundColor: ds.backgroundColor || "rgba(29,78,216,0.12)",
+          pointBackgroundColor: ds.pointBackgroundColor || "#ea580c",
+          pointBorderColor: ds.pointBorderColor || "#ffffff",
+          pointRadius: Array.isArray(ds.pointRadius) ? ds.pointRadius.slice() : (ds.pointRadius ?? 3),
+          borderWidth: ds.borderWidth || 3,
+          fill: ds.fill !== undefined ? ds.fill : true,
+          tension: ds.tension !== undefined ? ds.tension : 0.25
+        })),
+        xTitle: (scales.x && scales.x.title && scales.x.title.text) || "",
+        yTitle: (scales.y && scales.y.title && scales.y.title.text) || "",
+        ySuggestedMax: (scales.y && scales.y.suggestedMax) || null,
+        readoutText: readoutEl ? readoutEl.innerText.replace(/\s+/g, " ").trim() : "",
+        theadHTML: theadEl ? theadEl.innerHTML : "",
+        tbodyHTML: tbodyEl ? tbodyEl.innerHTML : ""
+      };
+      sessionStorage.setItem(GRAPH_STORAGE_KEY, JSON.stringify(payload));
+    } catch (err) {}
+  }
+
+  function getTorsionSpec(baseMat, trialNum, diaMM, lenMM) {
+    const idx = Math.max(0, Math.min(MAX_TRIALS - 1, trialNum - 1));
+    const v = TRIAL_VARIATIONS[idx];
+    const gGPa = Number((baseMat.baseGGPa * v.gScale).toFixed(1));
+    const gMPa = gGPa * 1000.0;
+
+    const jMM4 = (Math.PI * Math.pow(diaMM, 4)) / 32.0;
+    const radiusMM = diaMM / 2.0;
+    const peakShearMPa = Number((gMPa * 0.0045).toFixed(1));
+    const peakTorqueNm = Number(((peakShearMPa * jMM4) / (radiusMM * 1000.0)).toFixed(1));
+
+    const thetaRad = (peakTorqueNm * 1000.0 * lenMM) / (gMPa * jMM4);
+    const thetaDeg = Number(((thetaRad * 180.0) / Math.PI).toFixed(2));
+
+    return {
+      ...baseMat,
+      diaMM,
+      lenMM,
+      gGPa,
+      peakTorqueNm,
+      thetaDeg,
+      thetaRad: Number(thetaRad.toFixed(4)),
+      peakShearMPa
+    };
+  }
+
+  // Monotonic progression 0 -> 1 so specimen stays in the twisted stage once reached
+  function twistFactorAtRel(relProg) {
+    return smoothstep(Math.max(0, Math.min(1, relProg)));
+  }
+
+  function torqueAtRel(relProg, spec) {
+    return spec.peakTorqueNm * twistFactorAtRel(relProg);
+  }
+
+  function twistDegAtRel(relProg, spec) {
+    return spec.thetaDeg * twistFactorAtRel(relProg);
+  }
+
+  const chart = new Chart(document.getElementById("expChart").getContext("2d"), {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: "Torque T (N·m)",
+          data: [],
+          borderColor: "#1d4ed8",
+          backgroundColor: "rgba(29,78,216,0.14)",
+          pointBackgroundColor: "#ea580c",
+          pointBorderColor: "#ffffff",
+          pointRadius: [],
+          borderWidth: 3,
+          fill: true,
+          tension: 0.25
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      scales: {
+        x: { title: { display: true, text: "Angle of twist θ (deg)" } },
+        y: { beginAtZero: true, suggestedMax: 150, title: { display: true, text: "Applied torque T (N·m)" } }
+      }
+    }
+  });
+
+  function drawBolt(ctx, x, y, r = 3) {
+    ctx.save();
+    ctx.fillStyle = "#475569";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.55, y - r * 0.55);
+    ctx.lineTo(x + r * 0.55, y + r * 0.55);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Realistic 3D cylindrical specimen with specular highlight & helical surface twist bands held in twisted state
+  function drawSpecimen(ctx, gripLeftStartX, gaugeStartX, gaugeEndX, gripRightEndX, cy, radiusPx, twistVisualRad, spec, twistNorm) {
+    const gripRadiusPx = radiusPx + 1.5;
+
+    function drawCylSegment(xA, xB, r) {
+      const segW = Math.max(2, xB - xA);
+      const g = ctx.createLinearGradient(xA, cy - r, xA, cy + r);
+      g.addColorStop(0.00, "#1e293b");
+      g.addColorStop(0.18, spec.dark);
+      g.addColorStop(0.42, spec.light);
+      g.addColorStop(0.52, "#ffffff");
+      g.addColorStop(0.76, spec.base);
+      g.addColorStop(1.00, "#0f172a");
+
+      ctx.fillStyle = g;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(xA, cy - r, segW, r * 2);
+      ctx.strokeRect(xA, cy - r, segW, r * 2);
+    }
+
+    drawCylSegment(gripLeftStartX, gaugeStartX, gripRadiusPx);
+    drawCylSegment(gaugeEndX, gripRightEndX, gripRadiusPx);
+
+    const gaugeLen = Math.max(16, gaugeEndX - gaugeStartX);
+    drawCylSegment(gaugeStartX, gaugeEndX, radiusPx);
+
+    if (twistNorm > 0.02) {
+      ctx.save();
+      ctx.fillStyle = `rgba(234, 88, 12, ${0.15 * twistNorm})`;
+      ctx.fillRect(gaugeStartX, cy - radiusPx, gaugeLen, radiusPx * 2);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(gaugeStartX - 1.5, cy - gripRadiusPx - 0.5, 2.5, gripRadiusPx * 2 + 1);
+    ctx.fillRect(gaugeEndX - 1, cy - gripRadiusPx - 0.5, 2.5, gripRadiusPx * 2 + 1);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(gaugeStartX, cy - radiusPx, gaugeLen, radiusPx * 2);
+    ctx.clip();
+
+    const numHelices = 5;
+    for (let k = 0; k < numHelices; k++) {
+      const basePhase = (k / numHelices) * Math.PI * 2;
+      const segs = 36;
+      for (let s = 0; s < segs; s++) {
+        const u0 = s / segs;
+        const u1 = (s + 1) / segs;
+        const uMid = (u0 + u1) * 0.5;
+        const angleMid = basePhase + uMid * twistVisualRad;
+
+        const frontFacing = Math.cos(angleMid);
+        if (frontFacing > -0.15) {
+          const x0 = gaugeStartX + u0 * gaugeLen;
+          const x1 = gaugeStartX + u1 * gaugeLen;
+          const y0 = cy + Math.sin(basePhase + u0 * twistVisualRad) * (radiusPx * 0.88);
+          const y1 = cy + Math.sin(basePhase + u1 * twistVisualRad) * (radiusPx * 0.88);
+
+          const alpha = Math.max(0.18, Math.min(0.95, 0.35 + 0.65 * Math.max(0, frontFacing)));
+          ctx.strokeStyle = k % 2 === 0
+            ? `rgba(234, 88, 12, ${alpha.toFixed(2)})`
+            : `rgba(15, 23, 42, ${(alpha * 0.72).toFixed(2)})`;
+          ctx.lineWidth = frontFacing > 0.3 ? 1.8 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawSlidingChuck(ctx, chuckX, cy, chuckH, gripRadiusPx, jawOpenPx, isRightTorqueHead, twistVisualRad, spindleAnchorX) {
+    const chuckW = 22;
+    const y = cy - chuckH / 2;
+    const jawLen = 8;
+
+    const spX1 = isRightTorqueHead ? chuckX + chuckW : spindleAnchorX;
+    const spX2 = isRightTorqueHead ? spindleAnchorX : chuckX;
+    if (spX2 > spX1) {
+      const spH = 18;
+      const spGrad = ctx.createLinearGradient(spX1, cy - spH / 2, spX1, cy + spH / 2);
+      spGrad.addColorStop(0, "#475569");
+      spGrad.addColorStop(0.4, "#cbd5e1");
+      spGrad.addColorStop(1, "#334155");
+      ctx.fillStyle = spGrad;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.3;
+      ctx.fillRect(spX1, cy - spH / 2, spX2 - spX1, spH);
+      ctx.strokeRect(spX1, cy - spH / 2, spX2 - spX1, spH);
+    }
+
+    const cGrad = ctx.createLinearGradient(chuckX, y, chuckX, y + chuckH);
+    cGrad.addColorStop(0, "#334155");
+    cGrad.addColorStop(0.28, "#e2e8f0");
+    cGrad.addColorStop(0.75, "#94a3b8");
+    cGrad.addColorStop(1, "#1e293b");
+
+    ctx.fillStyle = cGrad;
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(chuckX, y, chuckW, chuckH);
+    ctx.strokeRect(chuckX, y, chuckW, chuckH);
+
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(chuckX + 6, y);
+    ctx.lineTo(chuckX + 6, y + chuckH);
+    ctx.moveTo(chuckX + chuckW - 6, y);
+    ctx.lineTo(chuckX + chuckW - 6, y + chuckH);
+    ctx.stroke();
+
+    const jawX = isRightTorqueHead ? chuckX - jawLen : chuckX + chuckW;
+    const jawThickness = Math.max(4, (chuckH / 2) - gripRadiusPx - 1);
+    const twistWobble = isRightTorqueHead ? Math.sin(twistVisualRad) * 1.4 : 0;
+
+    const topJawY = cy - gripRadiusPx - jawThickness - jawOpenPx + twistWobble;
+    const botJawY = cy + gripRadiusPx + jawOpenPx + twistWobble;
+
+    ctx.fillStyle = "#334155";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.3;
+    ctx.fillRect(jawX, topJawY, jawLen, jawThickness);
+    ctx.strokeRect(jawX, topJawY, jawLen, jawThickness);
+    ctx.fillRect(jawX, botJawY, jawLen, jawThickness);
+    ctx.strokeRect(jawX, botJawY, jawLen, jawThickness);
+  }
+
+  function drawRig(curTorqueNm, curTwistDeg, relProg, isDone, spec, pctShown) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = mCanvas.getBoundingClientRect();
+    const w = Math.max(320, rect.width || 600);
+    const h = Math.max(240, rect.height || 430);
+    mCanvas.width = w * dpr;
+    mCanvas.height = h * dpr;
+    mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    mCtx.fillStyle = RIG_BG;
+    mCtx.fillRect(0, 0, w, h);
+
+    const baseBottomY = h - 42;
+    const cx = Math.min(w * 0.43, w / 2 - 40);
+    const twistNorm = (specimenMounted && hasStarted && spec.thetaDeg > 0)
+      ? Math.max(0, Math.min(1, curTwistDeg / spec.thetaDeg))
+      : 0;
+
+    const stageLabel = !specimenMounted && !isAnimatingMount
+      ? (machineOn ? "TORSION RIG • CHUCK SHAFT" : "MACHINE OFF")
+      : isAnimatingMount
+        ? (mountProgress < 0.55 ? "CHUCKS RETRACTING • LOADING SHAFT" : "CHUCKS ADVANCING • CLAMPING")
+        : !hasStarted
+          ? `READY (0.0°) • d=${spec.diaMM}mm, L=${spec.lenMM}mm`
+          : isDone
+            ? `TWISTED (${curTorqueNm.toFixed(1)} N·m) • θ=${curTwistDeg.toFixed(1)}°`
+            : `TWISTING (${curTorqueNm.toFixed(1)} N·m) • θ=${curTwistDeg.toFixed(1)}°`;
+
+    mCtx.fillStyle = "#1e293b";
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.4;
+    mCtx.fillRect(cx - 142, 12, 304, 22);
+    mCtx.strokeRect(cx - 142, 12, 304, 22);
+    mCtx.fillStyle = "#090d16";
+    mCtx.fillRect(cx - 118, 16, 256, 14);
+    mCtx.fillStyle = isDone ? "#34d399" : (machineOn ? "#38bdf8" : "#94a3b8");
+    mCtx.font = "bold 10px monospace";
+    mCtx.textAlign = "center";
+    mCtx.fillText(`T${activeTrial}/${MAX_TRIALS} (${pctShown}%) | ${stageLabel}`, cx + 10, 26);
+
+    const baseX = cx - 118;
+    const baseW = 244;
+    const baseH = 18;
+    const baseY = baseBottomY - baseH;
+    const baseGrad = mCtx.createLinearGradient(baseX, baseY, baseX, baseY + baseH);
+    baseGrad.addColorStop(0, "#94a3b8");
+    baseGrad.addColorStop(0.5, "#64748b");
+    baseGrad.addColorStop(1, "#475569");
+    mCtx.fillStyle = baseGrad;
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.6;
+    mCtx.fillRect(baseX, baseY, baseW, baseH);
+    mCtx.strokeRect(baseX, baseY, baseW, baseH);
+    drawBolt(mCtx, baseX + 12, baseY + 9, 3);
+    drawBolt(mCtx, baseX + baseW - 12, baseY + 9, 3);
+
+    const bedTopY = baseY - 12;
+    const bedGrad = mCtx.createLinearGradient(baseX + 6, bedTopY, baseX + 6, bedTopY + 12);
+    bedGrad.addColorStop(0, "#cbd5e1");
+    bedGrad.addColorStop(0.5, "#94a3b8");
+    bedGrad.addColorStop(1, "#64748b");
+    mCtx.fillStyle = bedGrad;
+    mCtx.fillRect(baseX + 6, bedTopY, baseW - 12, 12);
+    mCtx.strokeRect(baseX + 6, bedTopY, baseW - 12, 12);
+
+    mCtx.fillStyle = "#334155";
+    mCtx.fillRect(baseX + 14, bedTopY + 4, baseW - 28, 3);
+
+    const axisY = bedTopY - 46;
+    const leftHeadX = baseX + 14;
+    const rightHeadX = baseX + baseW - 44;
+    const headH = 68;
+    const headY = axisY - headH / 2;
+
+    const dialBoxX = leftHeadX + 10;
+    const dialBoxW = 76;
+    const dialBoxH = 82;
+    const dialBoxY = headY - dialBoxH - 8;
+
+    mCtx.fillStyle = "#f8fafc";
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.6;
+    mCtx.fillRect(dialBoxX, dialBoxY, dialBoxW, dialBoxH);
+    mCtx.strokeRect(dialBoxX, dialBoxY, dialBoxW, dialBoxH);
+
+    mCtx.fillStyle = "#1e293b";
+    mCtx.fillRect(dialBoxX + 4, dialBoxY + 4, dialBoxW - 8, 14);
+    mCtx.fillStyle = "#f8fafc";
+    mCtx.font = "bold 8px monospace";
+    mCtx.textAlign = "center";
+    mCtx.fillText("TORQUE / θ", dialBoxX + dialBoxW / 2, dialBoxY + 14);
+
+    const dialX = dialBoxX + dialBoxW / 2;
+    const dialY = dialBoxY + 49;
+    const dialR = 24;
+
+    mCtx.fillStyle = "#ffffff";
+    mCtx.strokeStyle = "#334155";
+    mCtx.lineWidth = 2.4;
+    mCtx.beginPath();
+    mCtx.arc(dialX, dialY, dialR + 2, 0, Math.PI * 2);
+    mCtx.fill();
+    mCtx.stroke();
+
+    for (let i = 0; i <= 18; i++) {
+      const a = -Math.PI * 0.75 + (i / 18) * Math.PI * 1.5;
+      const isMajor = i % 3 === 0;
+      const rIn = isMajor ? dialR - 5 : dialR - 2.8;
+      mCtx.strokeStyle = "#0f172a";
+      mCtx.lineWidth = isMajor ? 1.4 : 0.9;
+      mCtx.beginPath();
+      mCtx.moveTo(dialX + Math.cos(a) * rIn, dialY + Math.sin(a) * rIn);
+      mCtx.lineTo(dialX + Math.cos(a) * dialR, dialY + Math.sin(a) * dialR);
+      mCtx.stroke();
+    }
+
+    const tNorm = Math.max(0, Math.min(1, curTorqueNm / Math.max(10, spec.peakTorqueNm * 1.15)));
+    const pAngle = -Math.PI * 0.75 + tNorm * Math.PI * 1.5;
+    mCtx.strokeStyle = "#dc2626";
+    mCtx.lineWidth = 2.1;
+    mCtx.beginPath();
+    mCtx.moveTo(dialX, dialY);
+    mCtx.lineTo(dialX + Math.cos(pAngle) * (dialR - 4), dialY + Math.sin(pAngle) * (dialR - 4));
+    mCtx.stroke();
+
+    mCtx.fillStyle = "#475569";
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.1;
+    mCtx.beginPath();
+    mCtx.arc(dialX, dialY, 4, 0, Math.PI * 2);
+    mCtx.fill();
+    mCtx.stroke();
+
+    const chuckW = 22;
+    const jawLen = 8;
+    const chuckH = 34;
+    const radiusPx = 5.2 + ((spec.diaMM - 14) / 12) * 4.8;
+    const gripRadiusPx = radiusPx + 1.5;
+
+    const closedLeftChuckX = leftHeadX + 34;
+    const closedRightChuckX = rightHeadX - 4 - chuckW;
+    const retractedLeftChuckX = leftHeadX + 18;
+    const retractedRightChuckX = rightHeadX + 12 - chuckW;
+
+    let retractFactor = 0;
+    let jawOpenPx = 0;
+    if (isAnimatingMount) {
+      if (mountProgress < 0.35) {
+        retractFactor = smoothstep(mountProgress / 0.35);
+      } else if (mountProgress < 0.65) {
+        retractFactor = 1.0;
+      } else {
+        retractFactor = 1.0 - smoothstep((mountProgress - 0.65) / 0.35);
+      }
+      jawOpenPx = retractFactor * 3.0;
+    } else if (!specimenMounted) {
+      retractFactor = 0.35;
+      jawOpenPx = 1.8;
+    }
+
+    const leftChuckX = closedLeftChuckX + (retractedLeftChuckX - closedLeftChuckX) * retractFactor;
+    const rightChuckX = closedRightChuckX + (retractedRightChuckX - closedRightChuckX) * retractFactor;
+
+    const closedLeftJawTipX = closedLeftChuckX + chuckW + jawLen;
+    const closedRightJawTipX = closedRightChuckX - jawLen;
+    const spanBetweenJawTips = Math.max(40, closedRightJawTipX - closedLeftJawTipX);
+
+    const lenRatio = 0.72 + ((spec.lenMM - 150) / 250) * 0.24;
+    const gaugeLen = spanBetweenJawTips * lenRatio;
+    const shoulderMargin = Math.max(2, (spanBetweenJawTips - gaugeLen) / 2);
+
+    const targetGaugeStartX = closedLeftJawTipX + shoulderMargin;
+    const targetGaugeEndX = targetGaugeStartX + gaugeLen;
+    const targetGripLeftStartX = closedLeftJawTipX - 14;
+    const targetGripRightEndX = closedRightJawTipX + 14;
+    const fullSpecLen = targetGripRightEndX - targetGripLeftStartX;
+
+    const twistVisualRad = twistNorm * Math.PI * 1.45;
+
+    const trayX = baseX - 28;
+    const trayY = baseY - 8;
+    if (!specimenMounted || isAnimatingMount) {
+      mCtx.fillStyle = "#cbd5e1";
+      mCtx.strokeStyle = "#0f172a";
+      mCtx.lineWidth = 1.4;
+      mCtx.fillRect(trayX, trayY, 28, 8);
+      mCtx.strokeRect(trayX, trayY, 28, 8);
+      mCtx.fillStyle = "#0f172a";
+      mCtx.font = "bold 8px sans-serif";
+      mCtx.textAlign = "center";
+      mCtx.fillText("TRAY", trayX + 14, trayY + 18);
+    }
+
+    if (specimenMounted && !isAnimatingMount) {
+      drawSpecimen(
+        mCtx,
+        targetGripLeftStartX,
+        targetGaugeStartX,
+        targetGaugeEndX,
+        targetGripRightEndX,
+        axisY,
+        radiusPx,
+        twistVisualRad,
+        spec,
+        twistNorm
+      );
+    } else if (machineOn || isAnimatingMount) {
+      const moveT = isAnimatingMount ? smoothstep(Math.min(1, mountProgress / 0.65)) : 0;
+      const curLeftX = trayX + (targetGripLeftStartX - trayX) * moveT;
+      const curCenterY = (trayY - radiusPx) + (axisY - (trayY - radiusPx)) * moveT;
+      const curTotalW = 28 + (fullSpecLen - 28) * moveT;
+      const scaleW = curTotalW / fullSpecLen;
+
+      const curGaugeStartX = curLeftX + (targetGaugeStartX - targetGripLeftStartX) * scaleW;
+      const curGaugeEndX = curLeftX + (targetGaugeEndX - targetGripLeftStartX) * scaleW;
+      const curRightEndX = curLeftX + curTotalW;
+
+      drawSpecimen(
+        mCtx,
+        curLeftX,
+        curGaugeStartX,
+        curGaugeEndX,
+        curRightEndX,
+        curCenterY,
+        radiusPx,
+        0,
+        spec,
+        0
+      );
+    }
+
+    drawSlidingChuck(mCtx, leftChuckX, axisY, chuckH, gripRadiusPx, jawOpenPx, false, 0, leftHeadX + 26);
+    drawSlidingChuck(mCtx, rightChuckX, axisY, chuckH, gripRadiusPx, jawOpenPx, true, twistVisualRad, rightHeadX + 4);
+
+    [leftHeadX, rightHeadX].forEach((hx) => {
+      const hGrad = mCtx.createLinearGradient(hx, headY, hx + 30, headY + headH);
+      hGrad.addColorStop(0, "#f1f5f9");
+      hGrad.addColorStop(0.5, "#cbd5e1");
+      hGrad.addColorStop(1, "#64748b");
+      mCtx.fillStyle = hGrad;
+      mCtx.strokeStyle = "#0f172a";
+      mCtx.lineWidth = 1.5;
+      mCtx.fillRect(hx, headY, 30, headH);
+      mCtx.strokeRect(hx, headY, 30, headH);
+
+      mCtx.fillStyle = "#475569";
+      mCtx.fillRect(hx + 3, headY + headH, 24, bedTopY - (headY + headH));
+      mCtx.strokeRect(hx + 3, headY + headH, 24, bedTopY - (headY + headH));
+    });
+
+    const drumX = rightHeadX + 30;
+    mCtx.save();
+    mCtx.translate(drumX + 8, axisY);
+    mCtx.rotate(twistVisualRad * 0.5);
+    mCtx.strokeStyle = "#1e293b";
+    mCtx.lineWidth = 3;
+    mCtx.beginPath();
+    mCtx.arc(0, 0, 12, 0, Math.PI * 2);
+    mCtx.stroke();
+    mCtx.beginPath();
+    mCtx.moveTo(-12, 0);
+    mCtx.lineTo(12, 0);
+    mCtx.moveTo(0, -12);
+    mCtx.lineTo(0, 12);
+    mCtx.stroke();
+    mCtx.restore();
+
+    const magR = Math.min(76, Math.max(58, Math.round(h * 0.175)));
+    const magX = Math.min(w - magR - 22, Math.max(drumX + magR + 28, w * 0.79));
+    const magY = Math.max(magR + 38, Math.min(h - magR - 58, axisY));
+
+    mCtx.save();
+    mCtx.strokeStyle = "#1e293b";
+    mCtx.lineWidth = 9;
+    mCtx.lineCap = "round";
+    mCtx.beginPath();
+    mCtx.moveTo(magX + magR * 0.68, magY + magR * 0.68);
+    mCtx.lineTo(magX + magR * 1.18, magY + magR * 1.18);
+    mCtx.stroke();
+
+    mCtx.strokeStyle = "#d97706";
+    mCtx.lineWidth = 5;
+    mCtx.beginPath();
+    mCtx.moveTo(magX + magR * 0.68, magY + magR * 0.68);
+    mCtx.lineTo(magX + magR * 1.18, magY + magR * 1.18);
+    mCtx.stroke();
+
+    mCtx.beginPath();
+    mCtx.arc(magX, magY, magR, 0, Math.PI * 2);
+    mCtx.clip();
+
+    mCtx.fillStyle = "#f8fafc";
+    mCtx.fillRect(magX - magR, magY - magR, magR * 2, magR * 2);
+
+    const zoom = 1.85;
+    const focusX = (targetGaugeStartX + targetGaugeEndX) / 2;
+    const focusY = axisY;
+
+    mCtx.save();
+    mCtx.translate(magX, magY);
+    mCtx.scale(zoom, zoom);
+    mCtx.translate(-focusX, -focusY);
+
+    if (specimenMounted && !isAnimatingMount) {
+      drawSpecimen(
+        mCtx,
+        targetGripLeftStartX,
+        targetGaugeStartX,
+        targetGaugeEndX,
+        targetGripRightEndX,
+        axisY,
+        radiusPx,
+        twistVisualRad,
+        spec,
+        twistNorm
+      );
+      drawSlidingChuck(mCtx, leftChuckX, axisY, chuckH, gripRadiusPx, jawOpenPx, false, 0, leftHeadX + 26);
+      drawSlidingChuck(mCtx, rightChuckX, axisY, chuckH, gripRadiusPx, jawOpenPx, true, twistVisualRad, rightHeadX + 4);
+    }
+
+    mCtx.restore();
+
+    const sheen = mCtx.createLinearGradient(magX - magR, magY - magR, magX + magR, magY + magR);
+    sheen.addColorStop(0, "rgba(255,255,255,0.35)");
+    sheen.addColorStop(0.5, "rgba(255,255,255,0.04)");
+    sheen.addColorStop(1, "rgba(148,163,184,0.14)");
+    mCtx.fillStyle = sheen;
+    mCtx.fillRect(magX - magR, magY - magR, magR * 2, magR * 2);
+    mCtx.restore();
+
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 3.5;
+    mCtx.beginPath();
+    mCtx.arc(magX, magY, magR, 0, Math.PI * 2);
+    mCtx.stroke();
+
+    mCtx.strokeStyle = "#cbd5e1";
+    mCtx.lineWidth = 1.2;
+    mCtx.beginPath();
+    mCtx.arc(magX, magY, magR - 2.5, 0, Math.PI * 2);
+    mCtx.stroke();
+
+    mCtx.fillStyle = "#0f172a";
+    mCtx.font = "bold 9px monospace";
+    mCtx.textAlign = "center";
+    mCtx.fillText("ZOOM • 3D TORSION", magX, magY + magR + 14);
+  }
+
+  function clearGraph() {
+    chart.data.labels = [];
+    chart.data.datasets[0].data = [];
+    chart.data.datasets[0].pointRadius = [];
+    chart.update();
+    syncGraphPayloadToStorage(chart);
+  }
+
+  function renderTable() {
+    document.getElementById("expTbody").innerHTML = rows.map((r) =>
+      `<tr><td>Trial ${r.trial}</td><td>${r.name} (d=${r.diaMM.toFixed(0)}mm, L=${r.lenMM}mm)</td><td>${r.peakTorqueNm.toFixed(1)} N·m</td><td>${r.thetaDeg.toFixed(2)}° (${r.thetaRad.toFixed(4)} rad)</td><td><strong>${r.gGPa.toFixed(1)} GPa</strong></td><td>${r.peakShearMPa.toFixed(1)} MPa</td></tr>`
+    ).join("");
+    syncGraphPayloadToStorage(chart);
+  }
+
+  function updateButtonLabel() {
+    const canRun = machineOn && specimenMounted && !isAnimatingMount && !isRunning && completedTrials < MAX_TRIALS;
+    if (isRunning) {
+      runBtn.disabled = true;
+      runBtn.textContent = `Running Trial ${activeTrial} of ${MAX_TRIALS}...`;
+    } else if (completedTrials >= MAX_TRIALS) {
+      runBtn.disabled = true;
+      runBtn.textContent = "3 Trials Done (Reset)";
+    } else {
+      runBtn.disabled = !canRun;
+      runBtn.textContent = `Run Trial ${completedTrials + 1} of ${MAX_TRIALS}`;
+    }
+  }
+
+  function applyWorkflowUI() {
+    powerBadge.textContent = machineOn
+      ? (specimenMounted ? "● Machine ON • Clamped" : "● Machine ON • Chucks Open")
+      : "● Machine OFF";
+    powerBadge.classList.toggle("is-on", machineOn);
+
+    if (!machineOn) {
+      rigStageText.textContent = "Step 1: Turn On Machine";
+    } else if (isAnimatingMount) {
+      rigStageText.textContent = mountProgress >= 0.5 ? "Advancing Chucks & Clamping..." : "Retracting Chucks & Loading...";
+    } else if (!specimenMounted) {
+      rigStageText.textContent = "Step 2: Click Chuck Shaft";
+    } else {
+      rigStageText.textContent = "Shaft Clamped — Ready";
+    }
+
+    turnOnBtn.disabled = machineOn || isAnimatingMount || isRunning;
+    turnOnBtn.classList.toggle("active", machineOn);
+    mountBtn.disabled = !machineOn || specimenMounted || isAnimatingMount || isRunning;
+    mountBtn.classList.toggle("active", machineOn && specimenMounted && !isAnimatingMount);
+    unmountBtn.disabled = !machineOn || !specimenMounted || isAnimatingMount || isRunning;
+    turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
+    rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
+    updateButtonLabel();
+  }
+
+  function animateMountProgress(targetProgress, finalMountedState, msgAfter) {
+    if (mountAnimFrame) cancelAnimationFrame(mountAnimFrame);
+    isAnimatingMount = true;
+    if (!finalMountedState) specimenMounted = false;
+    const startVal = mountProgress;
+    const duration = 1500;
+    const startTime = performance.now();
+    applyWorkflowUI();
+
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      mountProgress = startVal + (targetProgress - startVal) * t;
+      refresh(false);
+      if (t < 1) {
+        mountAnimFrame = requestAnimationFrame(step);
+      } else {
+        mountProgress = targetProgress;
+        isAnimatingMount = false;
+        specimenMounted = finalMountedState;
+        mountAnimFrame = null;
+        refresh(false);
+        if (msgAfter) bannerEl.innerHTML = msgAfter;
+        applyWorkflowUI();
+      }
+    }
+    mountAnimFrame = requestAnimationFrame(step);
+  }
+
+  function refresh(record) {
+    const diaMM = parseFloat(diaSlider.value);
+    const lenMM = parseFloat(lenSlider.value);
+    const sliderPct = parseFloat(progSlider.value);
+    const targetRatio = Math.max(0.05, sliderPct / 100);
+    const spec = getTorsionSpec(MATS[matSelect.value], activeTrial, diaMM, lenMM);
+
+    document.getElementById("diaVal").textContent = diaMM.toFixed(1);
+    document.getElementById("lenVal").textContent = lenMM.toFixed(0);
+    const displayPct = (specimenMounted && hasStarted) ? Math.round(prog * 100) : Math.round(sliderPct);
+    document.getElementById("progVal").textContent = displayPct;
+
+    updateButtonLabel();
+
+    if (!specimenMounted || !hasStarted) {
+      document.getElementById("expReadout").innerHTML =
+        `<span><strong>Trial:</strong> ${completedTrials}/${MAX_TRIALS}</span><span><strong>Progress:</strong> 0%</span><span><strong>Torque T:</strong> 0.0 N·m</span><span><strong>Twist θ:</strong> 0.00°</span><span><strong>State:</strong> ${!machineOn ? "Off" : (!specimenMounted ? "Unchucked" : "Ready")}</span>`;
+      if (!hasStarted) clearGraph();
+      drawRig(0, 0, 0, false, spec, 0);
+      return;
+    }
+
+    const relProg = Math.max(0, Math.min(1, prog / targetRatio));
+    const isDone = relProg >= 0.996;
+    const curTorqueNm = torqueAtRel(relProg, spec);
+    const curTwistDeg = twistDegAtRel(relProg, spec);
+    const stateText = isDone ? "Twisted (Held)" : "Twisting";
+
+    document.getElementById("expReadout").innerHTML =
+      `<span><strong>Trial:</strong> ${activeTrial}/${MAX_TRIALS}</span><span><strong>Progress:</strong> ${displayPct}%</span><span><strong>Torque T:</strong> ${curTorqueNm.toFixed(1)} N·m</span><span><strong>Twist θ:</strong> ${curTwistDeg.toFixed(2)}°</span><span><strong>G:</strong> ${spec.gGPa.toFixed(1)} GPa</span><span><strong>State:</strong> ${stateText}</span>`;
+
+    const pointsCount = 24;
+    const dotCheckpoints = new Set([0, 6, 12, 17, pointsCount]);
+    const labels = [], vals = [], radii = [];
+    for (let i = 0; i <= pointsCount; i++) {
+      const rStep = (relProg * i) / pointsCount;
+      labels.push(`${twistDegAtRel(rStep, spec).toFixed(2)}°`);
+      vals.push(Number(torqueAtRel(rStep, spec).toFixed(2)));
+      radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
+    }
+
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = vals;
+    chart.data.datasets[0].pointRadius = radii;
+    chart.options.scales.y.suggestedMax = Math.max(100, Math.ceil((spec.peakTorqueNm * 1.15) / 25) * 25);
+    chart.update();
+    syncGraphPayloadToStorage(chart);
+    drawRig(curTorqueNm, curTwistDeg, relProg, isDone, spec, displayPct);
+
+    if (record) {
+      completedTrials = activeTrial;
+      rows.push({
+        trial: activeTrial,
+        name: spec.name,
+        diaMM: spec.diaMM,
+        lenMM: spec.lenMM,
+        peakTorqueNm: spec.peakTorqueNm,
+        thetaDeg: spec.thetaDeg,
+        thetaRad: spec.thetaRad,
+        gGPa: spec.gGPa,
+        peakShearMPa: spec.peakShearMPa
+      });
+      renderTable();
+      applyWorkflowUI();
+
+      if (completedTrials < MAX_TRIALS) {
+        bannerEl.innerHTML =
+          `<strong>Trial ${activeTrial} of ${MAX_TRIALS}</strong> recorded &amp; held in twisted stage (<strong>T = ${spec.peakTorqueNm.toFixed(1)} N·m</strong>, <strong>θ = ${spec.thetaDeg.toFixed(2)}°</strong>, G = <strong>${spec.gGPa.toFixed(1)} GPa</strong>). Click <strong>Run Trial ${completedTrials + 1} of ${MAX_TRIALS}</strong>.`;
+      } else {
+        const avgG = (rows.reduce((s, r) => s + r.gGPa, 0) / rows.length).toFixed(1);
+        const avgTheta = (rows.reduce((s, r) => s + r.thetaDeg, 0) / rows.length).toFixed(2);
+        bannerEl.innerHTML =
+          `<strong>All 3 Trials Recorded</strong>: Avg Rigidity Modulus G = <strong>${avgG} GPa</strong>, Avg Twist θ = <strong>${avgTheta}°</strong>. Click <strong>Reset</strong> for a new set.`;
+      }
+    }
+  }
+
+  turnOnBtn.addEventListener("click", () => {
+    machineOn = true; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0;
+    bannerEl.innerHTML = "Machine powered <strong>ON</strong>. Click <strong>2. Chuck Shaft</strong>.";
+    applyWorkflowUI(); refresh(false);
+  });
+
+  mountBtn.addEventListener("click", () => {
+    if (!machineOn || specimenMounted || isAnimatingMount) return;
+    hasStarted = false; prog = 0;
+    animateMountProgress(1, true, "Chucks closed — shaft <strong>firmly clamped</strong>. Click <strong>Run Trial</strong>.");
+  });
+
+  unmountBtn.addEventListener("click", () => {
+    if (!machineOn || !specimenMounted || isAnimatingMount) return;
+    hasStarted = false; prog = 0;
+    animateMountProgress(0, false, "Chucks retracted — shaft <strong>released</strong> to tray.");
+  });
+
+  turnOffBtn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    isRunning = false; machineOn = false; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0;
+    bannerEl.innerHTML = "Machine powered <strong>OFF</strong>. Click <strong>1. Turn On Machine</strong>.";
+    applyWorkflowUI(); refresh(false);
+  });
+
+  runBtn.addEventListener("click", () => {
+    if (!machineOn || !specimenMounted || isAnimatingMount || isRunning || completedTrials >= MAX_TRIALS) return;
+    if (timer) clearInterval(timer);
+    activeTrial = completedTrials + 1;
+    hasStarted = true;
+    isRunning = true;
+    applyWorkflowUI();
+
+    const target = parseFloat(progSlider.value) / 100;
+    const totalSteps = Math.max(40, Math.round(FULL_RUN_STEPS * target));
+    let step = 0;
+    prog = 0;
+    clearGraph();
+    refresh(false);
+
+    timer = setInterval(() => {
+      step++;
+      const frac = Math.min(1, step / totalSteps);
+      prog = target * frac;
+      const done = step >= totalSteps;
+      if (done) { prog = target; isRunning = false; }
+      refresh(done);
+      if (done) { clearInterval(timer); timer = null; applyWorkflowUI(); }
+    }, STEP_MS);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (mountAnimFrame) { cancelAnimationFrame(mountAnimFrame); mountAnimFrame = null; }
+    rows = []; prog = 0; mountProgress = 0; activeTrial = 1; completedTrials = 0;
+    hasStarted = false; isRunning = false; isAnimatingMount = false; machineOn = false; specimenMounted = false;
+    progSlider.value = 100;
+    renderTable();
+    bannerEl.innerHTML = "Reset complete. Click <strong>1. Turn On Machine</strong>, then <strong>2. Chuck Shaft</strong>.";
+    applyWorkflowUI(); refresh(false);
+  });
+
+  progSlider.addEventListener("input", () => {
+    if (specimenMounted && hasStarted && !isRunning) {
+      prog = parseFloat(progSlider.value) / 100;
+    }
+    refresh(false);
+  });
+
+  [matSelect, diaSlider, lenSlider].forEach((el) => el.addEventListener("change", () => refresh(false)));
+  window.addEventListener("resize", () => refresh(false));
+  applyWorkflowUI();
+  refresh(false);
+</script>
+{% endblock %}

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About | VirtualLab-SOM &bull; SSIT Tumakuru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    :root {
+      --cl-font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --cl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --cl-bg-gradient: linear-gradient(145deg, #fcfbf8 0%, #f6f3ec 50%, #ece7dc 100%);
+      --cl-card-gradient: linear-gradient(180deg, #ffffff 0%, #fbf9f5 100%);
+      --cl-ink: #18222f;
+      --cl-ink-body: #3d4856;
+      --cl-ink-muted: #647080;
+      --cl-navy: #162a45;
+      --cl-brass: #9a5b13;
+      --cl-brass-soft: #f7efe4;
+      --cl-border: #dfd8ca;
+      --cl-border-strong: #c8bea9;
+      --cl-shadow: 0 6px 20px rgba(24, 34, 47, 0.06), 0 2px 6px rgba(24, 34, 47, 0.04);
+    }
+
+    html,
+    body {
+      min-height: 100vh;
+      background: var(--cl-bg-gradient) !important;
+      background-attachment: fixed !important;
+      color: var(--cl-ink) !important;
+      font-family: var(--cl-font-sans) !important;
+    }
+
+    .horizon-waves,
+    #starfieldBg {
+      display: none !important;
+    }
+
+    .about-wrap {
+      max-width: 960px;
+      margin: 20px auto 56px;
+      padding: 0 18px;
+      font-family: var(--cl-font-sans);
+      color: var(--cl-ink);
+    }
+
+    .about-header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 26px 24px;
+      border-radius: 12px;
+      background: linear-gradient(120deg, #ffffff 0%, #faf7f2 65%, #f2ece1 100%);
+      border: 1px solid var(--cl-border-strong);
+      border-top: 4px solid var(--cl-navy);
+      box-shadow: var(--cl-shadow);
+    }
+
+    .about-logo {
+      height: 104px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 14px;
+      filter: drop-shadow(0 4px 10px rgba(24, 34, 47, 0.12));
+    }
+
+    .about-college {
+      display: inline-block;
+      font-family: var(--cl-font-mono);
+      font-size: clamp(0.68rem, 1.3vw, 0.78rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      color: var(--cl-brass) !important;
+      background: var(--cl-brass-soft);
+      border: 1px solid #e3cfa8;
+      border-radius: 4px;
+      padding: 5px 12px;
+      margin-bottom: 10px;
+    }
+
+    .about-title {
+      font-family: var(--cl-font-sans);
+      font-size: clamp(1.5rem, 2.7vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--cl-ink) !important;
+    }
+
+    .about-sub {
+      color: var(--cl-navy) !important;
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .about-panel {
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--cl-card-gradient);
+      border: 1px solid var(--cl-border-strong);
+      border-top: 3px solid var(--cl-navy);
+      box-shadow: var(--cl-shadow);
+    }
+
+    .about-panel h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cl-navy) !important;
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #ece6da;
+    }
+
+    .about-panel p,
+    .about-panel li {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--cl-ink-body) !important;
+    }
+
+    .about-panel ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .about-panel li strong {
+      color: var(--cl-ink);
+    }
+
+    .about-experiments {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--cl-card-gradient);
+      border: 1px solid var(--cl-border-strong);
+      border-top: 3px solid var(--cl-navy);
+      box-shadow: var(--cl-shadow);
+    }
+
+    .about-experiments h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cl-navy) !important;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #ece6da;
+    }
+
+    .about-exp-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 18px;
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--cl-ink-body) !important;
+    }
+
+    .about-exp-list li strong {
+      color: var(--cl-brass);
+    }
+
+    .about-actions {
+      margin-top: 26px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="lab-navbar">
+    <div class="brand-block" style="display: flex; align-items: center; gap: 12px;">
+      <img
+        src="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        alt="SSIT Logo"
+        style="height: 52px; width: auto; object-fit: contain; display: block; filter: drop-shadow(0 2px 6px rgba(24, 34, 47, 0.16));"
+        onerror="this.style.display='none'"
+      />
+      <div>
+        <strong>VirtualLab-SOM &bull; SSIT Tumakuru</strong>
+        <span>Sri Siddhartha Institute of Technology &bull; Department of Mechanical Engineering</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="{{ url_for('about') }}" class="lab-btn">About</a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash-msg">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="about-wrap">
+      <div class="about-header">
+        <img
+          src="{{ url_for('static', filename='images/ssit_logo.png') }}"
+          alt="SSIT Logo"
+          class="about-logo"
+          onerror="this.style.display='none'"
+        />
+        <div class="about-college">SRI SIDDHARTHA INSTITUTE OF TECHNOLOGY &bull; TUMAKURU</div>
+        <h1 class="about-title">About VirtualLab-SOM</h1>
+        <p class="about-sub">Department of Mechanical Engineering &bull; Strength of Materials (22ME404)</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-panel">
+          <h2>Overview</h2>
+          <p>
+            VirtualLab-SOM is an interactive web-based virtual laboratory for Strength of Materials,
+            helping students explore testing setups, observe specimen behavior under load, record
+            readings, and interpret results anytime.
+          </p>
+        </div>
+
+        <div class="about-panel">
+          <h2>Project &amp; Guidance</h2>
+          <ul>
+            <li><strong>Project:</strong> VirtualLab-SOM</li>
+            <li><strong>Institution:</strong> SSIT, Tumakuru</li>
+            <li><strong>Department:</strong> Mechanical Engineering</li>
+            <li><strong>Guides:</strong> Dr. Manu S &amp; Dr. Lohith N (Associate Professors)</li>
+          </ul>
+        </div>
+
+        <div class="about-panel">
+          <h2>Team Members</h2>
+          <ul>
+            <li>Gourish Kammar (22ME007)</li>
+            <li>Ranjith R (23ME016)</li>
+            <li>Shree Nidhi D (23ME018)</li>
+            <li>Ujwal R (23ME021)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="about-experiments">
+        <h2>Included Experiments</h2>
+        <ul class="about-exp-list">
+          {% for exp in all_experiments %}
+            <li><strong>{{ exp.code }}:</strong> {{ exp.title }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="about-actions">
+        <a href="{{ url_for('index') }}" class="lab-btn">&larr; Return to Welcome</a>
+        <a href="{{ url_for('experiments_list') }}" class="lab-btn primary">Enter Experiments &rarr;</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

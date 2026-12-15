@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Student Registration | VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}
+
+{% block content %}
+<div class="exp-header">
+  <span class="exp-badge">NEW STUDENT ACCOUNT &bull; DEPT. OF MECHANICAL ENGINEERING</span>
+  <h1>Register Student Account</h1>
+  <p>Create your lab profile with your name, USN, and semester to run and track experiments.</p>
+</div>
+
+<div class="glass-card auth-card">
+  <h2>Student Registration</h2>
+  <form method="post" action="{{ url_for('register') }}">
+    <div class="control-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" placeholder="e.g., Shree Nidhi D" required autofocus />
+    </div>
+
+    <div class="control-group">
+      <label for="usn">University Seat Number (USN)</label>
+      <input type="text" id="usn" name="usn" placeholder="e.g., 23ME018" required />
+    </div>
+
+    <div class="control-group">
+      <label for="semester">Semester</label>
+      <input type="text" id="semester" name="semester" placeholder="e.g., 5th Sem or 7th Sem" required />
+    </div>
+
+    <div class="control-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Choose a password" required />
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="lab-btn primary full">Create Account &amp; Enter Lab</button>
+    </div>
+  </form>
+
+  <div class="result-banner">
+    Already registered? <a href="{{ url_for('login') }}" class="auth-link">Login with your USN</a>.
+  </div>
+</div>
+{% endblock %}

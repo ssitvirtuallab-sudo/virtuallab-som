@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ exp.code }}: {{ exp.title }} — Graph View | VirtualLab-SOM</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: #0f172a;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%);
+      padding: 20px 28px 44px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); background: #f1f5f9; }
+    .btn-primary {
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(90deg, #1e40af, #1d4ed8);
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .header-box {
+      margin-bottom: 18px;
+    }
+
+    .header-box h1 {
+      font-size: 1.75rem;
+      margin-bottom: 4px;
+      color: #0f172a;
+    }
+
+    .header-box p {
+      color: #475569;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-header h2 {
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      height: 450px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 40px 16px;
+      color: #334155;
+      font-size: 0.98rem;
+    }
+
+    .points-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .state-chip {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .state-elastic {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+
+    .state-plastic {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #86efac;
+    }
+
+    .state-peak {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+
+    .state-failure {
+      background: #ffe4e6;
+      color: #be123c;
+      border-color: #fda4af;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    thead th {
+      background: #f1f5f9;
+      padding: 11px 12px;
+      text-align: center;
+      border-bottom: 1px solid #cbd5e1;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .th-name { display: block; font-weight: 700; color: #1e3a8a; font-size: 0.86rem; }
+    .th-formula { display: block; margin-top: 3px; font-size: 0.72rem; font-weight: 500; color: #475569; }
+
+    tbody td {
+      padding: 10px 12px;
+      text-align: center;
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #f1f5f9;
+      color: #1e293b;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    @media print {
+      body { background: #ffffff; color: #111827; padding: 12px; }
+      .topbar button, .topbar a, .filter-group { display: none; }
+      .card { background: #ffffff; border: 1px solid #d1d5db; box-shadow: none; }
+      .card-header h2, .header-box h1 { color: #111827; }
+      .header-box p { color: #374151; }
+      thead th { background: #f3f4f6; color: #111827; }
+      .th-name { color: #111827; }
+      .th-formula { color: #4b5563; }
+      tbody td { color: #111827; border-color: #d1d5db; }
+      .state-chip { border-color: #9ca3af; color: #111827; background: #f9fafb; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="btn">&larr; Back to {{ exp.title }} Rig</a>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save Graph PDF</button>
+      <span class="badge">{{ exp.code }} &bull; {{ exp.manual_page }}</span>
+    </div>
+  </div>
+
+  <div class="header-box">
+    <h1>{{ exp.code }}: {{ exp.title }} — Graphical Analysis</h1>
+    <p>Department of Mechanical Engineering, SSIT Tumakuru &bull; Strength of Materials (22ME404)</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Characteristic Curve Plot</h2>
+      <span id="readoutSummary" class="badge">Ready</span>
+    </div>
+    <div id="chartContainer" class="chart-stage">
+      <canvas id="fullGraphCanvas"></canvas>
+    </div>
+    <div id="emptyNotice" class="empty-msg" style="display:none;">
+      No trial data found yet. Return to the experiment, click <strong>Run Trial</strong>, and then open this Graph Page.
+    </div>
+  </div>
+
+  <div class="card" id="pointsCard" style="display:none;">
+    <div class="card-header">
+      <h2>Graph Points &amp; Curve State</h2>
+      <span id="pointsCountBadge" class="badge">0 Points</span>
+    </div>
+    <div class="points-toolbar">
+      <div class="filter-group" id="pointFilterGroup">
+        <button type="button" class="filter-pill active" data-filter="all">All Plotted Points</button>
+        <button type="button" class="filter-pill" data-filter="marked">Highlighted Markers Only</button>
+      </div>
+      <span id="xAxisMeta" style="font-size:0.82rem; color:#475569;"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <span class="th-name">Point #</span>
+              <span class="th-formula">Sample Index</span>
+            </th>
+            <th>
+              <span class="th-name">X Value</span>
+              <span class="th-formula" id="xFormulaSub">Horizontal Axis</span>
+            </th>
+            <th>
+              <span class="th-name">Y Value</span>
+              <span class="th-formula" id="yFormulaSub">Vertical Axis</span>
+            </th>
+            <th>
+              <span class="th-name">Curve Zone / Series</span>
+              <span class="th-formula">Active Dataset</span>
+            </th>
+            <th>
+              <span class="th-name">State</span>
+              <span class="th-formula">Mechanical Behavior</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="pointsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" id="obsCard" style="display:none;">
+    <div class="card-header">
+      <h2>Recorded Observation Table</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="savedThead"></thead>
+        <tbody id="savedTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const storageKey = "som_graph_{{ exp.slug }}";
+    const raw = sessionStorage.getItem(storageKey);
+
+    function classifyPointState(idx, total, yVal, maxY, dsLabel, readoutStr) {
+      const lbl = (dsLabel || "").toLowerCase();
+      const rStr = (readoutStr || "").toLowerCase();
+      const ratio = total > 1 ? idx / (total - 1) : 1;
+
+      if (typeof yVal === "number" && maxY > 0 && idx > total * 0.65 && yVal <= maxY * 0.08) {
+        return { text: "Fractured / Zeroed", cls: "state-failure" };
+      }
+      if (rStr.includes("fractured") && idx === total - 1) {
+        return { text: "Fractured", cls: "state-failure" };
+      }
+      if (typeof yVal === "number" && maxY > 0 && yVal >= maxY * 0.96) {
+        return { text: "Peak / Ultimate", cls: "state-peak" };
+      }
+      if (lbl.includes("elastic") || lbl.includes("initial")) {
+        return { text: idx === 0 ? "Initial (Zero Load)" : "Elastic Zone", cls: "state-elastic" };
+      }
+      if (ratio >= 0.85 && typeof yVal === "number" && maxY > 0 && yVal < maxY * 0.85) {
+        return { text: "Post-Peak / Necking", cls: "state-failure" };
+      }
+      return { text: "Plastic / Hardening", cls: "state-plastic" };
+    }
+
+    if (!raw) {
+      document.getElementById("chartContainer").style.display = "none";
+      document.getElementById("emptyNotice").style.display = "block";
+    } else {
+      const payload = JSON.parse(raw);
+      const labels = payload.labels || [];
+      const datasets = payload.datasets || [];
+
+      if (payload.readoutText) {
+        document.getElementById("readoutSummary").textContent = payload.readoutText;
+      }
+
+      if (payload.xTitle) {
+        document.getElementById("xFormulaSub").textContent = payload.xTitle;
+        document.getElementById("xAxisMeta").textContent = `X: ${payload.xTitle}`;
+      }
+      if (payload.yTitle) {
+        document.getElementById("yFormulaSub").textContent = payload.yTitle;
+      }
+
+      // Build combined point list across labels
+      const allNumericY = [];
+      datasets.forEach((ds) => {
+        (ds.data || []).forEach((v) => {
+          if (typeof v === "number" && !Number.isNaN(v)) allNumericY.push(v);
+        });
+      });
+      const maxObservedY = allNumericY.length ? Math.max(...allNumericY) : 0;
+
+      const pointRows = [];
+      for (let i = 0; i < labels.length; i++) {
+        let chosenVal = null;
+        let chosenLabel = "";
+        let isMarked = false;
+
+        for (let d = datasets.length - 1; d >= 0; d--) {
+          const ds = datasets[d];
+          const val = Array.isArray(ds.data) ? ds.data[i] : null;
+          if (typeof val === "number" && !Number.isNaN(val)) {
+            chosenVal = val;
+            chosenLabel = ds.label || `Series ${d + 1}`;
+            if (Array.isArray(ds.pointRadius)) {
+              isMarked = (ds.pointRadius[i] || 0) > 0;
+            } else if (typeof ds.pointRadius === "number") {
+              isMarked = ds.pointRadius > 0;
+            }
+            break;
+          }
+        }
+
+        if (chosenVal !== null) {
+          const st = classifyPointState(i, labels.length, chosenVal, maxObservedY, chosenLabel, payload.readoutText || "");
+          pointRows.push({
+            index: i + 1,
+            xVal: labels[i],
+            yVal: chosenVal,
+            series: chosenLabel,
+            marked: isMarked,
+            stateText: st.text,
+            stateCls: st.cls
+          });
+        }
+      }
+
+      if (pointRows.length > 0) {
+        document.getElementById("pointsCard").style.display = "block";
+        const tbody = document.getElementById("pointsTbody");
+        const countBadge = document.getElementById("pointsCountBadge");
+
+        function renderPoints(filterMode) {
+          const filtered = filterMode === "marked"
+            ? pointRows.filter((p) => p.marked)
+            : pointRows;
+
+          const rowsToShow = filtered.length > 0 ? filtered : pointRows;
+          countBadge.textContent = `${rowsToShow.length} of ${pointRows.length} Points`;
+
+          tbody.innerHTML = rowsToShow.map((p) => `
+            <tr>
+              <td><strong>#${p.index}</strong>${p.marked ? ' <span style="color:#ea580c;font-size:0.75rem;">● Marker</span>' : ""}</td>
+              <td>${p.xVal}</td>
+              <td><strong>${typeof p.yVal === "number" ? p.yVal : p.yVal}</strong></td>
+              <td>${p.series}</td>
+              <td><span class="state-chip ${p.stateCls}">${p.stateText}</span></td>
+            </tr>
+          `).join("");
+        }
+
+        renderPoints("all");
+
+        document.querySelectorAll("#pointFilterGroup .filter-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#pointFilterGroup .filter-pill").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderPoints(btn.dataset.filter);
+          });
+        });
+      }
+
+      if (payload.theadHTML && payload.tbodyHTML && payload.tbodyHTML.trim() !== "") {
+        document.getElementById("obsCard").style.display = "block";
+        document.getElementById("savedThead").innerHTML = payload.theadHTML;
+        document.getElementById("savedTbody").innerHTML = payload.tbodyHTML;
+      }
+
+      const ctx = document.getElementById("fullGraphCanvas").getContext("2d");
+      new Chart(ctx, {
+        type: payload.chartType || "line",
+        data: {
+          labels: labels,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { labels: { color: "#0f172a", font: { size: 13 } } },
+            tooltip: { enabled: true }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: payload.xTitle || "",
+                color: "#1e3a8a",
+                font: { weight: "bold", size: 13 }
+              },
+              ticks: { color: "#334155", maxTicksLimit: 10 },
+              grid: { color: "rgba(15, 23, 42, 0.08)" }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: payload.ySuggestedMax || undefined,
+              title: {
+                display: true,
+                text: payload.yTitle || "",
+                color: "#1e3a8a",
+                font: { weight: "bold", size: 13 }
+              },
+              ticks: { color: "#334155" },
+              grid: { color: "rgba(15, 23, 42, 0.1)" }
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

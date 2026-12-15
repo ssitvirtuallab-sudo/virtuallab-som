@@ -1,0 +1,1202 @@
+{% extends "_exp_base.html" %}
+{% block title %}Experiment {{ exp.exp_no }}: {{ exp.title }} | VirtualLab-SOM{% endblock %}
+
+{% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --lab-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --lab-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --lab-surface: #ffffff;
+    --lab-header-grad: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eef2ff 100%);
+    --lab-subtle: #f1f5f9;
+    --lab-rig-bg: #e2e8f0;
+    --lab-border: #cbd5e1;
+    --lab-border-strong: #94a3b8;
+    --lab-ink: #0f172a;
+    --lab-ink-label: #1e3a8a;
+    --lab-ink-secondary: #334155;
+    --lab-accent: #1d4ed8;
+    --lab-accent-hover: #1e40af;
+    --lab-accent-soft: #eff6ff;
+  }
+
+  .exp-header,
+  .glass-card,
+  .manual-card,
+  .manual-box,
+  .formula-box,
+  .result-banner,
+  .readout-bar,
+  .table-box,
+  .machine-step-panel,
+  .stage-btn,
+  .graph-link-btn,
+  .obs-table {
+    font-family: var(--lab-font-sans) !important;
+  }
+
+  .exp-badge,
+  .formula-box,
+  .readout-bar,
+  .power-pill {
+    font-family: var(--lab-font-mono) !important;
+  }
+
+  .exp-header {
+    background: var(--lab-header-grad) !important;
+    color: var(--lab-ink-secondary) !important;
+    border: 1px solid var(--lab-border) !important;
+    border-radius: 14px !important;
+    padding: 18px 22px !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .exp-header .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .exp-header .top-bar .lab-btn {
+    background: #ffffff !important;
+    color: var(--lab-ink-label) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+
+  .exp-header .top-bar .lab-btn:hover {
+    background: var(--lab-accent-soft) !important;
+    border-color: var(--lab-accent) !important;
+  }
+
+  .exp-header .exp-badge {
+    background: #dbeafe !important;
+    color: #1e3a8a !important;
+    border: 1px solid #93c5fd !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    padding: 4px 12px !important;
+    border-radius: 999px !important;
+    letter-spacing: 0.02em;
+  }
+
+  .exp-header h1 {
+    color: var(--lab-ink) !important;
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+    margin: 2px 0 6px !important;
+  }
+
+  .exp-header p {
+    color: var(--lab-ink-secondary) !important;
+    font-size: 0.94rem !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+  }
+
+  .glass-card,
+  .manual-card,
+  .manual-box,
+  .formula-box,
+  .result-banner,
+  .readout-bar,
+  .table-box {
+    background: var(--lab-surface) !important;
+    color: var(--lab-ink-secondary) !important;
+    border-color: var(--lab-border) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  .glass-card h2,
+  .manual-card h2,
+  .manual-box h3,
+  .readout-bar strong {
+    color: var(--lab-ink) !important;
+    font-weight: 700 !important;
+  }
+
+  .glass-card label,
+  .glass-card .control-label,
+  .glass-card .field-label,
+  .manual-card-sub,
+  .readout-bar span {
+    color: var(--lab-ink-label) !important;
+    font-weight: 600 !important;
+  }
+
+  .manual-box p,
+  .manual-box li,
+  .glass-card small,
+  .glass-card .hint,
+  .glass-card .val-label,
+  .glass-card .slider-val {
+    color: var(--lab-ink-secondary) !important;
+  }
+
+  .glass-card select,
+  .glass-card input[type="number"],
+  .glass-card input[type="text"] {
+    background: #ffffff !important;
+    color: var(--lab-ink) !important;
+    border-color: var(--lab-border-strong) !important;
+    font-family: var(--lab-font-sans) !important;
+  }
+
+  .btn-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  #resetExpBtn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: var(--lab-subtle) !important;
+    color: var(--lab-ink) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    font-weight: 700;
+  }
+
+  #resetExpBtn:hover {
+    background: #e2e8f0 !important;
+  }
+
+  .exp-rig-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .graph-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #ffffff;
+    background: var(--lab-accent);
+    border: 1px solid var(--lab-accent-hover);
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .graph-link-btn:hover {
+    transform: translateY(-1px);
+    background: var(--lab-accent-hover);
+  }
+
+  .exp-rig-panel .rig-box {
+    position: relative;
+    width: 100%;
+    min-height: 430px;
+    height: 430px;
+    border-radius: 10px;
+    border: 1px solid var(--lab-border-strong);
+    background: var(--lab-rig-bg);
+    overflow: hidden;
+  }
+
+  .exp-rig-panel #machineCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: var(--lab-rig-bg);
+  }
+
+  .exp-rig-panel .graph-box {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 900px;
+    height: 460px;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .machine-step-panel {
+    margin: 14px 0 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--lab-subtle);
+    border: 1px solid var(--lab-border);
+  }
+
+  .machine-step-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--lab-ink);
+    margin-bottom: 10px;
+  }
+
+  .power-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .power-pill.is-on {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+  }
+
+  .stage-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stage-btn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--lab-border-strong);
+    background: #ffffff;
+    color: var(--lab-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+  }
+
+  .stage-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--lab-subtle);
+  }
+
+  .stage-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .stage-btn.power-on.active {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+
+  .stage-btn.mount-btn.active {
+    background: var(--lab-accent-soft);
+    border-color: var(--lab-accent);
+    color: #1e3a8a;
+  }
+
+  .stage-btn.unmount-btn:not(:disabled) {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+
+  .stage-btn.power-off:not(:disabled) {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+
+  .obs-table th,
+  .obs-table th * {
+    background: var(--lab-subtle) !important;
+    color: var(--lab-ink) !important;
+    border-color: var(--lab-border) !important;
+  }
+
+  .obs-table td,
+  .obs-table td * {
+    color: var(--lab-ink-secondary) !important;
+    border-color: var(--lab-border) !important;
+  }
+
+  .rig-locked-overlay {
+    filter: saturate(0.75) brightness(0.96);
+    transition: filter 0.2s ease;
+  }
+
+  .th-name {
+    display: block;
+    font-weight: 700;
+    color: #fb923c;
+    font-size: 0.86rem;
+  }
+
+  .th-formula {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #fde68a;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 768px) {
+    .exp-rig-panel .rig-box {
+      min-height: 320px;
+      height: 320px;
+    }
+    .stage-btn-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="exp-header">
+  <div class="top-bar">
+    <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
+   
+  </div>
+  <h1>Experiment {{ exp.exp_no }}: {{ exp.title }}</h1>
+  <p>{{ exp.description }}</p>
+</div>
+
+<div class="glass-card manual-card">
+  <div class="manual-card-head">
+    <h2>SSIT Lab Manual Sheet (22ME404)</h2>
+    <span class="manual-card-sub">Dept. of Mechanical Engineering, SSIT Tumakuru</span>
+  </div>
+  <div class="manual-grid">
+    <div class="manual-box">
+      <h3>Aim</h3>
+      <p>To determine the ultimate shear strength and observe single and double shear failure of cylindrical rods across 3 trials.</p>
+    </div>
+    <div class="manual-box">
+      <h3>Apparatus</h3>
+      <p>Universal Testing Machine (UTM), Single / Double shear attachment, Vernier calipers, Cylindrical test specimen.</p>
+    </div>
+    <div class="manual-box">
+      <h3>Theory &amp; Key Formula</h3>
+      <p>Shear stress &tau; = P / (n &middot; A&#8320;), where A&#8320; = &pi;d&sup2;/4 and n = 1 for single shear or n = 2 for double shear.</p>
+    </div>
+    <div class="manual-box">
+      <h3>Procedure</h3>
+      <ol>
+        <li>Select material, shear mode (Single or Double Shear), and specimen diameter (d).</li>
+        <li>Turn on the machine and mount the rod specimen in the shear fixture.</li>
+        <li>Click Run Trial for Trial 1, Trial 2, and Trial 3.</li>
+        <li>Inspect the Shear Stress vs. Displacement graph and record all 3 trials in the table.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="lab-grid">
+  <div class="glass-card">
+    <h2>1. Controls &amp; Observations</h2>
+    <div class="formula-box">A&#8320; = &pi;d&sup2;/4 &nbsp;|&nbsp; &tau; = P / (n&middot;A&#8320;) &nbsp;|&nbsp; Single: n = 1 &nbsp;|&nbsp; Double: n = 2</div>
+
+    <div class="control-group">
+      <label for="matSelect">Material</label>
+      <select id="matSelect">
+        <option value="ms">Mild Steel (&tau;_ult ≈ 340–410 MPa)</option>
+        <option value="al">Aluminum (&tau;_ult ≈ 150–210 MPa)</option>
+        <option value="br">Brass (&tau;_ult ≈ 250–320 MPa)</option>
+        <option value="cu">Copper (&tau;_ult ≈ 190–250 MPa)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="shearModeSelect">Shear Type</label>
+      <select id="shearModeSelect">
+        <option value="single">Single Shear (1 Shear Plane, n = 1)</option>
+        <option value="double">Double Shear (2 Shear Planes, n = 2)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="diaSlider">Specimen Diameter d (mm): <span id="diaVal">12.0</span></label>
+      <input type="range" id="diaSlider" min="8" max="20" step="0.5" value="12.0" />
+    </div>
+    <div class="control-group">
+      <label for="progSlider">Test Progress (%): <span id="progVal">100</span>%</label>
+      <input type="range" id="progSlider" min="10" max="100" step="5" value="100" />
+    </div>
+
+    <div class="machine-step-panel" id="machineStepPanel">
+      <div class="machine-step-status">
+        <span id="rigStageText">Step 1: Turn On Machine</span>
+        <span id="powerBadge" class="power-pill">&#9679; Machine OFF</span>
+      </div>
+      <div class="stage-btn-grid">
+        <button type="button" id="turnOnBtn" class="stage-btn power-on">1. Turn On Machine</button>
+        <button type="button" id="mountBtn" class="stage-btn mount-btn" disabled>2. Mount Specimen</button>
+        <button type="button" id="unmountBtn" class="stage-btn unmount-btn" disabled>Unmount Specimen</button>
+        <button type="button" id="turnOffBtn" class="stage-btn power-off" disabled>Turn Off Machine</button>
+      </div>
+    </div>
+
+    <div class="btn-row" id="expActionRow">
+      <button type="button" id="runExpBtn" class="lab-btn primary" disabled>Run Trial 1 of 3</button>
+      <button type="button" id="resetExpBtn" class="lab-btn">Reset</button>
+    </div>
+    <div id="expBanner" class="result-banner">Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong> before running a trial.</div>
+  </div>
+
+  <div class="glass-card exp-rig-panel">
+    <div class="panel-head-row">
+      <h2>2. Live Machine Simulation &amp; Tabulation</h2>
+      <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
+        Open Graph Page &rarr;
+      </a>
+    </div>
+    <div class="rig-box" id="rigBoxWrapper">
+      <canvas id="machineCanvas"></canvas>
+    </div>
+    <div class="readout-bar" id="expReadout"></div>
+    <div class="graph-box" aria-hidden="true">
+      <canvas id="expChart"></canvas>
+    </div>
+    <div class="table-box">
+      <table class="obs-table">
+        <thead>
+          <tr>
+            <th><span class="th-name">Trial</span><span class="th-formula">Run (1–3)</span></th>
+            <th><span class="th-name">Material &amp; Mode</span><span class="th-formula">Single / Double</span></th>
+            <th><span class="th-name">Diameter d</span><span class="th-formula">d (mm), A&#8320; = &pi;d&sup2;/4</span></th>
+            <th><span class="th-name">Peak Shear Load</span><span class="th-formula">P_max = (&tau;_max &middot; n &middot; A&#8320;) / 1000 [kN]</span></th>
+            <th><span class="th-name">Shear Stress</span><span class="th-formula">&tau; [MPa]</span></th>
+            <th><span class="th-name">Shear Slip</span><span class="th-formula">&delta;_s (mm)</span></th>
+          </tr>
+        </thead>
+        <tbody id="expTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
+  const RIG_BG = "#e2e8f0";
+  const MAX_TRIALS = 3;
+  const FULL_RUN_STEPS = 280;
+  const STEP_MS = 110;
+
+  const TRIAL_VARIATIONS = [
+    { stressScale: 0.985, slipScale: 0.980 },
+    { stressScale: 1.000, slipScale: 1.000 },
+    { stressScale: 1.015, slipScale: 1.020 }
+  ];
+
+  const MATS = {
+    ms: { name: "Mild Steel", tauUlt: 375, maxSlip: 4.8, light: "#cbd5e1", base: "#64748b", dark: "#334155" },
+    al: { name: "Aluminum",   tauUlt: 180, maxSlip: 3.6, light: "#e2e8f0", base: "#94a3b8", dark: "#475569" },
+    br: { name: "Brass",      tauUlt: 285, maxSlip: 4.0, light: "#fde047", base: "#ca8a04", dark: "#854d0e" },
+    cu: { name: "Copper",     tauUlt: 220, maxSlip: 5.2, light: "#fdba74", base: "#d97706", dark: "#78350f" }
+  };
+
+  const turnOnBtn = document.getElementById("turnOnBtn");
+  const mountBtn = document.getElementById("mountBtn");
+  const unmountBtn = document.getElementById("unmountBtn");
+  const turnOffBtn = document.getElementById("turnOffBtn");
+  const runBtn = document.getElementById("runExpBtn");
+  const resetBtn = document.getElementById("resetExpBtn");
+  const powerBadge = document.getElementById("powerBadge");
+  const rigStageText = document.getElementById("rigStageText");
+  const bannerEl = document.getElementById("expBanner");
+  const rigWrapper = document.getElementById("rigBoxWrapper");
+
+  const matSelect = document.getElementById("matSelect");
+  const shearModeSelect = document.getElementById("shearModeSelect");
+  const diaSlider = document.getElementById("diaSlider");
+  const progSlider = document.getElementById("progSlider");
+  const mCanvas = document.getElementById("machineCanvas");
+  const mCtx = mCanvas.getContext("2d");
+
+  let machineOn = false;
+  let specimenMounted = false;
+  let mountProgress = 0;
+  let isAnimatingMount = false;
+  let mountAnimFrame = null;
+
+  let prog = 0;
+  let activeTrial = 1;
+  let completedTrials = 0;
+  let hasStarted = false;
+  let isRunning = false;
+  let timer = null;
+  let rows = [];
+
+  function syncGraphPayloadToStorage(chartInstance) {
+    try {
+      const scales = (chartInstance && chartInstance.options && chartInstance.options.scales) || {};
+      const readoutEl = document.getElementById("expReadout");
+      const theadEl = document.querySelector(".obs-table thead");
+      const tbodyEl = document.getElementById("expTbody");
+      const rawDatasets = (chartInstance && chartInstance.data && chartInstance.data.datasets) || [];
+
+      const payload = {
+        chartType: (chartInstance && chartInstance.config && chartInstance.config.type) || "line",
+        labels: (chartInstance && chartInstance.data && Array.isArray(chartInstance.data.labels))
+          ? chartInstance.data.labels.slice()
+          : [],
+        datasets: rawDatasets.map((ds) => ({
+          label: ds.label || "Series",
+          data: Array.isArray(ds.data) ? ds.data.slice() : [],
+          borderColor: ds.borderColor || "#1d4ed8",
+          backgroundColor: ds.backgroundColor || "rgba(29,78,216,0.12)",
+          pointBackgroundColor: ds.pointBackgroundColor || "#ea580c",
+          pointBorderColor: ds.pointBorderColor || "#ffffff",
+          pointRadius: Array.isArray(ds.pointRadius) ? ds.pointRadius.slice() : (ds.pointRadius ?? 3),
+          borderWidth: ds.borderWidth || 3,
+          fill: ds.fill !== undefined ? ds.fill : true,
+          tension: ds.tension !== undefined ? ds.tension : 0.25
+        })),
+        xTitle: (scales.x && scales.x.title && scales.x.title.text) || "",
+        yTitle: (scales.y && scales.y.title && scales.y.title.text) || "",
+        ySuggestedMax: (scales.y && scales.y.suggestedMax) || null,
+        readoutText: readoutEl ? readoutEl.innerText.replace(/\s+/g, " ").trim() : "",
+        theadHTML: theadEl ? theadEl.innerHTML : "",
+        tbodyHTML: tbodyEl ? tbodyEl.innerHTML : ""
+      };
+      sessionStorage.setItem(GRAPH_STORAGE_KEY, JSON.stringify(payload));
+    } catch (err) {}
+  }
+
+  function getShearSpec(baseMat, trialNum, dia) {
+    const idx = Math.max(0, Math.min(MAX_TRIALS - 1, trialNum - 1));
+    const v = TRIAL_VARIATIONS[idx];
+    const diaAdj = 1 - (dia - 12) * 0.003;
+    return {
+      ...baseMat,
+      tauUlt: Number((baseMat.tauUlt * v.stressScale * diaAdj).toFixed(1)),
+      maxSlip: Number((baseMat.maxSlip * v.slipScale).toFixed(2))
+    };
+  }
+
+  function shearStressAtRel(relProg, m) {
+    const r = Math.max(0, Math.min(1, relProg));
+    if (r < 0.85) {
+      const t = r / 0.85;
+      const smooth = t * t * (3 - 2 * t);
+      return m.tauUlt * smooth;
+    }
+    const dropT = (r - 0.85) / 0.15;
+    return m.tauUlt * (1 - 0.18 * dropT);
+  }
+
+  const chart = new Chart(document.getElementById("expChart").getContext("2d"), {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: "Shear Stress τ (MPa)",
+          data: [],
+          borderColor: "#1d4ed8",
+          backgroundColor: "rgba(29,78,216,0.14)",
+          pointBackgroundColor: "#ea580c",
+          pointBorderColor: "#ffffff",
+          pointRadius: [],
+          borderWidth: 3,
+          fill: true,
+          tension: 0.3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      scales: {
+        x: { title: { display: true, text: "Shear displacement δs (mm)" } },
+        y: { beginAtZero: true, suggestedMax: 440, title: { display: true, text: "Shear stress τ (MPa)" } }
+      }
+    }
+  });
+
+  function drawMetalGrad(ctx, x1, x2, m) {
+    const g = ctx.createLinearGradient(x1, 0, x2, 0);
+    g.addColorStop(0, m.dark);
+    g.addColorStop(0.35, m.light);
+    g.addColorStop(0.7, m.base);
+    g.addColorStop(1, m.dark);
+    return g;
+  }
+
+  function drawSteelBlockGrad(ctx, x1, x2, darkTone = false) {
+    const g = ctx.createLinearGradient(x1, 0, x2, 0);
+    if (darkTone) {
+      g.addColorStop(0, "#1e293b");
+      g.addColorStop(0.3, "#64748b");
+      g.addColorStop(0.7, "#334155");
+      g.addColorStop(1, "#0f172a");
+    } else {
+      g.addColorStop(0, "#334155");
+      g.addColorStop(0.28, "#cbd5e1");
+      g.addColorStop(0.68, "#64748b");
+      g.addColorStop(1, "#1e293b");
+    }
+    return g;
+  }
+
+  function drawBolt(ctx, bx, by) {
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(bx - 4, by - 3, 8, 6);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(bx - 3, by - 2, 6, 2);
+  }
+
+  function drawRig(loadKN, tauMPa, slipPx, isSheared, isDouble, m, dia) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = mCanvas.getBoundingClientRect();
+    const w = Math.max(320, rect.width || 600);
+    const h = Math.max(240, rect.height || 430);
+    mCanvas.width = w * dpr;
+    mCanvas.height = h * dpr;
+    mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    mCtx.fillStyle = RIG_BG;
+    mCtx.fillRect(0, 0, w, h);
+
+    const cx = w / 2 + 40;
+    const cy = h / 2 + 8;
+    const frameTopY = 18;
+    const frameBotY = h - 18;
+    const colHalfSpan = 112;
+    const colW = 14;
+
+    // Heavy bolted base plinth
+    mCtx.fillStyle = "#172033";
+    mCtx.fillRect(cx - 144, frameBotY - 12, 288, 12);
+    mCtx.fillStyle = "#334155";
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.1;
+    mCtx.fillRect(cx - 130, frameBotY - 26, 260, 14);
+    mCtx.strokeRect(cx - 130, frameBotY - 26, 260, 14);
+
+    // Twin vertical load frame columns
+    [-colHalfSpan, colHalfSpan].forEach((offsetX) => {
+      const xLeft = cx + offsetX - colW / 2;
+      mCtx.fillStyle = drawSteelBlockGrad(mCtx, xLeft, xLeft + colW, false);
+      mCtx.fillRect(xLeft, frameTopY + 18, colW, frameBotY - frameTopY - 44);
+      mCtx.strokeStyle = "#1e293b";
+      mCtx.lineWidth = 1;
+      mCtx.strokeRect(xLeft, frameTopY + 18, colW, frameBotY - frameTopY - 44);
+
+      mCtx.fillStyle = "rgba(15, 23, 42, 0.30)";
+      for (let y = frameTopY + 24; y < frameBotY - 30; y += 7) {
+        mCtx.fillRect(xLeft + 1, y, colW - 2, 2);
+      }
+
+      mCtx.fillStyle = "#475569";
+      mCtx.fillRect(xLeft - 1, frameTopY - 6, colW + 2, 8);
+      mCtx.strokeRect(xLeft - 1, frameTopY - 6, colW + 2, 8);
+    });
+
+    // Upper crosshead & digital readout
+    mCtx.fillStyle = "#334155";
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.2;
+    mCtx.fillRect(cx - 128, frameTopY, 256, 20);
+    mCtx.strokeRect(cx - 128, frameTopY, 256, 20);
+
+    mCtx.fillStyle = "#0a1120";
+    mCtx.fillRect(cx - 98, frameTopY + 4, 196, 12);
+    mCtx.fillStyle = isSheared ? "#fb7185" : (machineOn ? "#38bdf8" : "#94a3b8");
+    mCtx.font = "bold 10px monospace";
+    mCtx.textAlign = "center";
+    mCtx.fillText(
+      !specimenMounted
+        ? (machineOn ? "SHEAR JIG READY • MOUNT ROD" : "MACHINE OFF")
+        : `T${activeTrial}/${MAX_TRIALS} | ${isSheared ? (isDouble ? "DOUBLE SHEARED" : "SINGLE SHEARED") : `${loadKN.toFixed(1)} kN | ${tauMPa.toFixed(0)} MPa`}`,
+      cx,
+      frameTopY + 13
+    );
+
+    const bedY = frameBotY - 44;
+    const rodThick = Math.max(14, Math.min(22, dia * 1.25));
+    const rodY = cy - rodThick / 2;
+    const hasSpec = specimenMounted || (isAnimatingMount && mountProgress >= 0.96);
+
+    // Lower shear fixture bed bolted to lower crossbeam
+    const bedW = 192;
+    const bedH = 18;
+    const bedX = cx - bedW / 2;
+    mCtx.fillStyle = drawSteelBlockGrad(mCtx, bedX, bedX + bedW, true);
+    mCtx.fillRect(bedX, bedY, bedW, bedH);
+    mCtx.strokeRect(bedX, bedY, bedW, bedH);
+    drawBolt(mCtx, bedX + 16, bedY + 9);
+    drawBolt(mCtx, bedX + bedW - 16, bedY + 9);
+
+    // Vertical load plunger descending from top crosshead
+    const punchW = 34;
+    const punchX = cx - punchW / 2;
+    const punchTop = frameTopY + 20;
+    const punchBot = rodY + slipPx * 0.55;
+    const punchH = Math.max(18, punchBot - punchTop);
+
+    mCtx.fillStyle = drawSteelBlockGrad(mCtx, punchX, punchX + punchW, false);
+    mCtx.fillRect(punchX, punchTop, punchW, punchH);
+    mCtx.strokeRect(punchX, punchTop, punchW, punchH);
+
+    // Punch head collar above rod
+    mCtx.fillStyle = "#475569";
+    mCtx.fillRect(punchX - 6, punchBot - 8, punchW + 12, 8);
+    mCtx.strokeRect(punchX - 6, punchBot - 8, punchW + 12, 8);
+
+    const bladeThick = 6;
+    if (!isDouble) {
+      // Single Shear: Left support column seated cleanly beneath the rod (no overlap above rodY)
+      const leftBlockX = cx - 84;
+      const leftBlockW = 46;
+      const leftSuppTop = rodY + rodThick;
+      const leftSuppH = Math.max(18, bedY - leftSuppTop);
+
+      mCtx.fillStyle = drawSteelBlockGrad(mCtx, leftBlockX, leftBlockX + leftBlockW, false);
+      mCtx.fillRect(leftBlockX, leftSuppTop, leftBlockW, leftSuppH);
+      mCtx.strokeRect(leftBlockX, leftSuppTop, leftBlockW, leftSuppH);
+      drawBolt(mCtx, leftBlockX + 12, leftSuppTop + 10);
+      drawBolt(mCtx, leftBlockX + leftBlockW - 12, leftSuppTop + 10);
+
+      // Fixed hardened shear die on left edge of shear plane
+      const planeX = cx - 24;
+      mCtx.fillStyle = "#1e293b";
+      mCtx.fillRect(planeX - bladeThick, rodY - 4, bladeThick, rodThick + 8);
+      mCtx.strokeRect(planeX - bladeThick, rodY - 4, bladeThick, rodThick + 8);
+
+      // Moving shear blade sliding cleanly along right edge of shear plane
+      const moveX = planeX + 2 + slipPx * 0.25;
+      const moveY = rodY + slipPx * 0.55;
+      mCtx.fillStyle = "#0f172a";
+      mCtx.fillRect(moveX, moveY - 6, bladeThick, rodThick + 4);
+      mCtx.strokeRect(moveX, moveY - 6, bladeThick, rodThick + 4);
+
+      // Right support pedestal under right segment of rod
+      const rightSuppX = cx + 28;
+      const rightSuppW = 46;
+      const rightSuppTop = rodY + rodThick + 4;
+      mCtx.fillStyle = drawSteelBlockGrad(mCtx, rightSuppX, rightSuppX + rightSuppW, true);
+      mCtx.fillRect(rightSuppX, rightSuppTop, rightSuppW, Math.max(16, bedY - rightSuppTop));
+      mCtx.strokeRect(rightSuppX, rightSuppTop, rightSuppW, Math.max(16, bedY - rightSuppTop));
+
+      if (hasSpec) {
+        const dropOffset = isSheared ? Math.min(12, slipPx * 1.05) : slipPx * 0.55;
+        const gapOffset = isSheared ? 3.5 : 0;
+
+        // Left anchored rod segment
+        const leftRodEnd = planeX - bladeThick;
+        mCtx.fillStyle = drawMetalGrad(mCtx, leftBlockX - 6, leftRodEnd, m);
+        mCtx.fillRect(leftBlockX - 6, rodY, Math.max(10, leftRodEnd - (leftBlockX - 6)), rodThick);
+        mCtx.strokeRect(leftBlockX - 6, rodY, Math.max(10, leftRodEnd - (leftBlockX - 6)), rodThick);
+
+        // Right rod segment starting cleanly past the moving blade (zero overlap)
+        const rightRodStart = moveX + bladeThick + 2 + gapOffset;
+        const rightRodEnd = rightSuppX + rightSuppW + 6;
+        mCtx.fillStyle = drawMetalGrad(mCtx, rightRodStart, rightRodEnd, m);
+        mCtx.fillRect(
+          rightRodStart,
+          rodY + dropOffset,
+          Math.max(12, rightRodEnd - rightRodStart),
+          rodThick
+        );
+        mCtx.strokeRect(
+          rightRodStart,
+          rodY + dropOffset,
+          Math.max(12, rightRodEnd - rightRodStart),
+          rodThick
+        );
+
+        // Highlight single shear plane
+        mCtx.save();
+        mCtx.strokeStyle = isSheared ? "#be123c" : "#0f172a";
+        mCtx.lineWidth = isSheared ? 1.8 : 1.1;
+        mCtx.setLineDash(isSheared ? [] : [3, 2]);
+        mCtx.beginPath();
+        mCtx.moveTo(planeX + 1, rodY - 6);
+        mCtx.lineTo(planeX + 1, rodY + rodThick + dropOffset + 6);
+        mCtx.stroke();
+        mCtx.restore();
+      }
+    } else {
+      // Double Shear: Outer support columns seated cleanly below the rod
+      const leftBlockX = cx - 94;
+      const rightBlockX = cx + 48;
+      const outerW = 46;
+      const outerSuppTop = rodY + rodThick;
+      const outerSuppH = Math.max(18, bedY - outerSuppTop);
+
+      [leftBlockX, rightBlockX].forEach((bx) => {
+        mCtx.fillStyle = drawSteelBlockGrad(mCtx, bx, bx + outerW, false);
+        mCtx.fillRect(bx, outerSuppTop, outerW, outerSuppH);
+        mCtx.strokeRect(bx, outerSuppTop, outerW, outerSuppH);
+        drawBolt(mCtx, bx + 11, outerSuppTop + 10);
+        drawBolt(mCtx, bx + outerW - 11, outerSuppTop + 10);
+      });
+
+      const leftPlaneX = cx - 24;
+      const rightPlaneX = cx + 24;
+      const centerDrop = slipPx * 0.55;
+
+      // Central moving shear yoke above the rod
+      mCtx.fillStyle = drawSteelBlockGrad(mCtx, leftPlaneX, rightPlaneX, true);
+      mCtx.fillRect(
+        leftPlaneX,
+        punchBot - 6,
+        rightPlaneX - leftPlaneX,
+        Math.max(12, (rodY - 2 + centerDrop) - (punchBot - 6))
+      );
+      mCtx.strokeRect(
+        leftPlaneX,
+        punchBot - 6,
+        rightPlaneX - leftPlaneX,
+        Math.max(12, (rodY - 2 + centerDrop) - (punchBot - 6))
+      );
+
+      if (hasSpec) {
+        const dropOffset = isSheared ? Math.min(12, slipPx * 1.05) : centerDrop;
+        const gapOffset = isSheared ? 3.0 : 0;
+
+        // Left outer segment
+        mCtx.fillStyle = drawMetalGrad(mCtx, leftBlockX - 6, leftPlaneX, m);
+        mCtx.fillRect(leftBlockX - 6, rodY, (leftPlaneX - gapOffset) - (leftBlockX - 6), rodThick);
+        mCtx.strokeRect(leftBlockX - 6, rodY, (leftPlaneX - gapOffset) - (leftBlockX - 6), rodThick);
+
+        // Middle sheared segment
+        mCtx.fillStyle = drawMetalGrad(mCtx, leftPlaneX, rightPlaneX, m);
+        mCtx.fillRect(leftPlaneX, rodY + dropOffset, rightPlaneX - leftPlaneX, rodThick);
+        mCtx.strokeRect(leftPlaneX, rodY + dropOffset, rightPlaneX - leftPlaneX, rodThick);
+
+        // Right outer segment
+        mCtx.fillStyle = drawMetalGrad(mCtx, rightPlaneX, rightBlockX + outerW + 6, m);
+        mCtx.fillRect(rightPlaneX + gapOffset, rodY, (rightBlockX + outerW + 6) - (rightPlaneX + gapOffset), rodThick);
+        mCtx.strokeRect(rightPlaneX + gapOffset, rodY, (rightBlockX + outerW + 6) - (rightPlaneX + gapOffset), rodThick);
+
+        // Highlight both shear planes
+        mCtx.save();
+        mCtx.strokeStyle = isSheared ? "#be123c" : "#0f172a";
+        mCtx.lineWidth = isSheared ? 1.8 : 1.1;
+        mCtx.setLineDash(isSheared ? [] : [3, 2]);
+        [leftPlaneX, rightPlaneX].forEach((px) => {
+          mCtx.beginPath();
+          mCtx.moveTo(px, rodY - 6);
+          mCtx.lineTo(px, rodY + rodThick + dropOffset + 6);
+          mCtx.stroke();
+        });
+        mCtx.restore();
+      }
+    }
+
+    // Status callout on right side of rig
+    if (hasSpec) {
+      if (isSheared) {
+        mCtx.fillStyle = "#be123c";
+        mCtx.font = "bold 10px sans-serif";
+        mCtx.textAlign = "left";
+        mCtx.fillText(isDouble ? "Double Sheared" : "Single Sheared", cx + 82, rodY + rodThick / 2 + 4);
+      } else if (slipPx > 0.4) {
+        mCtx.fillStyle = "#b45309";
+        mCtx.font = "bold 10px sans-serif";
+        mCtx.textAlign = "left";
+        mCtx.fillText(isDouble ? "2-Plane Shear" : "1-Plane Shear", cx + 82, rodY + rodThick / 2 + 4);
+      }
+    }
+
+    // Specimen Tray & Smooth Mounting Travel (kept safely inside canvas)
+    if (mountProgress < 0.999) {
+      const trayX = Math.max(42, cx - 166);
+      const trayY = cy + 68;
+      mCtx.fillStyle = "#cbd5e1";
+      mCtx.strokeStyle = "#475569";
+      mCtx.lineWidth = 1.3;
+      mCtx.fillRect(trayX - 24, trayY, 48, 8);
+      mCtx.strokeRect(trayX - 24, trayY, 48, 8);
+
+      mCtx.fillStyle = "#1e293b";
+      mCtx.font = "bold 10px sans-serif";
+      mCtx.textAlign = "center";
+      mCtx.fillText("TRAY", trayX, trayY + 21);
+
+      if (machineOn || isAnimatingMount) {
+        const curX = trayX + (cx - trayX) * mountProgress;
+        const curY = (trayY - 18) + (rodY + rodThick / 2 - (trayY - 18)) * mountProgress;
+        mCtx.fillStyle = drawMetalGrad(mCtx, curX - 18, curX + 18, m);
+        mCtx.strokeStyle = m.dark;
+        mCtx.lineWidth = 1.2;
+        mCtx.fillRect(curX - 18, curY - 5, 36, 10);
+        mCtx.strokeRect(curX - 18, curY - 5, 36, 10);
+
+        mCtx.fillStyle = "#0f172a";
+        mCtx.font = "bold 10px sans-serif";
+        mCtx.fillText(
+          isAnimatingMount ? (mountProgress > 0.5 ? "FITTING IN JIG..." : "MOVING TO JIG...") : "ROD SPECIMEN",
+          curX,
+          curY - 15
+        );
+      }
+    }
+  }
+
+  function clearGraph() {
+    chart.data.labels = [];
+    chart.data.datasets[0].data = [];
+    chart.data.datasets[0].pointRadius = [];
+    chart.update();
+    syncGraphPayloadToStorage(chart);
+  }
+
+  function renderTable() {
+    document.getElementById("expTbody").innerHTML = rows.map((r) =>
+      `<tr><td>Trial ${r.trial}</td><td>${r.name} (${r.modeLabel})</td><td>${r.dia.toFixed(1)} mm (${r.area.toFixed(1)} mm&sup2;)</td><td>${r.loadKN.toFixed(2)}</td><td>${r.tauMPa.toFixed(1)}</td><td>${r.slipMM.toFixed(2)} mm</td></tr>`
+    ).join("");
+    syncGraphPayloadToStorage(chart);
+  }
+
+  function updateButtonLabel() {
+    const canRun = machineOn && specimenMounted && !isAnimatingMount && !isRunning && completedTrials < MAX_TRIALS;
+    if (isRunning) {
+      runBtn.disabled = true;
+      runBtn.textContent = `Running Trial ${activeTrial} of ${MAX_TRIALS}...`;
+    } else if (completedTrials >= MAX_TRIALS) {
+      runBtn.disabled = true;
+      runBtn.textContent = "3 Trials Done (Reset)";
+    } else {
+      runBtn.disabled = !canRun;
+      runBtn.textContent = `Run Trial ${completedTrials + 1} of ${MAX_TRIALS}`;
+    }
+  }
+
+  function applyWorkflowUI() {
+    powerBadge.textContent = machineOn
+      ? (specimenMounted ? "● Machine ON • Fitted in Jig" : "● Machine ON • Jig Empty")
+      : "● Machine OFF";
+    powerBadge.classList.toggle("is-on", machineOn);
+
+    if (!machineOn) {
+      rigStageText.textContent = "Step 1: Turn On Machine";
+    } else if (isAnimatingMount) {
+      rigStageText.textContent = mountProgress >= 0.5 ? "Fitting Rod in Shear Jig..." : "Unmounting Rod to Tray...";
+    } else if (!specimenMounted) {
+      rigStageText.textContent = "Step 2: Click Mount Specimen";
+    } else {
+      rigStageText.textContent = "Rod Fitted in Shear Jig — Ready";
+    }
+
+    turnOnBtn.disabled = machineOn || isAnimatingMount || isRunning;
+    turnOnBtn.classList.toggle("active", machineOn);
+    mountBtn.disabled = !machineOn || specimenMounted || isAnimatingMount || isRunning;
+    mountBtn.classList.toggle("active", machineOn && specimenMounted && !isAnimatingMount);
+    unmountBtn.disabled = !machineOn || !specimenMounted || isAnimatingMount || isRunning;
+    turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
+    rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
+    updateButtonLabel();
+  }
+
+  function animateMountProgress(targetProgress, finalMountedState, msgAfter) {
+    if (mountAnimFrame) cancelAnimationFrame(mountAnimFrame);
+    isAnimatingMount = true;
+    if (!finalMountedState) specimenMounted = false;
+    const startVal = mountProgress;
+    const duration = 1200;
+    const startTime = performance.now();
+    applyWorkflowUI();
+
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      mountProgress = startVal + (targetProgress - startVal) * eased;
+      refresh(false);
+      if (t < 1) {
+        mountAnimFrame = requestAnimationFrame(step);
+      } else {
+        mountProgress = targetProgress;
+        isAnimatingMount = false;
+        specimenMounted = finalMountedState;
+        mountAnimFrame = null;
+        refresh(false);
+        if (msgAfter) bannerEl.innerHTML = msgAfter;
+        applyWorkflowUI();
+      }
+    }
+    mountAnimFrame = requestAnimationFrame(step);
+  }
+
+  function refresh(record) {
+    const dia = parseFloat(diaSlider.value);
+    const sliderPct = parseFloat(progSlider.value);
+    const targetRatio = Math.max(0.05, sliderPct / 100);
+    const isDouble = shearModeSelect.value === "double";
+    const nPlanes = isDouble ? 2 : 1;
+    const m = getShearSpec(MATS[matSelect.value], activeTrial, dia);
+
+    document.getElementById("diaVal").textContent = dia.toFixed(1);
+    document.getElementById("progVal").textContent = Math.round((specimenMounted && hasStarted) ? prog * 100 : sliderPct);
+
+    const area = (Math.PI * dia * dia) / 4;
+    updateButtonLabel();
+
+    if (!specimenMounted || !hasStarted) {
+      document.getElementById("expReadout").innerHTML =
+        `<span><strong>Trial:</strong> ${completedTrials}/${MAX_TRIALS}</span><span><strong>Area A&#8320;:</strong> ${area.toFixed(1)} mm&sup2;</span><span><strong>Load:</strong> 0.00 kN</span><span><strong>State:</strong> ${!machineOn ? "Off" : (!specimenMounted ? "Unmounted" : "Ready")}</span>`;
+      if (!hasStarted) clearGraph();
+      drawRig(0, 0, 0, false, isDouble, m, dia);
+      return;
+    }
+
+    const relProg = Math.max(0, Math.min(1, prog / targetRatio));
+    const slipMM = m.maxSlip * prog;
+    const isSheared = relProg >= 0.996;
+    const tauMPa = shearStressAtRel(relProg, m);
+    const loadKN = (tauMPa * nPlanes * area) / 1000;
+    const slipPx = relProg * 14;
+
+    document.getElementById("expReadout").innerHTML =
+      `<span><strong>Trial:</strong> ${activeTrial}/${MAX_TRIALS}</span><span><strong>Load:</strong> ${loadKN.toFixed(2)} kN</span><span><strong>&delta;s:</strong> ${slipMM.toFixed(2)} mm</span><span><strong>State:</strong> ${isSheared ? "Sheared" : "Shearing"}</span>`;
+
+    const pointsCount = 24;
+    const dotCheckpoints = new Set([0, 6, 12, 18, pointsCount]);
+    const labels = [], vals = [], radii = [];
+    for (let i = 0; i <= pointsCount; i++) {
+      const rStep = (relProg * i) / pointsCount;
+      labels.push((m.maxSlip * targetRatio * rStep).toFixed(2));
+      vals.push(Number(shearStressAtRel(rStep, m).toFixed(1)));
+      radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
+    }
+
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = vals;
+    chart.data.datasets[0].pointRadius = radii;
+    chart.update();
+    syncGraphPayloadToStorage(chart);
+    drawRig(loadKN, tauMPa, slipPx, isSheared, isDouble, m, dia);
+
+    if (record) {
+      const finalTau = shearStressAtRel(1.0, m);
+      const finalLoadKN = (finalTau * nPlanes * area) / 1000;
+      const finalSlipMM = m.maxSlip * targetRatio;
+      completedTrials = activeTrial;
+      rows.push({
+        trial: activeTrial,
+        name: m.name,
+        modeLabel: isDouble ? "Double" : "Single",
+        dia,
+        area,
+        loadKN: finalLoadKN,
+        tauMPa: finalTau,
+        slipMM: finalSlipMM
+      });
+      renderTable();
+      applyWorkflowUI();
+
+      if (completedTrials < MAX_TRIALS) {
+        bannerEl.innerHTML =
+          `<strong>Trial ${activeTrial} of ${MAX_TRIALS}</strong> recorded (Load = <strong>${finalLoadKN.toFixed(2)} kN</strong>, &tau; = <strong>${finalTau.toFixed(1)} MPa</strong>). Click <strong>Run Trial ${completedTrials + 1} of ${MAX_TRIALS}</strong>.`;
+      } else {
+        const avgLoad = (rows.reduce((s, r) => s + r.loadKN, 0) / rows.length).toFixed(2);
+        const avgTau = (rows.reduce((s, r) => s + r.tauMPa, 0) / rows.length).toFixed(1);
+        bannerEl.innerHTML =
+          `<strong>All 3 Trials Recorded</strong>: Avg Load = <strong>${avgLoad} kN</strong>, Avg Shear Stress = <strong>${avgTau} MPa</strong>. Click <strong>Reset</strong> for a new set.`;
+      }
+    }
+  }
+
+  turnOnBtn.addEventListener("click", () => {
+    machineOn = true; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0;
+    bannerEl.innerHTML = "Machine powered <strong>ON</strong>. Click <strong>2. Mount Specimen</strong>.";
+    applyWorkflowUI(); refresh(false);
+  });
+
+  mountBtn.addEventListener("click", () => {
+    if (!machineOn || specimenMounted || isAnimatingMount) return;
+    hasStarted = false; prog = 0;
+    animateMountProgress(1, true, "Specimen <strong>mounted</strong>. Click <strong>Run Trial</strong>.");
+  });
+
+  unmountBtn.addEventListener("click", () => {
+    if (!machineOn || !specimenMounted || isAnimatingMount) return;
+    hasStarted = false; prog = 0;
+    animateMountProgress(0, false, "Specimen <strong>unmounted</strong> to tray.");
+  });
+
+  turnOffBtn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    isRunning = false; machineOn = false; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0;
+    bannerEl.innerHTML = "Machine powered <strong>OFF</strong>. Click <strong>1. Turn On Machine</strong>.";
+    applyWorkflowUI(); refresh(false);
+  });
+
+  runBtn.addEventListener("click", () => {
+    if (!machineOn || !specimenMounted || isAnimatingMount || isRunning || completedTrials >= MAX_TRIALS) return;
+    if (timer) clearInterval(timer);
+    activeTrial = completedTrials + 1;
+    hasStarted = true;
+    isRunning = true;
+    applyWorkflowUI();
+
+    const target = parseFloat(progSlider.value) / 100;
+    const start = Math.min(0.04, target * 0.05);
+    const totalSteps = Math.max(45, Math.round(FULL_RUN_STEPS * target));
+    let step = 0;
+    prog = start;
+    clearGraph();
+    refresh(false);
+
+    timer = setInterval(() => {
+      step++;
+      const rawT = Math.min(1, step / totalSteps);
+      const easedT = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+      prog = start + (target - start) * easedT;
+      const done = step >= totalSteps;
+      if (done) { prog = target; isRunning = false; }
+      refresh(done);
+      if (done) { clearInterval(timer); timer = null; applyWorkflowUI(); }
+    }, STEP_MS);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (mountAnimFrame) { cancelAnimationFrame(mountAnimFrame); mountAnimFrame = null; }
+    rows = []; prog = 0; mountProgress = 0; activeTrial = 1; completedTrials = 0;
+    hasStarted = false; isRunning = false; isAnimatingMount = false; machineOn = false; specimenMounted = false;
+    progSlider.value = 100;
+    renderTable();
+    bannerEl.innerHTML = "Reset complete. Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong>.";
+    applyWorkflowUI(); refresh(false);
+  });
+
+  progSlider.addEventListener("input", () => {
+    if (specimenMounted && hasStarted && !isRunning) prog = parseFloat(progSlider.value) / 100;
+    refresh(false);
+  });
+
+  [matSelect, shearModeSelect, diaSlider].forEach((el) => el.addEventListener("change", () => refresh(false)));
+  window.addEventListener("resize", () => refresh(false));
+  applyWorkflowUI();
+  refresh(false);
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Student Login | VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}
+
+{% block content %}
+<div class="exp-header">
+  <span class="exp-badge">STUDENT AUTHENTICATION &bull; SSIT TUMAKURU</span>
+  <h1>Student Login</h1>
+  <p>Sign in with your University Seat Number (USN) to access the Strength of Materials experiments.</p>
+</div>
+
+<div class="glass-card auth-card">
+  <h2>Login to VirtualLab-SOM</h2>
+  <form method="post" action="{{ url_for('login') }}">
+    {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}" />
+    {% endif %}
+
+    <div class="control-group">
+      <label for="usn">University Seat Number (USN)</label>
+      <input type="text" id="usn" name="usn" placeholder="e.g., 23ME018" required autofocus />
+    </div>
+
+    <div class="control-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter your password" required />
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="lab-btn primary full">Login</button>
+    </div>
+  </form>
+
+  <div class="result-banner">
+    New student? <a href="{{ url_for('register') }}" class="auth-link">Register your USN here</a>.
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <canvas id="starfieldBg"></canvas>
+
+  <div class="horizon-waves" aria-hidden="true">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path d="M0,96 C240,40 480,145 760,92 C1020,44 1240,120 1440,72 L1440,160 L0,160 Z" fill="rgba(78, 17, 58, 0.58)"></path>
+      <path d="M0,114 C300,152 560,58 860,88 C1110,114 1290,56 1440,84 L1440,160 L0,160 Z" fill="rgba(26, 12, 38, 0.82)"></path>
+      <path d="M0,128 C360,102 680,148 1040,116 C1220,100 1350,124 1440,118 L1440,160 L0,160 Z" fill="#090514"></path>
+    </svg>
+  </div>
+
+  <header class="lab-navbar">
+    <div class="brand-block" style="display: flex; align-items: center; gap: 12px;">
+      <img
+        src="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        alt="SSIT Logo"
+        style="height: 52px; width: auto; object-fit: contain; display: block;"
+        onerror="this.style.display='none'"
+      />
+      <div>
+        <strong>VirtualLab-SOM &bull; SSIT Tumakuru</strong>
+        <span>Sri Siddhartha Institute of Technology &bull; Department of Mechanical Engineering</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="{{ url_for('index') }}" class="lab-btn">Welcome</a>
+      <a href="{{ url_for('experiments_list') }}" class="lab-btn primary">Experiments</a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash-msg">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("starfieldBg");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let stars = [];
+
+      function createStars(count) {
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.6 + Math.random() * 1.7,
+          vx: (Math.random() - 0.5) * 0.24,
+          vy: -0.08 - Math.random() * 0.22,
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.015 + Math.random() * 0.025
+        }));
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const targetCount = Math.max(70, Math.min(180, Math.floor((width * height) / 9500)));
+        createStars(targetCount);
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, width, height);
+        for (const s of stars) {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.phase += s.twinkleSpeed;
+
+          if (s.x < -4) s.x = width + 4;
+          if (s.x > width + 4) s.x = -4;
+          if (s.y < -4) s.y = height - 80;
+          if (s.y > height) s.y = 0;
+
+          const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.fillStyle = `rgba(255, 250, 235, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

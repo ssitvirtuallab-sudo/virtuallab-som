@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Experiments Hub | VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}
+
+{% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cl-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --cl-font-serif: "Instrument Serif", Georgia, serif;
+    --cl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --cl-bg-gradient: linear-gradient(
+      145deg,
+      #fcfbf8 0%,
+      #f6f3ec 50%,
+      #ece7dc 100%
+    );
+    --cl-header-gradient: linear-gradient(
+      120deg,
+      #ffffff 0%,
+      #faf7f2 65%,
+      #f2ece1 100%
+    );
+    --cl-card-gradient: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #fbf9f5 100%
+    );
+    --cl-card-hover: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #f5f1e8 100%
+    );
+
+    --cl-ink: #18222f;
+    --cl-ink-body: #3d4856;
+    --cl-ink-muted: #647080;
+    --cl-navy: #162a45;
+    --cl-navy-hover: #0f1d31;
+    --cl-brass: #9a5b13;
+    --cl-brass-soft: #f7efe4;
+    --cl-border: #dfd8ca;
+    --cl-border-strong: #c8bea9;
+    --cl-shadow: 0 4px 16px rgba(24, 34, 47, 0.05), 0 1px 3px rgba(24, 34, 47, 0.04);
+    --cl-shadow-hover: 0 12px 26px rgba(22, 42, 69, 0.1), 0 2px 6px rgba(154, 91, 19, 0.08);
+  }
+
+  html,
+  body {
+    min-height: 100vh;
+    background: var(--cl-bg-gradient) !important;
+    background-attachment: fixed !important;
+    color: var(--cl-ink) !important;
+    font-family: var(--cl-font-sans) !important;
+  }
+
+  body::before,
+  body::after,
+  .bg-overlay,
+  .page-overlay,
+  .main-bg {
+    background: var(--cl-bg-gradient) !important;
+    opacity: 1 !important;
+  }
+
+  svg[class*="wave"],
+  svg[id*="wave"],
+  .waves,
+  .wave-bg,
+  .bottom-wave,
+  .footer-wave,
+  .bg-wave,
+  [class*="bottom-wave"],
+  [class*="wave-divider"] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .exp-header {
+    position: relative;
+    background: var(--cl-header-gradient) !important;
+    border: 1px solid var(--cl-border-strong) !important;
+    border-left: 5px solid var(--cl-navy) !important;
+    border-radius: 12px !important;
+    padding: 24px 28px !important;
+    margin-bottom: 24px !important;
+    box-shadow: var(--cl-shadow) !important;
+  }
+
+  .exp-badge {
+    display: inline-block;
+    font-family: var(--cl-font-mono) !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.07em;
+    color: var(--cl-brass) !important;
+    background: var(--cl-brass-soft) !important;
+    border: 1px solid #e3cfa8 !important;
+    padding: 4px 11px !important;
+    border-radius: 4px !important;
+    margin-bottom: 10px;
+  }
+
+  .exp-header h1 {
+    font-family: var(--cl-font-sans) !important;
+    font-size: clamp(1.75rem, 2.9vw, 2.25rem) !important;
+    font-weight: 800 !important;
+    color: var(--cl-ink) !important;
+    letter-spacing: -0.025em;
+    margin: 0 0 6px !important;
+  }
+
+  .exp-header p {
+    font-family: var(--cl-font-sans) !important;
+    font-size: 0.96rem !important;
+    font-weight: 400 !important;
+    color: var(--cl-ink-body) !important;
+    margin: 0 !important;
+    line-height: 1.55;
+    max-width: 760px;
+  }
+
+  .exp-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .exp-item-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--cl-card-gradient) !important;
+    border: 1px solid var(--cl-border) !important;
+    border-top: 3px solid var(--cl-navy) !important;
+    border-radius: 10px !important;
+    padding: 20px 22px !important;
+    box-shadow: var(--cl-shadow) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .exp-item-card:hover {
+    transform: translateY(-2px);
+    background: var(--cl-card-hover) !important;
+    border-color: var(--cl-border-strong) !important;
+    border-top-color: var(--cl-brass) !important;
+    box-shadow: var(--cl-shadow-hover) !important;
+  }
+
+  .exp-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #ece6da;
+  }
+
+  .exp-num-tag {
+    font-family: var(--cl-font-mono) !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em;
+    color: var(--cl-navy) !important;
+  }
+
+  .exp-item-card h2 {
+    font-family: var(--cl-font-sans) !important;
+    font-size: 1.14rem !important;
+    font-weight: 700 !important;
+    color: var(--cl-ink) !important;
+    margin: 0 0 8px !important;
+    letter-spacing: -0.01em;
+  }
+
+  .exp-item-card p {
+    font-family: var(--cl-font-sans) !important;
+    font-size: 0.89rem !important;
+    font-weight: 400 !important;
+    color: var(--cl-ink-body) !important;
+    line-height: 1.55;
+    margin: 0 0 18px !important;
+  }
+
+  .exp-item-card .lab-btn.primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-family: var(--cl-font-sans) !important;
+    font-size: 0.83rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    color: #ffffff !important;
+    background: linear-gradient(180deg, #1d3557 0%, var(--cl-navy) 100%) !important;
+    border: 1px solid var(--cl-navy-hover) !important;
+    box-shadow: 0 2px 6px rgba(22, 42, 69, 0.16);
+    transition: background 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .exp-item-card .lab-btn.primary:hover {
+    background: linear-gradient(180deg, var(--cl-navy) 0%, var(--cl-navy-hover) 100%) !important;
+    transform: translateX(2px);
+    box-shadow: 0 4px 10px rgba(22, 42, 69, 0.22);
+  }
+
+  @media (max-width: 980px) {
+    .exp-cards-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .exp-cards-grid {
+      grid-template-columns: 1fr;
+    }
+    .exp-header {
+      padding: 20px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("svg").forEach((svg) => {
+      const rect = svg.getBoundingClientRect();
+      const isWideBottomGraphic = rect.width > window.innerWidth * 0.6 && rect.height <= 220;
+      const isBottomPositioned = rect.bottom >= window.innerHeight - 240 || svg.closest("footer");
+      if (isWideBottomGraphic && isBottomPositioned) {
+        svg.remove();
+      }
+    });
+  });
+</script>
+
+<div class="exp-header">
+  <span class="exp-badge">SSIT STRENGTH OF MATERIALS LAB &bull; 9 EXPERIMENTS</span>
+  <h1>Select an Experiment</h1>
+  <p>Choose any of the nine Strength of Materials experiments to open its testing rig, live graph plot, and observation sheet.</p>
+</div>
+
+<div class="exp-cards-grid">
+  {% for exp in experiments %}
+  <div class="exp-item-card">
+    <div>
+      <div class="exp-item-top">
+        <span class="exp-num-tag">EXPERIMENT {{ exp.exp_no }}</span>
+      </div>
+      <h2>{{ exp.title }}</h2>
+      <p>{{ exp.description }}</p>
+    </div>
+
+    <div class="btn-row">
+      <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="lab-btn primary">
+        Start Experiment {{ exp.exp_no }} &rarr;
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

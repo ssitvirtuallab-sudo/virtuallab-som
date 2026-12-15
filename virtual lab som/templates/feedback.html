@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback | VirtualLab-SOM &bull; SSIT Tumakuru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    :root {
+      --cl-font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --cl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --cl-bg-gradient: linear-gradient(145deg, #fcfbf8 0%, #f6f3ec 50%, #ece7dc 100%);
+      --cl-card-gradient: linear-gradient(180deg, #ffffff 0%, #fbf9f5 100%);
+      --cl-ink: #18222f;
+      --cl-ink-body: #3d4856;
+      --cl-ink-muted: #647080;
+      --cl-navy: #162a45;
+      --cl-navy-hover: #0f1d31;
+      --cl-brass: #9a5b13;
+      --cl-brass-soft: #f7efe4;
+      --cl-border: #dfd8ca;
+      --cl-border-strong: #c8bea9;
+      --cl-shadow: 0 6px 20px rgba(24, 34, 47, 0.06), 0 2px 6px rgba(24, 34, 47, 0.04);
+    }
+
+    html,
+    body {
+      min-height: 100vh;
+      background: var(--cl-bg-gradient) !important;
+      background-attachment: fixed !important;
+      color: var(--cl-ink) !important;
+      font-family: var(--cl-font-sans) !important;
+    }
+
+    .horizon-waves,
+    #starfieldBg {
+      display: none !important;
+    }
+
+    .fb-wrap {
+      max-width: 780px;
+      margin: 20px auto 56px;
+      padding: 0 18px;
+      font-family: var(--cl-font-sans);
+      color: var(--cl-ink);
+    }
+
+    .fb-header {
+      text-align: center;
+      margin-bottom: 22px;
+      padding: 24px 22px;
+      border-radius: 12px;
+      background: linear-gradient(120deg, #ffffff 0%, #faf7f2 65%, #f2ece1 100%);
+      border: 1px solid var(--cl-border-strong);
+      border-top: 4px solid var(--cl-navy);
+      box-shadow: var(--cl-shadow);
+    }
+
+    .fb-logo {
+      height: 96px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 12px;
+      filter: drop-shadow(0 4px 10px rgba(24, 34, 47, 0.12));
+    }
+
+    .fb-college {
+      display: inline-block;
+      font-family: var(--cl-font-mono);
+      font-size: clamp(0.68rem, 1.3vw, 0.78rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      color: var(--cl-brass) !important;
+      background: var(--cl-brass-soft);
+      border: 1px solid #e3cfa8;
+      border-radius: 4px;
+      padding: 5px 12px;
+      margin-bottom: 10px;
+    }
+
+    .fb-title {
+      font-family: var(--cl-font-sans);
+      font-size: clamp(1.5rem, 2.7vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--cl-ink) !important;
+    }
+
+    .fb-sub {
+      color: var(--cl-navy) !important;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .fb-card {
+      padding: 24px 26px;
+      border-radius: 12px;
+      background: var(--cl-card-gradient) !important;
+      border: 1px solid var(--cl-border-strong) !important;
+      border-top: 3px solid var(--cl-navy) !important;
+      box-shadow: var(--cl-shadow) !important;
+      color: var(--cl-ink) !important;
+    }
+
+    .fb-intro {
+      margin: 0 0 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #ece6da;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--cl-ink-body) !important;
+    }
+
+    .fb-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .fb-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .fb-card {
+        padding: 20px 18px;
+      }
+    }
+
+    .fb-field {
+      margin-bottom: 16px;
+    }
+
+    .fb-row-2 .fb-field {
+      margin-bottom: 0;
+    }
+
+    .fb-field label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--cl-navy) !important;
+      margin-bottom: 6px;
+    }
+
+    .fb-field input[type="text"],
+    .fb-field input[type="email"],
+    .fb-field select,
+    .fb-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--cl-border-strong) !important;
+      background: #ffffff !important;
+      color: var(--cl-ink) !important;
+      font-family: var(--cl-font-sans);
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .fb-field input::placeholder,
+    .fb-field textarea::placeholder {
+      color: var(--cl-ink-muted) !important;
+      opacity: 1;
+    }
+
+    .fb-field input:focus,
+    .fb-field select:focus,
+    .fb-field textarea:focus {
+      outline: none;
+      border-color: var(--cl-navy) !important;
+      box-shadow: 0 0 0 3px rgba(22, 42, 69, 0.12);
+    }
+
+    .fb-field textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .fb-submit-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fb-actions {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="lab-navbar">
+    <div class="brand-block" style="display: flex; align-items: center; gap: 12px;">
+      <img
+        src="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        alt="SSIT Logo"
+        style="height: 52px; width: auto; object-fit: contain; display: block; filter: drop-shadow(0 2px 6px rgba(24, 34, 47, 0.16));"
+        onerror="this.style.display='none'"
+      />
+      <div>
+        <strong>VirtualLab-SOM &bull; SSIT Tumakuru</strong>
+        <span>Sri Siddhartha Institute of Technology &bull; Department of Mechanical Engineering</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="{{ url_for('about') }}" class="lab-btn">About</a>
+      <a href="{{ url_for('feedback') }}" class="lab-btn">Feedback</a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash-msg">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="fb-wrap">
+      <div class="fb-header">
+        <img
+          src="{{ url_for('static', filename='images/ssit_logo.png') }}"
+          alt="SSIT Logo"
+          class="fb-logo"
+          onerror="this.style.display='none'"
+        />
+        <div class="fb-college">SRI SIDDHARTHA INSTITUTE OF TECHNOLOGY &bull; TUMAKURU</div>
+        <h1 class="fb-title">Lab Feedback</h1>
+        <p class="fb-sub">Department of Mechanical Engineering &bull; Strength of Materials (22ME404)</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('feedback') }}" class="fb-card" id="feedbackForm">
+        <p class="fb-intro">Share your feedback, suggestions, or observations on VirtualLab-SOM.</p>
+
+        <div class="fb-row-2">
+          <div class="fb-field">
+            <label for="fbName">Name (Optional)</label>
+            <input type="text" id="fbName" name="name" value="{{ prefill_name or '' }}" placeholder="Your name" />
+          </div>
+
+          <div class="fb-field">
+            <label for="fbEmail">Your Email (for reply)</label>
+            <input type="email" id="fbEmail" name="email" placeholder="you@example.com" />
+          </div>
+        </div>
+
+        <div class="fb-row-2">
+          <div class="fb-field">
+            <label for="fbExperiment">Experiment / Page</label>
+            <input
+              type="text"
+              id="fbExperiment"
+              name="experiment"
+              value="{{ prefill_exp or '' }}"
+              placeholder="e.g., Tension Test or General Lab"
+            />
+          </div>
+
+          <div class="fb-field">
+            <label for="fbRating">Experience Rating</label>
+            <select id="fbRating" name="rating">
+              <option value="5" selected>5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Needs Improvement</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fb-field">
+          <label for="fbCategory">Feedback Category</label>
+          <select id="fbCategory" name="category">
+            <option value="Simulation & Rig Motion">Simulation &amp; Rig Motion</option>
+            <option value="Formula & Calculation Accuracy">Formula &amp; Calculation Accuracy</option>
+            <option value="Graph & Observation Table">Graph &amp; Observation Table</option>
+            <option value="UI & Display">UI &amp; Display</option>
+            <option value="General Suggestion">General Suggestion</option>
+          </select>
+        </div>
+
+        <div class="fb-field">
+          <label for="fbMessage">Feedback</label>
+          <textarea
+            id="fbMessage"
+            name="feedback"
+            placeholder="Write your comments or suggestions (e.g., specimen behavior, graph accuracy, or usability)..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="fb-submit-row">
+          <button type="submit" class="lab-btn primary">Submit Feedback</button>
+          <a id="mailtoComposeLink" href="#" class="lab-btn">Open in Mail App</a>
+        </div>
+      </form>
+
+      <div class="fb-actions">
+        <a href="{{ url_for('index') }}" class="lab-btn">&larr; Return to Welcome</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const targetEmail = "{{ lab_mail_to or 'som.virtuallab.ssit@gmail.com' }}";
+      const form = document.getElementById("feedbackForm");
+      const mailtoLink = document.getElementById("mailtoComposeLink");
+      if (!form || !mailtoLink) return;
+
+      function updateMailto() {
+        const name = (document.getElementById("fbName").value || "").trim() || "Anonymous";
+        const email = (document.getElementById("fbEmail").value || "").trim();
+        const exp = (document.getElementById("fbExperiment").value || "").trim() || "General Lab";
+        const rating = document.getElementById("fbRating").value;
+        const category = document.getElementById("fbCategory").value;
+        const text = (document.getElementById("fbMessage").value || "").trim();
+
+        const subject = `[VirtualLab-SOM] ${category} — ${exp} (${rating}/5)`;
+        const body = [
+          `Name: ${name}`,
+          email ? `Reply Email: ${email}` : "",
+          `Experiment / Page: ${exp}`,
+          `Category: ${category}`,
+          `Rating: ${rating} / 5`,
+          "",
+          text || "(Write your feedback here)"
+        ].filter(Boolean).join("\n");
+
+        mailtoLink.href = `mailto:${encodeURIComponent(targetEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
+
+      form.addEventListener("input", updateMailto);
+      form.addEventListener("change", updateMailto);
+      updateMailto();
+    })();
+  </script>
+</body>
+</html>

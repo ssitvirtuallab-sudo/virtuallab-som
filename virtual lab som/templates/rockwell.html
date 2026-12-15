@@ -1,0 +1,1340 @@
+{% extends "_exp_base.html" %}
+{% block title %}Experiment {{ exp.exp_no }}: {{ exp.title }} | VirtualLab-SOM{% endblock %}
+
+{% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --lab-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --lab-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --lab-surface: #ffffff;
+    --lab-header-grad: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eef2ff 100%);
+    --lab-subtle: #f1f5f9;
+    --lab-rig-bg: #e2e8f0;
+    --lab-border: #cbd5e1;
+    --lab-border-strong: #94a3b8;
+    --lab-ink: #0f172a;
+    --lab-ink-label: #1e3a8a;
+    --lab-ink-secondary: #334155;
+    --lab-accent: #1d4ed8;
+    --lab-accent-hover: #1e40af;
+    --lab-accent-soft: #eff6ff;
+  }
+
+  .exp-header,
+  .glass-card,
+  .manual-card,
+  .manual-box,
+  .formula-box,
+  .result-banner,
+  .readout-bar,
+  .table-box,
+  .machine-step-panel,
+  .stage-btn,
+  .graph-link-btn,
+  .obs-table {
+    font-family: var(--lab-font-sans) !important;
+  }
+
+  .exp-badge,
+  .formula-box,
+  .readout-bar,
+  .power-pill {
+    font-family: var(--lab-font-mono) !important;
+  }
+
+  .exp-header {
+    background: var(--lab-header-grad) !important;
+    color: var(--lab-ink-secondary) !important;
+    border: 1px solid var(--lab-border) !important;
+    border-radius: 14px !important;
+    padding: 18px 22px !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .exp-header .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .exp-header .top-bar .lab-btn {
+    background: #ffffff !important;
+    color: var(--lab-ink-label) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+
+  .exp-header .top-bar .lab-btn:hover {
+    background: var(--lab-accent-soft) !important;
+    border-color: var(--lab-accent) !important;
+  }
+
+  .exp-header .exp-badge {
+    background: #dbeafe !important;
+    color: #1e3a8a !important;
+    border: 1px solid #93c5fd !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    padding: 4px 12px !important;
+    border-radius: 999px !important;
+    letter-spacing: 0.02em;
+  }
+
+  .exp-header h1 {
+    color: var(--lab-ink) !important;
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+    margin: 2px 0 6px !important;
+  }
+
+  .exp-header p {
+    color: var(--lab-ink-secondary) !important;
+    font-size: 0.94rem !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+  }
+
+  .glass-card,
+  .manual-card,
+  .manual-box,
+  .formula-box,
+  .result-banner,
+  .readout-bar,
+  .table-box {
+    background: var(--lab-surface) !important;
+    color: var(--lab-ink-secondary) !important;
+    border-color: var(--lab-border) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  .glass-card h2,
+  .manual-card h2,
+  .manual-box h3,
+  .readout-bar strong {
+    color: var(--lab-ink) !important;
+    font-weight: 700 !important;
+  }
+
+  .glass-card label,
+  .glass-card .control-label,
+  .glass-card .field-label,
+  .manual-card-sub,
+  .readout-bar span {
+    color: var(--lab-ink-label) !important;
+    font-weight: 600 !important;
+  }
+
+  .manual-box p,
+  .manual-box li,
+  .glass-card small,
+  .glass-card .hint,
+  .glass-card .val-label,
+  .glass-card .slider-val {
+    color: var(--lab-ink-secondary) !important;
+  }
+
+  .glass-card select,
+  .glass-card input[type="number"],
+  .glass-card input[type="text"] {
+    background: #ffffff !important;
+    color: var(--lab-ink) !important;
+    border-color: var(--lab-border-strong) !important;
+    font-family: var(--lab-font-sans) !important;
+  }
+
+  .btn-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  #resetExpBtn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: var(--lab-subtle) !important;
+    color: var(--lab-ink) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    font-weight: 700;
+  }
+
+  #resetExpBtn:hover {
+    background: #e2e8f0 !important;
+  }
+
+  .exp-rig-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .graph-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #ffffff;
+    background: var(--lab-accent);
+    border: 1px solid var(--lab-accent-hover);
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .graph-link-btn:hover {
+    transform: translateY(-1px);
+    background: var(--lab-accent-hover);
+  }
+
+  .exp-rig-panel .rig-box {
+    position: relative;
+    width: 100%;
+    min-height: 430px;
+    height: 430px;
+    border-radius: 10px;
+    border: 1px solid var(--lab-border-strong);
+    background: var(--lab-rig-bg);
+    overflow: hidden;
+  }
+
+  .exp-rig-panel #machineCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: var(--lab-rig-bg);
+  }
+
+  .exp-rig-panel .graph-box {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 900px;
+    height: 460px;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .machine-step-panel {
+    margin: 14px 0 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--lab-subtle);
+    border: 1px solid var(--lab-border);
+  }
+
+  .machine-step-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--lab-ink);
+    margin-bottom: 10px;
+  }
+
+  .power-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .power-pill.is-on {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+
+  .stage-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stage-btn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--lab-border-strong);
+    background: #ffffff;
+    color: var(--lab-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+  }
+
+  .stage-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--lab-subtle);
+  }
+
+  .stage-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .stage-btn.power-on.active {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+
+  .stage-btn.mount-btn.active {
+    background: var(--lab-accent-soft);
+    border-color: var(--lab-accent);
+    color: #1e3a8a;
+  }
+
+  .stage-btn.unmount-btn:not(:disabled) {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+
+  .stage-btn.power-off:not(:disabled) {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+
+  .obs-table th,
+  .obs-table th * {
+    background: var(--lab-subtle) !important;
+    color: var(--lab-ink) !important;
+    border-color: var(--lab-border) !important;
+  }
+
+  .obs-table td,
+  .obs-table td * {
+    color: var(--lab-ink-secondary) !important;
+    border-color: var(--lab-border) !important;
+  }
+
+  .rig-locked-overlay {
+    filter: saturate(0.75) brightness(0.96);
+    transition: filter 0.2s ease;
+  }
+
+  .th-name {
+    display: block;
+    font-weight: 700;
+    color: #fb923c;
+    font-size: 0.86rem;
+  }
+
+  .th-formula {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #fde68a;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 768px) {
+    .exp-rig-panel .rig-box {
+      min-height: 320px;
+      height: 320px;
+    }
+    .stage-btn-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="exp-header">
+  <div class="top-bar">
+    <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
+   
+  </div>
+  <h1>Experiment {{ exp.exp_no }}: {{ exp.title }}</h1>
+  <p>{{ exp.description }}</p>
+</div>
+
+<div class="glass-card manual-card">
+  <div class="manual-card-head">
+    <h2>SSIT Lab Manual Sheet (22ME404)</h2>
+    <span class="manual-card-sub">Dept. of Mechanical Engineering, SSIT Tumakuru</span>
+  </div>
+  <div class="manual-grid">
+    <div class="manual-box">
+      <h3>Aim</h3>
+      <p>To determine the Rockwell hardness number (HRB / HRC) of a test specimen by measuring incremental indentation depth across 3 trials.</p>
+    </div>
+    <div class="manual-box">
+      <h3>Apparatus</h3>
+      <p>Rockwell Hardness Testing Machine, 120&deg; diamond cone indenter (Brale) / 1/16" steel ball indenter, minor (10 kgf) &amp; major load weights, test specimen.</p>
+    </div>
+    <div class="manual-box">
+      <h3>Theory &amp; Key Formula</h3>
+      <p>Permanent depth increment h = (h_major &minus; h_minor) [mm]. For Rockwell C: HRC = 100 &minus; (h / 0.002); for Rockwell B: HRB = 130 &minus; (h / 0.002).</p>
+    </div>
+    <div class="manual-box">
+      <h3>Procedure</h3>
+      <ol>
+        <li>Select material, Rockwell scale (HRC or HRB), and major load.</li>
+        <li>Turn on the machine and mount the specimen onto the elevating anvil screw.</li>
+        <li>Click Run Trial for Trial 1, Trial 2, and Trial 3.</li>
+        <li>Observe minor seating, major load application, recovery, dial gauge readout, and record all 3 trials.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="lab-grid">
+  <div class="glass-card">
+    <h2>1. Controls &amp; Observations</h2>
+    <div class="formula-box">h = h_final &minus; h_minor [mm] &nbsp;|&nbsp; HRC = 100 &minus; (h / 0.002) &nbsp;|&nbsp; HRB = 130 &minus; (h / 0.002)</div>
+
+    <div class="control-group">
+      <label for="matSelect">Material</label>
+      <select id="matSelect">
+        <option value="ms">Mild Steel (HRB ≈ 72–78 / HRC ≈ 18–22)</option>
+        <option value="al">Aluminum Alloy (HRB ≈ 42–48)</option>
+        <option value="br">Cartridge Brass (HRB ≈ 62–68)</option>
+        <option value="hc">Hardened Tool Steel (HRC ≈ 54–60)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="scaleSelect">Rockwell Scale &amp; Indenter</label>
+      <select id="scaleSelect">
+        <option value="HRC">Scale C (HRC) — 120&deg; Diamond Cone (150 kgf)</option>
+        <option value="HRB">Scale B (HRB) — 1/16" Steel Ball (100 kgf)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="loadSlider">Major Load (kgf): <span id="loadVal">150</span> kgf</label>
+      <input type="range" id="loadSlider" min="60" max="150" step="10" value="150" />
+    </div>
+    <div class="control-group">
+      <label for="progSlider">Test Progress (%): <span id="progVal">100</span>%</label>
+      <input type="range" id="progSlider" min="10" max="100" step="5" value="100" />
+    </div>
+
+    <div class="machine-step-panel" id="machineStepPanel">
+      <div class="machine-step-status">
+        <span id="rigStageText">Step 1: Turn On Machine</span>
+        <span id="powerBadge" class="power-pill">&#9679; Machine OFF</span>
+      </div>
+      <div class="stage-btn-grid">
+        <button type="button" id="turnOnBtn" class="stage-btn power-on">1. Turn On Machine</button>
+        <button type="button" id="mountBtn" class="stage-btn mount-btn" disabled>2. Mount Specimen</button>
+        <button type="button" id="unmountBtn" class="stage-btn unmount-btn" disabled>Unmount Specimen</button>
+        <button type="button" id="turnOffBtn" class="stage-btn power-off" disabled>Turn Off Machine</button>
+      </div>
+    </div>
+
+    <div class="btn-row" id="expActionRow">
+      <button type="button" id="runExpBtn" class="lab-btn primary" disabled>Run Trial 1 of 3</button>
+      <button type="button" id="resetExpBtn" class="lab-btn">Reset</button>
+    </div>
+    <div id="expBanner" class="result-banner">Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong> before running a trial.</div>
+  </div>
+
+  <div class="glass-card exp-rig-panel">
+    <div class="panel-head-row">
+      <h2>2. Live Machine Simulation &amp; Tabulation</h2>
+      <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
+        Open Graph Page &rarr;
+      </a>
+    </div>
+    <div class="rig-box" id="rigBoxWrapper">
+      <canvas id="machineCanvas"></canvas>
+    </div>
+    <div class="readout-bar" id="expReadout"></div>
+    <div class="graph-box" aria-hidden="true">
+      <canvas id="expChart"></canvas>
+    </div>
+    <div class="table-box">
+      <table class="obs-table">
+        <thead>
+          <tr>
+            <th><span class="th-name">Trial</span><span class="th-formula">Run (1–3)</span></th>
+            <th><span class="th-name">Material</span><span class="th-formula">Specimen &amp; Scale</span></th>
+            <th><span class="th-name">Major Load</span><span class="th-formula">P [kgf]</span></th>
+            <th><span class="th-name">Permanent Depth h</span><span class="th-formula">Increment [mm]</span></th>
+            <th><span class="th-name">Rockwell No.</span><span class="th-formula">HRB / HRC</span></th>
+            <th><span class="th-name">Est. Tensile</span><span class="th-formula">&sigma;_u [MPa]</span></th>
+          </tr>
+        </thead>
+        <tbody id="expTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
+  const RIG_BG = "#e2e8f0";
+  const MAX_TRIALS = 3;
+  const FULL_RUN_STEPS = 240;
+  const STEP_MS = 100;
+
+  const TRIAL_VARIATIONS = [
+    { scaleOffset: -1.2 },
+    { scaleOffset: 0.0 },
+    { scaleOffset: 1.1 }
+  ];
+
+  const MATS = {
+    ms: { name: "Mild Steel", baseHRC: 20.0, baseHRB: 75.0, light: "#e2e8f0", base: "#64748b", dark: "#334155" },
+    al: { name: "Aluminum Alloy", baseHRC: 12.0, baseHRB: 45.0, light: "#f1f5f9", base: "#94a3b8", dark: "#475569" },
+    br: { name: "Cartridge Brass", baseHRC: 18.0, baseHRB: 65.0, light: "#fef08a", base: "#ca8a04", dark: "#854d0e" },
+    hc: { name: "Hardened Steel", baseHRC: 57.0, baseHRB: 96.0, light: "#cbd5e1", base: "#475569", dark: "#1e293b" }
+  };
+
+  const turnOnBtn = document.getElementById("turnOnBtn");
+  const mountBtn = document.getElementById("mountBtn");
+  const unmountBtn = document.getElementById("unmountBtn");
+  const turnOffBtn = document.getElementById("turnOffBtn");
+  const runBtn = document.getElementById("runExpBtn");
+  const resetBtn = document.getElementById("resetExpBtn");
+  const powerBadge = document.getElementById("powerBadge");
+  const rigStageText = document.getElementById("rigStageText");
+  const bannerEl = document.getElementById("expBanner");
+  const rigWrapper = document.getElementById("rigBoxWrapper");
+
+  const matSelect = document.getElementById("matSelect");
+  const scaleSelect = document.getElementById("scaleSelect");
+  const loadSlider = document.getElementById("loadSlider");
+  const progSlider = document.getElementById("progSlider");
+  const mCanvas = document.getElementById("machineCanvas");
+  const mCtx = mCanvas.getContext("2d");
+
+  let machineOn = false;
+  let specimenMounted = false;
+  let mountProgress = 0;
+  let isAnimatingMount = false;
+  let mountAnimFrame = null;
+
+  let prog = 0;
+  let activeTrial = 1;
+  let completedTrials = 0;
+  let hasStarted = false;
+  let isRunning = false;
+  let timer = null;
+  let rows = [];
+
+  function smoothstep(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  }
+
+  function syncGraphPayloadToStorage(chartInstance) {
+    try {
+      const scales = (chartInstance && chartInstance.options && chartInstance.options.scales) || {};
+      const readoutEl = document.getElementById("expReadout");
+      const theadEl = document.querySelector(".obs-table thead");
+      const tbodyEl = document.getElementById("expTbody");
+      const rawDatasets = (chartInstance && chartInstance.data && chartInstance.data.datasets) || [];
+
+      const payload = {
+        chartType: (chartInstance && chartInstance.config && chartInstance.config.type) || "line",
+        labels: (chartInstance && chartInstance.data && Array.isArray(chartInstance.data.labels))
+          ? chartInstance.data.labels.slice()
+          : [],
+        datasets: rawDatasets.map((ds) => ({
+          label: ds.label || "Series",
+          data: Array.isArray(ds.data) ? ds.data.slice() : [],
+          borderColor: ds.borderColor || "#1d4ed8",
+          backgroundColor: ds.backgroundColor || "rgba(29,78,216,0.12)",
+          pointBackgroundColor: ds.pointBackgroundColor || "#ea580c",
+          pointBorderColor: ds.pointBorderColor || "#ffffff",
+          pointRadius: Array.isArray(ds.pointRadius) ? ds.pointRadius.slice() : (ds.pointRadius ?? 3),
+          borderWidth: ds.borderWidth || 3,
+          fill: ds.fill !== undefined ? ds.fill : true,
+          tension: ds.tension !== undefined ? ds.tension : 0.25
+        })),
+        xTitle: (scales.x && scales.x.title && scales.x.title.text) || "",
+        yTitle: (scales.y && scales.y.title && scales.y.title.text) || "",
+        ySuggestedMax: (scales.y && scales.y.suggestedMax) || null,
+        readoutText: readoutEl ? readoutEl.innerText.replace(/\s+/g, " ").trim() : "",
+        theadHTML: theadEl ? theadEl.innerHTML : "",
+        tbodyHTML: tbodyEl ? tbodyEl.innerHTML : ""
+      };
+      sessionStorage.setItem(GRAPH_STORAGE_KEY, JSON.stringify(payload));
+    } catch (err) {}
+  }
+
+  function getRockwellSpec(baseMat, scaleCode, trialNum, loadKgf) {
+    const idx = Math.max(0, Math.min(MAX_TRIALS - 1, trialNum - 1));
+    const v = TRIAL_VARIATIONS[idx];
+    const nominalLoad = scaleCode === "HRC" ? 150 : 100;
+    const loadDeltaFactor = 1 - (loadKgf - nominalLoad) * 0.0012;
+    const baseNum = scaleCode === "HRC" ? baseMat.baseHRC : baseMat.baseHRB;
+    const rockwellNum = Number(Math.max(5, Math.min(99, baseNum * loadDeltaFactor + v.scaleOffset)).toFixed(1));
+    const depthUnits = scaleCode === "HRC" ? (100 - rockwellNum) : (130 - rockwellNum);
+    const permDepthMM = Number(Math.max(0.012, depthUnits * 0.002).toFixed(3));
+    const estTensileMPa = Math.round(scaleCode === "HRC"
+      ? 420 + rockwellNum * 19.5
+      : 220 + rockwellNum * 5.2);
+    return {
+      ...baseMat,
+      scaleCode,
+      loadKgf,
+      rockwellNum,
+      permDepthMM,
+      estTensileMPa
+    };
+  }
+
+  function depthAtRel(relProg, spec) {
+    const r = Math.max(0, Math.min(1, relProg));
+    const minorDepth = spec.permDepthMM * 0.22;
+    const peakDepth = spec.permDepthMM * 1.18;
+    if (r <= 0.2) {
+      return minorDepth * smoothstep(r / 0.2);
+    }
+    if (r <= 0.7) {
+      const t = smoothstep((r - 0.2) / 0.5);
+      return minorDepth + (peakDepth - minorDepth) * t;
+    }
+    const u = smoothstep((r - 0.7) / 0.3);
+    return peakDepth - (peakDepth - spec.permDepthMM) * u;
+  }
+
+  function liveRockwellAtRel(relProg, spec) {
+    const curH = depthAtRel(relProg, spec);
+    const offset = spec.scaleCode === "HRC" ? 100 : 130;
+    const raw = offset - curH / 0.002;
+    return Number(Math.max(0, Math.min(offset, raw)).toFixed(1));
+  }
+
+  const chart = new Chart(document.getElementById("expChart").getContext("2d"), {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: "Indentation Depth h (mm)",
+          data: [],
+          borderColor: "#1d4ed8",
+          backgroundColor: "rgba(29,78,216,0.14)",
+          pointBackgroundColor: "#ea580c",
+          pointBorderColor: "#ffffff",
+          pointRadius: [],
+          borderWidth: 3,
+          fill: true,
+          tension: 0.3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      scales: {
+        x: { title: { display: true, text: "Cycle progress (%)" } },
+        y: { beginAtZero: true, suggestedMax: 0.25, title: { display: true, text: "Indentation depth h (mm)" } }
+      }
+    }
+  });
+
+  function drawBolt(ctx, x, y, r = 3) {
+    ctx.save();
+    ctx.fillStyle = "#475569";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.55, y - r * 0.55);
+    ctx.lineTo(x + r * 0.55, y + r * 0.55);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawIndenterChuck(ctx, tipX, tipY, scaleCode, downPx) {
+    ctx.save();
+    ctx.translate(tipX, tipY + downPx);
+
+    // Knurled collet chuck holding the indenter
+    const chuckGrad = ctx.createLinearGradient(-8, -22, 8, -22);
+    chuckGrad.addColorStop(0, "#64748b");
+    chuckGrad.addColorStop(0.5, "#cbd5e1");
+    chuckGrad.addColorStop(1, "#334155");
+    ctx.fillStyle = chuckGrad;
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-7, -23, 14, 7);
+    ctx.strokeRect(-7, -23, 14, 7);
+
+    if (scaleCode === "HRC") {
+      // Brale 120-deg diamond cone
+      ctx.fillStyle = "#38bdf8";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-9, -16);
+      ctx.lineTo(9, -16);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // 1/16" hardened steel ball indenter
+      ctx.fillStyle = "#cbd5e1";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(-6, -16, 12, 8);
+      ctx.strokeRect(-6, -16, 12, 8);
+
+      const ballGrad = ctx.createRadialGradient(-1.5, -4.5, 0.8, 0, -3.5, 4.5);
+      ballGrad.addColorStop(0, "#ffffff");
+      ballGrad.addColorStop(0.6, "#94a3b8");
+      ballGrad.addColorStop(1, "#334155");
+      ctx.fillStyle = ballGrad;
+      ctx.beginPath();
+      ctx.arc(0, -3.5, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSpecimenBlock(ctx, specX, specY, specW, specH, spec, penPx, hasIndent) {
+    const grad = ctx.createLinearGradient(specX, specY, specX + specW, specY);
+    grad.addColorStop(0, spec.base);
+    grad.addColorStop(0.5, spec.light);
+    grad.addColorStop(1, spec.dark);
+
+    const midX = specX + specW / 2;
+    const indentHalfW = Math.max(2.5, Math.min(8, penPx * 1.15 + (hasIndent ? 2 : 0)));
+    const indentDepth = Math.max(0, Math.min(specH * 0.45, penPx));
+
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(specX, specY);
+    if (indentDepth > 0.15) {
+      ctx.lineTo(midX - indentHalfW, specY);
+      ctx.lineTo(midX, specY + indentDepth);
+      ctx.lineTo(midX + indentHalfW, specY);
+    }
+    ctx.lineTo(specX + specW, specY);
+    ctx.lineTo(specX + specW, specY + specH);
+    ctx.lineTo(specX, specY + specH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Machined surface highlight line
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(specX + 3, specY + specH - 4);
+    ctx.lineTo(specX + specW - 3, specY + specH - 4);
+    ctx.stroke();
+  }
+
+  function drawRig(curDepthMM, curRockwell, relProg, isDone, spec) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = mCanvas.getBoundingClientRect();
+    const w = Math.max(320, rect.width || 600);
+    const h = Math.max(240, rect.height || 430);
+    mCanvas.width = w * dpr;
+    mCanvas.height = h * dpr;
+    mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    mCtx.fillStyle = RIG_BG;
+    mCtx.fillRect(0, 0, w, h);
+
+    const baseBottomY = h - 42;
+    const cx = Math.min(w * 0.44, w / 2 - 35);
+    const hasSpec = specimenMounted || (isAnimatingMount && mountProgress >= 0.96);
+
+    const stageLabel = !specimenMounted
+      ? (machineOn ? "ROCKWELL TESTER • MOUNT SPECIMEN" : "MACHINE OFF")
+      : !hasStarted
+        ? `READY • ${spec.scaleCode} (${spec.loadKgf} kgf)`
+        : relProg < 0.2
+          ? "MINOR LOAD (10 kgf)"
+          : relProg < 0.7
+            ? `MAJOR LOAD (${spec.loadKgf} kgf)`
+            : isDone
+              ? `COMPLETE • ${spec.scaleCode} ${spec.rockwellNum}`
+              : `RECOVERY • ${spec.scaleCode} ${curRockwell.toFixed(1)}`;
+
+    // Top digital status readout bar
+    mCtx.fillStyle = "#1e293b";
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.4;
+    mCtx.fillRect(cx - 122, 12, 264, 22);
+    mCtx.strokeRect(cx - 122, 12, 264, 22);
+    mCtx.fillStyle = "#090d16";
+    mCtx.fillRect(cx - 98, 16, 216, 14);
+    mCtx.fillStyle = isDone ? "#34d399" : (machineOn ? "#38bdf8" : "#94a3b8");
+    mCtx.font = "bold 10px monospace";
+    mCtx.textAlign = "center";
+    mCtx.fillText(`T${activeTrial}/${MAX_TRIALS} | ${stageLabel}`, cx + 10, 26);
+
+    // 1. Heavy cast-iron baseplate with anchor bolts
+    const baseX = cx - 95;
+    const baseW = 195;
+    const baseH = 18;
+    const baseY = baseBottomY - baseH;
+    const baseGrad = mCtx.createLinearGradient(baseX, baseY, baseX, baseY + baseH);
+    baseGrad.addColorStop(0, "#94a3b8");
+    baseGrad.addColorStop(0.5, "#64748b");
+    baseGrad.addColorStop(1, "#475569");
+    mCtx.fillStyle = baseGrad;
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.6;
+    mCtx.fillRect(baseX, baseY, baseW, baseH);
+    mCtx.strokeRect(baseX, baseY, baseW, baseH);
+    drawBolt(mCtx, baseX + 12, baseY + 9, 3);
+    drawBolt(mCtx, baseX + baseW - 12, baseY + 9, 3);
+
+    // 2. Realistic C-Frame column with tapered neck, weight turret cap, and lower handwheel screw
+    const colTopY = baseY - 172;
+    const colRightX = cx - 24;
+    const colGrad = mCtx.createLinearGradient(cx - 82, colTopY, colRightX, baseY);
+    colGrad.addColorStop(0, "#f1f5f9");
+    colGrad.addColorStop(0.55, "#cbd5e1");
+    colGrad.addColorStop(1, "#94a3b8");
+
+    mCtx.beginPath();
+    mCtx.moveTo(cx - 82, baseY);
+    mCtx.lineTo(cx - 72, colTopY + 34);
+    mCtx.lineTo(cx - 56, colTopY);
+    mCtx.lineTo(cx + 42, colTopY);
+    mCtx.lineTo(cx + 42, colTopY + 36);
+    mCtx.lineTo(colRightX, colTopY + 36);
+    mCtx.lineTo(colRightX, baseY);
+    mCtx.closePath();
+    mCtx.fillStyle = colGrad;
+    mCtx.fill();
+    mCtx.stroke();
+
+    // Ribbed spine along C-frame back
+    mCtx.strokeStyle = "#64748b";
+    mCtx.lineWidth = 1.2;
+    mCtx.beginPath();
+    mCtx.moveTo(cx - 64, baseY - 6);
+    mCtx.lineTo(cx - 56, colTopY + 8);
+    mCtx.stroke();
+
+    // Top weight turret cap
+    const turretX = cx + 10;
+    const turretY = colTopY - 12;
+    const loadLiftPx = (specimenMounted && hasStarted && relProg >= 0.2 && relProg <= 0.7)
+      ? -smoothstep((relProg - 0.2) / 0.5) * 4
+      : 0;
+    mCtx.fillStyle = "#475569";
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.4;
+    mCtx.fillRect(turretX, turretY + loadLiftPx, 24, 12);
+    mCtx.strokeRect(turretX, turretY + loadLiftPx, 24, 12);
+
+    // Elevating handwheel on lower column
+    const wheelX = colRightX - 16;
+    const wheelY = baseY - 46;
+    const wheelRot = (specimenMounted && hasStarted) ? relProg * Math.PI * 2 : 0;
+    mCtx.save();
+    mCtx.translate(wheelX, wheelY);
+    mCtx.rotate(wheelRot);
+    mCtx.strokeStyle = "#1e293b";
+    mCtx.lineWidth = 3.5;
+    mCtx.beginPath();
+    mCtx.arc(0, 0, 14, 0, Math.PI * 2);
+    mCtx.stroke();
+    for (let s = 0; s < 4; s++) {
+      const sa = (s / 4) * Math.PI * 2;
+      mCtx.beginPath();
+      mCtx.moveTo(0, 0);
+      mCtx.lineTo(Math.cos(sa) * 14, Math.sin(sa) * 14);
+      mCtx.stroke();
+    }
+    mCtx.fillStyle = "#64748b";
+    mCtx.beginPath();
+    mCtx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    mCtx.fill();
+    mCtx.stroke();
+    mCtx.restore();
+
+    // 3. Multi-scale Analog Rockwell Dial Gauge with bezel
+    const dialBoxX = cx - 72;
+    const dialBoxW = 72;
+    const dialBoxH = 88;
+    const dialBoxY = colTopY - dialBoxH;
+
+    mCtx.fillStyle = "#f8fafc";
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.6;
+    mCtx.fillRect(dialBoxX, dialBoxY, dialBoxW, dialBoxH);
+    mCtx.strokeRect(dialBoxX, dialBoxY, dialBoxW, dialBoxH);
+
+    mCtx.fillStyle = "#1e293b";
+    mCtx.fillRect(dialBoxX + 4, dialBoxY + 4, dialBoxW - 8, 14);
+    mCtx.fillStyle = "#f8fafc";
+    mCtx.font = "bold 8px monospace";
+    mCtx.textAlign = "center";
+    mCtx.fillText(`${spec.scaleCode} DIAL`, dialBoxX + dialBoxW / 2, dialBoxY + 14);
+
+    const dialX = dialBoxX + dialBoxW / 2;
+    const dialY = dialBoxY + 52;
+    const dialR = 26;
+
+    // Outer chrome bezel ring
+    mCtx.fillStyle = "#ffffff";
+    mCtx.strokeStyle = "#334155";
+    mCtx.lineWidth = 2.4;
+    mCtx.beginPath();
+    mCtx.arc(dialX, dialY, dialR + 2, 0, Math.PI * 2);
+    mCtx.fill();
+    mCtx.stroke();
+
+    // Scale graduations (red inner arc for C, dark outer arc for B)
+    for (let i = 0; i <= 18; i++) {
+      const a = -Math.PI * 0.75 + (i / 18) * Math.PI * 1.5;
+      const isMajor = i % 3 === 0;
+      const rIn = isMajor ? dialR - 5.5 : dialR - 3;
+      mCtx.strokeStyle = i >= 12 ? "#dc2626" : "#0f172a";
+      mCtx.lineWidth = isMajor ? 1.4 : 0.9;
+      mCtx.beginPath();
+      mCtx.moveTo(dialX + Math.cos(a) * rIn, dialY + Math.sin(a) * rIn);
+      mCtx.lineTo(dialX + Math.cos(a) * dialR, dialY + Math.sin(a) * dialR);
+      mCtx.stroke();
+    }
+
+    const maxScale = spec.scaleCode === "HRC" ? 100 : 130;
+    const pFrac = Math.max(0, Math.min(1, curRockwell / maxScale));
+    const pAngle = -Math.PI * 0.75 + pFrac * Math.PI * 1.5;
+    mCtx.strokeStyle = "#dc2626";
+    mCtx.lineWidth = 2.1;
+    mCtx.beginPath();
+    mCtx.moveTo(dialX, dialY);
+    mCtx.lineTo(dialX + Math.cos(pAngle) * (dialR - 4), dialY + Math.sin(pAngle) * (dialR - 4));
+    mCtx.stroke();
+
+    mCtx.fillStyle = "#475569";
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.1;
+    mCtx.beginPath();
+    mCtx.arc(dialX, dialY, 4, 0, Math.PI * 2);
+    mCtx.fill();
+    mCtx.stroke();
+
+    // 4. Elevating anvil table, threaded screw, spindle shaft & specimen
+    const specW = 46;
+    const specH = 16;
+    const specX = cx + 8;
+    const anvilTopY = baseY - 24;
+    const specY = anvilTopY - specH;
+
+    // Anvil table plate
+    const anvilGrad = mCtx.createLinearGradient(specX - 8, anvilTopY, specX + specW + 8, anvilTopY + 10);
+    anvilGrad.addColorStop(0, "#cbd5e1");
+    anvilGrad.addColorStop(0.5, "#94a3b8");
+    anvilGrad.addColorStop(1, "#64748b");
+    mCtx.fillStyle = anvilGrad;
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 1.5;
+    mCtx.fillRect(specX - 8, anvilTopY, specW + 16, 10);
+    mCtx.strokeRect(specX - 8, anvilTopY, specW + 16, 10);
+
+    // Threaded elevating screw column
+    const screwX = specX + specW / 2 - 6;
+    const screwTopY = anvilTopY + 10;
+    const screwH = baseY - screwTopY;
+    mCtx.fillStyle = "#64748b";
+    mCtx.fillRect(screwX, screwTopY, 12, screwH);
+    mCtx.strokeRect(screwX, screwTopY, 12, screwH);
+    mCtx.strokeStyle = "#1e293b";
+    mCtx.lineWidth = 1;
+    for (let ty = screwTopY + 4; ty < baseY - 2; ty += 5) {
+      mCtx.beginPath();
+      mCtx.moveTo(screwX, ty);
+      mCtx.lineTo(screwX + 12, ty);
+      mCtx.stroke();
+    }
+
+    // Spindle plunger shaft from head to indenter chuck
+    const spindleX = specX + specW / 2;
+    const spindleTopY = colTopY + 36;
+    const penPx = (specimenMounted && hasStarted)
+      ? Math.max(0, Math.min(7, (curDepthMM / 0.25) * 7))
+      : 0;
+    const indenterTipBaseY = specY;
+
+    mCtx.strokeStyle = "#1e293b";
+    mCtx.lineWidth = 4;
+    mCtx.beginPath();
+    mCtx.moveTo(spindleX, spindleTopY);
+    mCtx.lineTo(spindleX, indenterTipBaseY + penPx - 20);
+    mCtx.stroke();
+
+    drawIndenterChuck(mCtx, spindleX, indenterTipBaseY, spec.scaleCode, penPx);
+
+    if (hasSpec) {
+      drawSpecimenBlock(mCtx, specX, specY, specW, specH, spec, penPx, hasStarted && relProg >= 0.2);
+    }
+
+    // Specimen tray on left side
+    if (mountProgress < 0.999) {
+      const trayX = baseX - 28;
+      const trayY = baseY - 8;
+      mCtx.fillStyle = "#cbd5e1";
+      mCtx.strokeStyle = "#0f172a";
+      mCtx.lineWidth = 1.4;
+      mCtx.fillRect(trayX, trayY, 28, 8);
+      mCtx.strokeRect(trayX, trayY, 28, 8);
+      mCtx.fillStyle = "#0f172a";
+      mCtx.font = "bold 8px sans-serif";
+      mCtx.textAlign = "center";
+      mCtx.fillText("TRAY", trayX + 14, trayY + 18);
+
+      if (machineOn || isAnimatingMount) {
+        const curX = trayX + (specX - trayX) * mountProgress;
+        const curY = trayY + (specY - trayY) * mountProgress;
+        mCtx.fillStyle = spec.base;
+        mCtx.strokeStyle = "#0f172a";
+        mCtx.lineWidth = 1.5;
+        mCtx.fillRect(curX, curY, specW, specH);
+        mCtx.strokeRect(curX, curY, specW, specH);
+      }
+    }
+
+    // 5. Magnifying Glass on the Right showing zoomed-in chuck, indenter & indentation mark
+    const magR = Math.min(76, Math.max(58, Math.round(h * 0.175)));
+    const magX = Math.min(w - magR - 22, Math.max(specX + specW + magR + 34, w * 0.78));
+    const magY = Math.max(magR + 38, Math.min(h - magR - 58, specY - 6));
+
+    mCtx.save();
+    mCtx.strokeStyle = "#1e293b";
+    mCtx.lineWidth = 9;
+    mCtx.lineCap = "round";
+    mCtx.beginPath();
+    mCtx.moveTo(magX + magR * 0.68, magY + magR * 0.68);
+    mCtx.lineTo(magX + magR * 1.18, magY + magR * 1.18);
+    mCtx.stroke();
+
+    mCtx.strokeStyle = "#d97706";
+    mCtx.lineWidth = 5;
+    mCtx.beginPath();
+    mCtx.moveTo(magX + magR * 0.68, magY + magR * 0.68);
+    mCtx.lineTo(magX + magR * 1.18, magY + magR * 1.18);
+    mCtx.stroke();
+
+    mCtx.beginPath();
+    mCtx.arc(magX, magY, magR, 0, Math.PI * 2);
+    mCtx.clip();
+
+    mCtx.fillStyle = "#f8fafc";
+    mCtx.fillRect(magX - magR, magY - magR, magR * 2, magR * 2);
+
+    const zoom = 2.0;
+    const focusX = spindleX;
+    const focusY = specY - 3;
+
+    mCtx.save();
+    mCtx.translate(magX, magY);
+    mCtx.scale(zoom, zoom);
+    mCtx.translate(-focusX, -focusY);
+
+    if (hasSpec) {
+      drawSpecimenBlock(mCtx, specX, specY, specW, specH, spec, penPx, hasStarted && relProg >= 0.2);
+    }
+    drawIndenterChuck(mCtx, spindleX, indenterTipBaseY, spec.scaleCode, penPx);
+
+    mCtx.restore();
+
+    const sheen = mCtx.createLinearGradient(magX - magR, magY - magR, magX + magR, magY + magR);
+    sheen.addColorStop(0, "rgba(255,255,255,0.35)");
+    sheen.addColorStop(0.5, "rgba(255,255,255,0.04)");
+    sheen.addColorStop(1, "rgba(148,163,184,0.14)");
+    mCtx.fillStyle = sheen;
+    mCtx.fillRect(magX - magR, magY - magR, magR * 2, magR * 2);
+    mCtx.restore();
+
+    mCtx.strokeStyle = "#0f172a";
+    mCtx.lineWidth = 3.5;
+    mCtx.beginPath();
+    mCtx.arc(magX, magY, magR, 0, Math.PI * 2);
+    mCtx.stroke();
+
+    mCtx.strokeStyle = "#cbd5e1";
+    mCtx.lineWidth = 1.2;
+    mCtx.beginPath();
+    mCtx.arc(magX, magY, magR - 2.5, 0, Math.PI * 2);
+    mCtx.stroke();
+
+    mCtx.fillStyle = "#0f172a";
+    mCtx.font = "bold 9px monospace";
+    mCtx.textAlign = "center";
+    mCtx.fillText(`ZOOM • ${spec.scaleCode} INDENT`, magX, magY + magR + 14);
+  }
+
+  function clearGraph() {
+    chart.data.labels = [];
+    chart.data.datasets[0].data = [];
+    chart.data.datasets[0].pointRadius = [];
+    chart.update();
+    syncGraphPayloadToStorage(chart);
+  }
+
+  function renderTable() {
+    document.getElementById("expTbody").innerHTML = rows.map((r) =>
+      `<tr><td>Trial ${r.trial}</td><td>${r.name} (${r.scaleCode})</td><td>${r.loadKgf} kgf</td><td>${r.permDepthMM.toFixed(3)} mm</td><td><strong>${r.rockwellNum.toFixed(1)} ${r.scaleCode}</strong></td><td>${r.estTensileMPa} MPa</td></tr>`
+    ).join("");
+    syncGraphPayloadToStorage(chart);
+  }
+
+  function updateButtonLabel() {
+    const canRun = machineOn && specimenMounted && !isAnimatingMount && !isRunning && completedTrials < MAX_TRIALS;
+    if (isRunning) {
+      runBtn.disabled = true;
+      runBtn.textContent = `Running Trial ${activeTrial} of ${MAX_TRIALS}...`;
+    } else if (completedTrials >= MAX_TRIALS) {
+      runBtn.disabled = true;
+      runBtn.textContent = "3 Trials Done (Reset)";
+    } else {
+      runBtn.disabled = !canRun;
+      runBtn.textContent = `Run Trial ${completedTrials + 1} of ${MAX_TRIALS}`;
+    }
+  }
+
+  function applyWorkflowUI() {
+    powerBadge.textContent = machineOn
+      ? (specimenMounted ? "● Machine ON • Mounted" : "● Machine ON • Anvil Clear")
+      : "● Machine OFF";
+    powerBadge.classList.toggle("is-on", machineOn);
+
+    if (!machineOn) {
+      rigStageText.textContent = "Step 1: Turn On Machine";
+    } else if (isAnimatingMount) {
+      rigStageText.textContent = mountProgress >= 0.5 ? "Mounting Specimen on Anvil..." : "Returning Specimen to Tray...";
+    } else if (!specimenMounted) {
+      rigStageText.textContent = "Step 2: Click Mount Specimen";
+    } else {
+      rigStageText.textContent = "Specimen Mounted — Ready";
+    }
+
+    turnOnBtn.disabled = machineOn || isAnimatingMount || isRunning;
+    turnOnBtn.classList.toggle("active", machineOn);
+    mountBtn.disabled = !machineOn || specimenMounted || isAnimatingMount || isRunning;
+    mountBtn.classList.toggle("active", machineOn && specimenMounted && !isAnimatingMount);
+    unmountBtn.disabled = !machineOn || !specimenMounted || isAnimatingMount || isRunning;
+    turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
+    rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
+    updateButtonLabel();
+  }
+
+  function animateMountProgress(targetProgress, finalMountedState, msgAfter) {
+    if (mountAnimFrame) cancelAnimationFrame(mountAnimFrame);
+    isAnimatingMount = true;
+    if (!finalMountedState) specimenMounted = false;
+    const startVal = mountProgress;
+    const duration = 1200;
+    const startTime = performance.now();
+    applyWorkflowUI();
+
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = smoothstep(t);
+      mountProgress = startVal + (targetProgress - startVal) * eased;
+      refresh(false);
+      if (t < 1) {
+        mountAnimFrame = requestAnimationFrame(step);
+      } else {
+        mountProgress = targetProgress;
+        isAnimatingMount = false;
+        specimenMounted = finalMountedState;
+        mountAnimFrame = null;
+        refresh(false);
+        if (msgAfter) bannerEl.innerHTML = msgAfter;
+        applyWorkflowUI();
+      }
+    }
+    mountAnimFrame = requestAnimationFrame(step);
+  }
+
+  function refresh(record) {
+    const loadKgf = parseFloat(loadSlider.value);
+    const scaleCode = scaleSelect.value;
+    const sliderPct = parseFloat(progSlider.value);
+    const targetRatio = Math.max(0.05, sliderPct / 100);
+    const spec = getRockwellSpec(MATS[matSelect.value], scaleCode, activeTrial, loadKgf);
+
+    document.getElementById("loadVal").textContent = loadKgf.toFixed(0);
+    const displayPct = (specimenMounted && hasStarted) ? Math.round(prog * 100) : sliderPct;
+    document.getElementById("progVal").textContent = displayPct;
+
+    updateButtonLabel();
+
+    if (!specimenMounted || !hasStarted) {
+      document.getElementById("expReadout").innerHTML =
+        `<span><strong>Trial:</strong> ${completedTrials}/${MAX_TRIALS}</span><span><strong>Scale:</strong> ${spec.scaleCode}</span><span><strong>Depth h:</strong> 0.000 mm</span><span><strong>State:</strong> ${!machineOn ? "Off" : (!specimenMounted ? "Unmounted" : "Ready")}</span>`;
+      if (!hasStarted) clearGraph();
+      drawRig(0, 0, 0, false, spec);
+      return;
+    }
+
+    const relProg = Math.max(0, Math.min(1, prog / targetRatio));
+    const isDone = relProg >= 0.996;
+    const curDepthMM = depthAtRel(relProg, spec);
+    const curRockwell = isDone ? spec.rockwellNum : liveRockwellAtRel(relProg, spec);
+    const stateText = relProg < 0.2 ? "Minor Load" : (relProg < 0.7 ? "Major Load" : (isDone ? "Recorded" : "Recovering"));
+
+    document.getElementById("expReadout").innerHTML =
+      `<span><strong>Trial:</strong> ${activeTrial}/${MAX_TRIALS}</span><span><strong>${spec.scaleCode}:</strong> ${curRockwell.toFixed(1)}</span><span><strong>Depth h:</strong> ${curDepthMM.toFixed(3)} mm</span><span><strong>State:</strong> ${stateText}</span>`;
+
+    const pointsCount = 24;
+    const dotCheckpoints = new Set([0, 6, 12, 18, pointsCount]);
+    const labels = [], vals = [], radii = [];
+    for (let i = 0; i <= pointsCount; i++) {
+      const rStep = (relProg * i) / pointsCount;
+      labels.push(`${(rStep * targetRatio * 100).toFixed(0)}%`);
+      vals.push(Number(depthAtRel(rStep, spec).toFixed(4)));
+      radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
+    }
+
+    chart.data.labels = labels;
+    chart.data.datasets[0].label = `Indentation Depth h (mm) — ${spec.scaleCode}`;
+    chart.data.datasets[0].data = vals;
+    chart.data.datasets[0].pointRadius = radii;
+    chart.update();
+    syncGraphPayloadToStorage(chart);
+    drawRig(curDepthMM, curRockwell, relProg, isDone, spec);
+
+    if (record) {
+      completedTrials = activeTrial;
+      rows.push({
+        trial: activeTrial,
+        name: spec.name,
+        scaleCode: spec.scaleCode,
+        loadKgf: spec.loadKgf,
+        permDepthMM: spec.permDepthMM,
+        rockwellNum: spec.rockwellNum,
+        estTensileMPa: spec.estTensileMPa
+      });
+      renderTable();
+      applyWorkflowUI();
+
+      if (completedTrials < MAX_TRIALS) {
+        bannerEl.innerHTML =
+          `<strong>Trial ${activeTrial} of ${MAX_TRIALS}</strong> recorded (<strong>${spec.rockwellNum.toFixed(1)} ${spec.scaleCode}</strong>, h = <strong>${spec.permDepthMM.toFixed(3)} mm</strong>). Click <strong>Run Trial ${completedTrials + 1} of ${MAX_TRIALS}</strong>.`;
+      } else {
+        const avgHR = (rows.reduce((s, r) => s + r.rockwellNum, 0) / rows.length).toFixed(1);
+        const avgH = (rows.reduce((s, r) => s + r.permDepthMM, 0) / rows.length).toFixed(3);
+        bannerEl.innerHTML =
+          `<strong>All 3 Trials Recorded</strong>: Avg Hardness = <strong>${avgHR} ${spec.scaleCode}</strong>, Avg Depth h = <strong>${avgH} mm</strong>. Click <strong>Reset</strong> for a new set.`;
+      }
+    }
+  }
+
+  turnOnBtn.addEventListener("click", () => {
+    machineOn = true; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0;
+    bannerEl.innerHTML = "Machine powered <strong>ON</strong>. Click <strong>2. Mount Specimen</strong>.";
+    applyWorkflowUI(); refresh(false);
+  });
+
+  mountBtn.addEventListener("click", () => {
+    if (!machineOn || specimenMounted || isAnimatingMount) return;
+    hasStarted = false; prog = 0;
+    animateMountProgress(1, true, "Specimen <strong>mounted on anvil</strong>. Click <strong>Run Trial</strong>.");
+  });
+
+  unmountBtn.addEventListener("click", () => {
+    if (!machineOn || !specimenMounted || isAnimatingMount) return;
+    hasStarted = false; prog = 0;
+    animateMountProgress(0, false, "Specimen <strong>returned</strong> to tray.");
+  });
+
+  turnOffBtn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    isRunning = false; machineOn = false; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0;
+    bannerEl.innerHTML = "Machine powered <strong>OFF</strong>. Click <strong>1. Turn On Machine</strong>.";
+    applyWorkflowUI(); refresh(false);
+  });
+
+  runBtn.addEventListener("click", () => {
+    if (!machineOn || !specimenMounted || isAnimatingMount || isRunning || completedTrials >= MAX_TRIALS) return;
+    if (timer) clearInterval(timer);
+    activeTrial = completedTrials + 1;
+    hasStarted = true;
+    isRunning = true;
+    applyWorkflowUI();
+
+    const target = parseFloat(progSlider.value) / 100;
+    const start = 0;
+    const totalSteps = Math.max(40, Math.round(FULL_RUN_STEPS * target));
+    let step = 0;
+    prog = start;
+    clearGraph();
+    refresh(false);
+
+    timer = setInterval(() => {
+      step++;
+      const rawT = Math.min(1, step / totalSteps);
+      const easedT = smoothstep(rawT);
+      prog = start + (target - start) * easedT;
+      const done = step >= totalSteps;
+      if (done) { prog = target; isRunning = false; }
+      refresh(done);
+      if (done) { clearInterval(timer); timer = null; applyWorkflowUI(); }
+    }, STEP_MS);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (mountAnimFrame) { cancelAnimationFrame(mountAnimFrame); mountAnimFrame = null; }
+    rows = []; prog = 0; mountProgress = 0; activeTrial = 1; completedTrials = 0;
+    hasStarted = false; isRunning = false; isAnimatingMount = false; machineOn = false; specimenMounted = false;
+    progSlider.value = 100;
+    renderTable();
+    bannerEl.innerHTML = "Reset complete. Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong>.";
+    applyWorkflowUI(); refresh(false);
+  });
+
+  progSlider.addEventListener("input", () => {
+    if (specimenMounted && hasStarted && !isRunning) prog = parseFloat(progSlider.value) / 100;
+    refresh(false);
+  });
+
+  [matSelect, scaleSelect, loadSlider].forEach((el) => el.addEventListener("change", () => refresh(false)));
+  window.addEventListener("resize", () => refresh(false));
+  applyWorkflowUI();
+  refresh(false);
+</script>
+{% endblock %}
