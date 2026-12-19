@@ -1,3 +1,4 @@
+from flask import send_from_directory
 import json
 import os
 import sqlite3
@@ -274,6 +275,22 @@ def open_experiment_graph(slug: str):
         flash("Experiment not found.", "error")
         return redirect(url_for("experiments_list"))
     return render_template("experiment_graph.html", exp=exp)
+
+@app.route('/sitemap.xml')
+def sitemap():
+    return send_from_directory(
+        app.root_path,
+        'sitemap.xml',
+        mimetype='application/xml'
+    )
+
+@app.route('/robots.txt')
+def robots():
+    return send_from_directory(
+        app.root_path,
+        'robots.txt',
+        mimetype='text/plain'
+    )
 
 
 if __name__ == "__main__":
