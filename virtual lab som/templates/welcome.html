@@ -1,20 +1,99 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="google-site-verification" content="sYdx9xUY6-PlQvQYxHZYayP1X-hgrajg0h9EoLY_GQM" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to SSIT Virtual Lab | VirtualLab-SOM</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+  <!-- GOOGLE VERIFICATION -->
+  <meta name="google-site-verification"
+        content="sYdx9xUY6-PlQvQYxHZYayP1X-hgrajg0h9EoLY_GQM" />
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEARCH ENGINE OPTIMIZATION -->
+  <title>VirtualLab-SOM | Strength of Materials Virtual Laboratory</title>
+
+  <meta name="description"
+        content="VirtualLab-SOM is an interactive Strength of Materials Virtual Laboratory developed for the Department of Mechanical Engineering, Sri Siddhartha Institute of Technology, Tumakuru. Explore nine virtual experiments, interactive simulations and live engineering graphs." />
+
+  <meta name="robots"
+        content="index, follow, max-image-preview:large" />
+
+  <meta name="author"
+        content="VirtualLab-SOM" />
+
+  <link rel="canonical"
+        href="https://virtuallab-som.onrender.com/" />
+
+  <!-- OPEN GRAPH -->
+  <meta property="og:type" content="website" />
+
+  <meta property="og:site_name"
+        content="VirtualLab-SOM" />
+
+  <meta property="og:title"
+        content="VirtualLab-SOM | Strength of Materials Virtual Laboratory" />
+
+  <meta property="og:description"
+        content="Explore nine interactive Strength of Materials experiments with virtual simulations and engineering graphs." />
+
+  <meta property="og:url"
+        content="https://virtuallab-som.onrender.com/" />
+
+  <meta property="og:image"
+        content="https://virtuallab-som.onrender.com/static/images/ssit_logo.png" />
+
+  <!-- WEBSITE ICON -->
+  <link rel="icon"
+        type="image/png"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}" />
+
+  <!-- STRUCTURED DATA -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "VirtualLab-SOM",
+    "alternateName": "Strength of Materials Virtual Laboratory",
+    "url": "https://virtuallab-som.onrender.com/",
+    "description": "An interactive virtual laboratory for Strength of Materials, featuring nine mechanical engineering experiments.",
+    "inLanguage": "en-IN"
+  }
+  </script>
+
+  <!-- GOOGLE FONTS -->
+  <link rel="preconnect"
+        href="https://fonts.googleapis.com" />
+
+  <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin />
+
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+  <!-- MAIN STYLESHEET -->
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}" />
+
   <style>
+
     :root {
-      --cl-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --cl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --cl-bg-gradient: linear-gradient(145deg, #fcfbf8 0%, #f6f3ec 50%, #ece7dc 100%);
-      --cl-card-gradient: linear-gradient(180deg, #ffffff 0%, #fbf9f5 65%, #f4efe5 100%);
+      --cl-font-sans: "Plus Jakarta Sans", -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+      --cl-font-mono: "JetBrains Mono", ui-monospace,
+        SFMono-Regular, Menlo, monospace;
+
+      --cl-bg-gradient: linear-gradient(
+        145deg, #fcfbf8 0%, #f6f3ec 50%, #ece7dc 100%
+      );
+
+      --cl-card-gradient: linear-gradient(
+        180deg, #ffffff 0%, #fbf9f5 65%, #f4efe5 100%
+      );
+
       --cl-nav-bg: rgba(252, 251, 248, 0.94);
       --cl-ink: #18222f;
       --cl-ink-body: #3d4856;
@@ -25,7 +104,10 @@
       --cl-brass-soft: #f7efe4;
       --cl-border: #dfd8ca;
       --cl-border-strong: #c8bea9;
-      --cl-shadow: 0 12px 30px rgba(24, 34, 47, 0.07), 0 2px 6px rgba(24, 34, 47, 0.04);
+
+      --cl-shadow:
+        0 12px 30px rgba(24, 34, 47, 0.07),
+        0 2px 6px rgba(24, 34, 47, 0.04);
     }
 
     html,
@@ -97,8 +179,11 @@
       font-family: var(--cl-font-sans) !important;
       opacity: 0;
       transform: translate3d(0, 20px, 0) scale(0.985);
-      animation: welcomeEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.38s ease;
+      animation: welcomeEnter 0.7s
+        cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.38s
+        cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.38s ease;
     }
 
     .welcome-content.leaving {
@@ -114,7 +199,9 @@
       object-fit: contain;
       display: block;
       margin: 0 auto 14px;
-      filter: drop-shadow(0 4px 10px rgba(24, 34, 47, 0.12));
+      filter: drop-shadow(
+        0 4px 10px rgba(24, 34, 47, 0.12)
+      );
     }
 
     .welcome-college {
@@ -157,6 +244,7 @@
     .welcome-desc {
       color: var(--cl-ink-body) !important;
       font-size: 0.9rem;
+      line-height: 1.7;
       margin: 0 0 24px;
       opacity: 0;
       animation: welcomeItemIn 0.6s ease 0.56s forwards;
@@ -173,17 +261,24 @@
       font-size: 0.9rem;
       font-weight: 700;
       color: #ffffff !important;
-      background: linear-gradient(180deg, #1d3557 0%, var(--cl-navy) 100%) !important;
+      background: linear-gradient(
+        180deg, #1d3557 0%, var(--cl-navy) 100%
+      ) !important;
       border: 1px solid var(--cl-navy-hover) !important;
       box-shadow: 0 3px 10px rgba(22, 42, 69, 0.18);
       opacity: 0;
       animation: welcomeItemIn 0.6s ease 0.66s forwards;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
     }
 
     .enter-btn:hover {
       transform: translate3d(0, -2px, 0);
-      background: linear-gradient(180deg, var(--cl-navy) 0%, var(--cl-navy-hover) 100%) !important;
+      background: linear-gradient(
+        180deg, var(--cl-navy) 0%,
+        var(--cl-navy-hover) 100%
+      ) !important;
       box-shadow: 0 6px 16px rgba(22, 42, 69, 0.24);
     }
 
@@ -199,6 +294,7 @@
         opacity: 0;
         transform: translate3d(0, 12px, 0);
       }
+
       to {
         opacity: 1;
         transform: translate3d(0, 0, 0);
@@ -209,6 +305,7 @@
       .welcome-content {
         padding: 26px 18px;
       }
+
       .welcome-logo {
         height: 92px;
       }
@@ -226,72 +323,164 @@
         transform: none !important;
       }
     }
+
   </style>
 </head>
+
 <body>
+
+  <!-- NAVIGATION HEADER -->
+
   <header class="lab-navbar">
-    <div class="brand-block" style="display: flex; align-items: center; gap: 12px;">
+
+    <div class="brand-block"
+         style="display: flex; align-items: center; gap: 12px;">
+
       <img
         src="{{ url_for('static', filename='images/ssit_logo.png') }}"
-        alt="SSIT Logo"
-        style="height: 52px; width: auto; object-fit: contain; display: block; filter: drop-shadow(0 2px 6px rgba(24, 34, 47, 0.16));"
+        alt="Sri Siddhartha Institute of Technology Logo"
+        style="height: 52px; width: auto; object-fit: contain;
+        display: block; filter: drop-shadow(0 2px 6px rgba(24, 34, 47, 0.16));"
         onerror="this.style.display='none'"
       />
+
       <div>
-        <strong>VirtualLab-SOM &bull; SSIT Tumakuru</strong>
-        <span>Sri Siddhartha Institute of Technology &bull; Department of Mechanical Engineering</span>
+        <strong>VirtualLab-SOM &bull; Tumakuru</strong>
+
+        <span>
+          Sri Siddhartha Institute of Technology
+          &bull; Department of Mechanical Engineering
+        </span>
       </div>
+
     </div>
-    <div class="nav-actions">
-      <a href="{{ url_for('about') }}" class="lab-btn">About</a>
-      <a href="{{ url_for('feedback') }}" class="lab-btn">Feedback</a>
-    </div>
+
+    <nav class="nav-actions" aria-label="Main navigation">
+
+      <a href="{{ url_for('about') }}"
+         class="lab-btn">
+        About
+      </a>
+
+      <a href="{{ url_for('feedback') }}"
+         class="lab-btn">
+        Feedback
+      </a>
+
+    </nav>
+
   </header>
 
+  <!-- MAIN CONTENT -->
+
   <main class="page-container">
+
     {% with messages = get_flashed_messages(with_categories=true) %}
+
       {% if messages %}
+
         <div class="flash-list">
+
           {% for category, message in messages %}
-            <div class="flash-msg">{{ message }}</div>
+
+            <div class="flash-msg">
+              {{ message }}
+            </div>
+
           {% endfor %}
+
         </div>
+
       {% endif %}
+
     {% endwith %}
 
     <section class="welcome-hero">
+
       <div class="welcome-content" id="welcomeContent">
+
         <img
           src="{{ url_for('static', filename='images/ssit_logo.png') }}"
-          alt="SSIT Logo"
+          alt="Sri Siddhartha Institute of Technology, Tumakuru"
           class="welcome-logo"
           onerror="this.style.display='none'"
         />
-        <div class="welcome-college">SRI SIDDHARTHA INSTITUTE OF TECHNOLOGY &bull; TUMAKURU</div>
-        <h1>Welcome to SSIT Virtual Lab</h1>
-        <p class="welcome-sub">Department of Mechanical Engineering &bull; Strength of Materials (22ME404)</p>
-        <p class="welcome-desc">Interactive Virtual Laboratory.</p>
-        <a href="{{ url_for('experiments_list') }}" class="lab-btn primary enter-btn" id="enterLabBtn">Enter &rarr;</a>
+
+        <div class="welcome-college">
+          SRI SIDDHARTHA INSTITUTE OF TECHNOLOGY
+          &bull; TUMAKURU
+        </div>
+
+        <h1>Welcome to VirtualLab-SOM</h1>
+
+        <p class="welcome-sub">
+          Department of Mechanical Engineering
+          &bull; Strength of Materials (22ME404)
+        </p>
+
+        <p class="welcome-desc">
+          An interactive Strength of Materials Virtual Laboratory
+          featuring nine virtual experiments, engineering
+          simulations and live graphs for mechanical
+          engineering students.
+        </p>
+
+        <a href="{{ url_for('experiments_list') }}"
+           class="lab-btn primary enter-btn"
+           id="enterLabBtn">
+
+          Enter Virtual Laboratory &rarr;
+
+        </a>
+
       </div>
+
     </section>
+
   </main>
 
+  <!-- PAGE TRANSITION -->
+
   <script>
+
     (function () {
-      const enterBtn = document.getElementById("enterLabBtn");
-      const content = document.getElementById("welcomeContent");
+
+      const enterBtn =
+        document.getElementById("enterLabBtn");
+
+      const content =
+        document.getElementById("welcomeContent");
+
       if (!enterBtn || !content) return;
 
       enterBtn.addEventListener("click", function (e) {
-        const targetUrl = enterBtn.getAttribute("href");
-        if (!targetUrl || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+        const targetUrl =
+          enterBtn.getAttribute("href");
+
+        if (
+          !targetUrl ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey
+        ) return;
+
         e.preventDefault();
+
         content.classList.add("leaving");
+
         setTimeout(function () {
+
           window.location.href = targetUrl;
+
         }, 380);
+
       });
+
     })();
+
   </script>
+
 </body>
 </html>
