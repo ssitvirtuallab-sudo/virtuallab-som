@@ -5,7 +5,7 @@
 <div class="exp-header">
   <span class="exp-badge">NEW STUDENT ACCOUNT &bull; DEPT. OF MECHANICAL ENGINEERING</span>
   <h1>Register Student Account</h1>
-  <p>Create your lab profile with your name, USN, and semester to run and track experiments.</p>
+  <p>Create your lab profile with your name, USN, semester, and email to run and track experiments.</p>
 </div>
 
 <div class="glass-card auth-card">
@@ -18,21 +18,41 @@
 
     <div class="control-group">
       <label for="usn">University Seat Number (USN)</label>
-      <input type="text" id="usn" name="usn" placeholder="e.g., 23ME018" required />
+      <input type="text" id="usn" name="usn" placeholder="e.g., 23ME018" style="text-transform: uppercase;" required />
     </div>
 
     <div class="control-group">
       <label for="semester">Semester</label>
-      <input type="text" id="semester" name="semester" placeholder="e.g., 5th Sem or 7th Sem" required />
+      <select id="semester" name="semester" required>
+        <option value="">Select Semester</option>
+        <option value="1">1st Sem</option>
+        <option value="2">2nd Sem</option>
+        <option value="3">3rd Sem</option>
+        <option value="4">4th Sem</option>
+        <option value="5">5th Sem</option>
+        <option value="6">6th Sem</option>
+        <option value="7">7th Sem</option>
+        <option value="8">8th Sem</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" placeholder="e.g., student@gmail.com" required />
     </div>
 
     <div class="control-group">
       <label for="password">Password</label>
-      <input type="password" id="password" name="password" placeholder="Choose a password" required />
+      <input type="password" id="password" name="password" minlength="6" placeholder="Minimum 6 characters" required />
+    </div>
+
+    <div class="control-group">
+      <label for="confirm_password">Confirm Password</label>
+      <input type="password" id="confirm_password" name="confirm_password" minlength="6" placeholder="Re-enter your password" required />
     </div>
 
     <div class="btn-row">
-      <button type="submit" class="lab-btn primary full">Create Account &amp; Enter Lab</button>
+      <button type="submit" class="lab-btn primary full">Create Account</button>
     </div>
   </form>
 
