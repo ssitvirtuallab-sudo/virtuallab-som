@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +12,12 @@
 
   <!-- SEARCH ENGINE OPTIMIZATION -->
   <title>VirtualLab-SOM | Strength of Materials Virtual Laboratory</title>
+
+  <meta name="application-name"
+        content="VirtualLab-SOM" />
+
+  <meta name="apple-mobile-web-app-title"
+        content="VirtualLab-SOM" />
 
   <meta name="description"
         content="VirtualLab-SOM is an interactive Strength of Materials Virtual Laboratory developed for the Department of Mechanical Engineering, Sri Siddhartha Institute of Technology, Tumakuru. Explore nine virtual experiments, interactive simulations and live engineering graphs." />
@@ -44,21 +49,48 @@
   <meta property="og:image"
         content="https://virtuallab-som.onrender.com/static/images/ssit_logo.png" />
 
-  <!-- WEBSITE ICON -->
+  <!-- WEBSITE ICONS (FAVICON FOR GOOGLE SEARCH & BROWSER TABS) -->
   <link rel="icon"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
         type="image/png"
+        sizes="any" />
+
+  <link rel="icon"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        type="image/png"
+        sizes="48x48" />
+
+  <link rel="icon"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        type="image/png"
+        sizes="192x192" />
+
+  <link rel="shortcut icon"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        type="image/png" />
+
+  <link rel="apple-touch-icon"
         href="{{ url_for('static', filename='images/ssit_logo.png') }}" />
 
-  <!-- STRUCTURED DATA -->
+  <!-- STRUCTURED DATA (REINFORCES SITE NAME & LOGO FOR GOOGLE) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "VirtualLab-SOM",
-    "alternateName": "Strength of Materials Virtual Laboratory",
+    "alternateName": ["SSIT Virtual Lab", "Strength of Materials Virtual Laboratory"],
     "url": "https://virtuallab-som.onrender.com/",
     "description": "An interactive virtual laboratory for Strength of Materials, featuring nine mechanical engineering experiments.",
-    "inLanguage": "en-IN"
+    "inLanguage": "en-IN",
+    "publisher": {
+      "@type": "Organization",
+      "name": "VirtualLab-SOM",
+      "url": "https://virtuallab-som.onrender.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://virtuallab-som.onrender.com/static/images/ssit_logo.png"
+      }
+    }
   }
   </script>
 
