@@ -5,7 +5,7 @@
 <div class="exp-header">
   <span class="exp-badge">STUDENT AUTHENTICATION &bull; SSIT TUMAKURU</span>
   <h1>Student Login</h1>
-  <p>Sign in with your University Seat Number (USN) to access the Strength of Materials experiments.</p>
+  <p>Sign in with your University Seat Number (USN) or Email to access the Strength of Materials experiments.</p>
 </div>
 
 <div class="glass-card auth-card">
@@ -16,13 +16,26 @@
     {% endif %}
 
     <div class="control-group">
-      <label for="usn">University Seat Number (USN)</label>
-      <input type="text" id="usn" name="usn" placeholder="e.g., 23ME018" required autofocus />
+      <label for="identifier">USN or Email Address</label>
+      <input
+        type="text"
+        id="identifier"
+        name="identifier"
+        placeholder="e.g., 23ME018 or student@gmail.com"
+        required
+        autofocus
+      />
     </div>
 
     <div class="control-group">
       <label for="password">Password</label>
-      <input type="password" id="password" name="password" placeholder="Enter your password" required />
+      <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Enter your password"
+        required
+      />
     </div>
 
     <div class="btn-row">
