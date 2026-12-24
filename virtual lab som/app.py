@@ -186,6 +186,17 @@ def init_db():
         )
         cur.execute(
             """
+            CREATE TABLE IF NOT EXISTS completed_experiments (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                experiment_slug TEXT NOT NULL,
+                completed_at TEXT NOT NULL,
+                UNIQUE(user_id, experiment_slug)
+            )
+            """
+        )
+        cur.execute(
+            """
             CREATE TABLE IF NOT EXISTS feedback_entries (
                 id SERIAL PRIMARY KEY,
                 created_at TEXT NOT NULL,
@@ -215,6 +226,17 @@ def init_db():
         )
         cur.execute(
             """
+            CREATE TABLE IF NOT EXISTS completed_experiments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                experiment_slug TEXT NOT NULL,
+                completed_at TEXT NOT NULL,
+                UNIQUE(user_id, experiment_slug)
+            )
+            """
+        )
+        cur.execute(
+            """
             CREATE TABLE IF NOT EXISTS feedback_entries (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 created_at TEXT NOT NULL,
@@ -239,6 +261,23 @@ try:
     init_db()
 except Exception as exc:
     print("Database init warning:", exc)
+
+
+def get_completed_slugs(user_id: int) -> set:
+    if not user_id:
+        return set()
+    ph = "%s" if USE_POSTGRES else "?"
+    conn = get_db_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            f"SELECT experiment_slug FROM completed_experiments WHERE user_id = {ph}",
+            (user_id,),
+        )
+        return {row[0] for row in cur.fetchall()}
+    finally:
+        cur.close()
+        conn.close()
 
 
 # ==========================================
@@ -309,14 +348,17 @@ def send_feedback_via_formspree(entry: dict) -> bool:
 
 @app.context_processor
 def inject_globals():
-    return {
-        "all_experiments": EXPERIMENTS,
-        "current_user": {
+    user_info = None
+    if "user_id" in session:
+        user_info = {
             "name": session.get("user_name"),
             "usn": session.get("user_usn"),
             "semester": session.get("user_semester"),
             "email": session.get("user_email"),
-        } if "user_id" in session else None,
+        }
+    return {
+        "all_experiments": EXPERIMENTS,
+        "current_user": user_info,
     }
 
 
@@ -383,7 +425,11 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        identifier = request.form.get("identifier", "").strip()
+        identifier = (
+            request.form.get("identifier")
+            or request.form.get("usn")
+            or ""
+        ).strip()
         password = request.form.get("password", "")
 
         if not identifier or not password:
@@ -429,6 +475,66 @@ def logout():
     session.clear()
     flash("You have been logged out.", "info")
     return redirect(url_for("index"))
+
+
+# ==========================================
+# PROFILE & EXPERIMENT PROGRESS ROUTES
+# ==========================================
+
+@app.route("/profile")
+@login_required
+def profile():
+    completed_slugs = get_completed_slugs(session["user_id"])
+    total = len(EXPERIMENTS)
+    done = len(completed_slugs)
+    percent = round((done / total) * 100) if total else 0
+
+    return render_template(
+        "profile.html",
+        experiments=EXPERIMENTS,
+        completed_slugs=completed_slugs,
+        completed_count=done,
+        total_count=total,
+        progress_percent=percent,
+    )
+
+
+@app.route("/experiment/<slug>/complete", methods=["POST"])
+@login_required
+def mark_experiment_complete(slug: str):
+    if slug not in EXPERIMENTS_BY_SLUG:
+        flash("Experiment not found.", "error")
+        return redirect(url_for("experiments_list"))
+
+    ph = "%s" if USE_POSTGRES else "?"
+    conn = get_db_connection()
+    cur = conn.cursor()
+    try:
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        if USE_POSTGRES:
+            cur.execute(
+                f"""
+                INSERT INTO completed_experiments (user_id, experiment_slug, completed_at)
+                VALUES ({ph}, {ph}, {ph})
+                ON CONFLICT (user_id, experiment_slug) DO NOTHING
+                """,
+                (session["user_id"], slug, now_str),
+            )
+        else:
+            cur.execute(
+                f"""
+                INSERT OR IGNORE INTO completed_experiments (user_id, experiment_slug, completed_at)
+                VALUES ({ph}, {ph}, {ph})
+                """,
+                (session["user_id"], slug, now_str),
+            )
+        conn.commit()
+    finally:
+        cur.close()
+        conn.close()
+
+    flash(f"Marked {EXPERIMENTS_BY_SLUG[slug]['title']} as completed!", "success")
+    return redirect(url_for("profile"))
 
 
 # ==========================================
