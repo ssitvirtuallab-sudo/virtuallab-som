@@ -4,6 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}</title>
+
+  <!-- WEBSITE ICONS (FAVICON FOR BROWSER TABS & GOOGLE SEARCH) -->
+  <link rel="icon"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        type="image/png"
+        sizes="any" />
+
+  <link rel="icon"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        type="image/png"
+        sizes="48x48" />
+
+  <link rel="icon"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        type="image/png"
+        sizes="192x192" />
+
+  <link rel="shortcut icon"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
+        type="image/png" />
+
+  <link rel="apple-touch-icon"
+        href="{{ url_for('static', filename='images/ssit_logo.png') }}" />
+
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
