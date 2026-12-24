@@ -1,19 +1,23 @@
-
 import json
 import os
 import secrets
 import sqlite3
 import urllib.request
-
 from datetime import datetime
+from functools import wraps
+
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from werkzeug.security import check_password_hash, generate_password_hash
 from flask import (
     Flask,
+    Response,
     flash,
     redirect,
     render_template,
     request,
+    session,
     url_for,
-    Response
 )
 
 # ==========================================
@@ -28,6 +32,9 @@ app.config["SECRET_KEY"] = (
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+USE_POSTGRES = bool(DATABASE_URL)
 
 DB_PATH = os.environ.get(
     "DB_PATH",
@@ -45,6 +52,8 @@ FORMSPREE_URL = os.environ.get(
     "FORMSPREE_URL",
     "https://formspree.io/f/xyejjoaj"
 )
+
+
 # ==========================================
 # EXPERIMENT DATA
 # ==========================================
@@ -137,20 +146,74 @@ EXPERIMENTS_BY_SLUG = {
     exp["slug"]: exp for exp in EXPERIMENTS
 }
 
+
 # ==========================================
-# DATABASE INITIALIZATION
+# DATABASE HELPERS (NEON POSTGRES + SQLITE FALLBACK)
 # ==========================================
 
-def init_feedback_table():
+def get_db_connection():
+    if USE_POSTGRES:
+        url = DATABASE_URL
+        if url.startswith("postgres://"):
+            url = url.replace("postgres://", "postgresql://", 1)
+        return psycopg2.connect(url)
 
     db_dir = os.path.dirname(DB_PATH)
-
     if db_dir:
         os.makedirs(db_dir, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
-    with sqlite3.connect(DB_PATH) as conn:
 
-        conn.execute(
+def init_db():
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    if USE_POSTGRES:
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                usn TEXT UNIQUE NOT NULL,
+                semester TEXT NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS feedback_entries (
+                id SERIAL PRIMARY KEY,
+                created_at TEXT NOT NULL,
+                student_name TEXT,
+                sender_email TEXT,
+                experiment_ref TEXT,
+                category TEXT,
+                rating INTEGER,
+                message TEXT NOT NULL,
+                email_sent INTEGER DEFAULT 0
+            )
+            """
+        )
+    else:
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                usn TEXT UNIQUE NOT NULL,
+                semester TEXT NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        cur.execute(
             """
             CREATE TABLE IF NOT EXISTS feedback_entries (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -166,7 +229,30 @@ def init_feedback_table():
             """
         )
 
-        conn.commit()
+    conn.commit()
+    cur.close()
+    conn.close()
+
+
+# Create tables automatically when the app starts
+try:
+    init_db()
+except Exception as exc:
+    print("Database init warning:", exc)
+
+
+# ==========================================
+# LOGIN REQUIRED DECORATOR
+# ==========================================
+
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please log in to access the VirtualLab-SOM experiments.", "error")
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+    return wrapped
 
 
 # ==========================================
@@ -174,7 +260,6 @@ def init_feedback_table():
 # ==========================================
 
 def send_feedback_via_formspree(entry: dict) -> bool:
-
     endpoint = (FORMSPREE_URL or "").strip()
 
     if not endpoint:
@@ -224,10 +309,126 @@ def send_feedback_via_formspree(entry: dict) -> bool:
 
 @app.context_processor
 def inject_globals():
-
     return {
         "all_experiments": EXPERIMENTS,
+        "current_user": {
+            "name": session.get("user_name"),
+            "usn": session.get("user_usn"),
+            "semester": session.get("user_semester"),
+            "email": session.get("user_email"),
+        } if "user_id" in session else None,
     }
+
+
+# ==========================================
+# AUTHENTICATION ROUTES (REGISTER / LOGIN / LOGOUT)
+# ==========================================
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        usn = request.form.get("usn", "").strip().upper()
+        semester = request.form.get("semester", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if not all([name, usn, semester, email, password]):
+            flash("Please fill in all required fields.", "error")
+            return render_template("register.html")
+
+        if password != confirm_password:
+            flash("Passwords do not match.", "error")
+            return render_template("register.html")
+
+        if len(password) < 6:
+            flash("Password must be at least 6 characters long.", "error")
+            return render_template("register.html")
+
+        password_hash = generate_password_hash(password)
+        created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        ph = "%s" if USE_POSTGRES else "?"
+
+        conn = get_db_connection()
+        cur = conn.cursor()
+
+        try:
+            cur.execute(
+                f"SELECT id FROM users WHERE usn = {ph} OR email = {ph}",
+                (usn, email),
+            )
+            if cur.fetchone():
+                flash("An account with this USN or Email already exists.", "error")
+                return render_template("register.html")
+
+            cur.execute(
+                f"""
+                INSERT INTO users (name, usn, semester, email, password_hash, created_at)
+                VALUES ({ph}, {ph}, {ph}, {ph}, {ph}, {ph})
+                """,
+                (name, usn, semester, email, password_hash, created_at),
+            )
+            conn.commit()
+        finally:
+            cur.close()
+            conn.close()
+
+        flash("Registration successful! You can now log in.", "success")
+        return redirect(url_for("login"))
+
+    return render_template("register.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        identifier = request.form.get("identifier", "").strip()
+        password = request.form.get("password", "")
+
+        if not identifier or not password:
+            flash("Please enter your USN/Email and password.", "error")
+            return render_template("login.html")
+
+        usn_check = identifier.upper()
+        email_check = identifier.lower()
+        ph = "%s" if USE_POSTGRES else "?"
+
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor) if USE_POSTGRES else conn.cursor()
+
+        try:
+            cur.execute(
+                f"SELECT * FROM users WHERE usn = {ph} OR email = {ph}",
+                (usn_check, email_check),
+            )
+            user = cur.fetchone()
+        finally:
+            cur.close()
+            conn.close()
+
+        if not user or not check_password_hash(user["password_hash"], password):
+            flash("Invalid USN/Email or password.", "error")
+            return render_template("login.html")
+
+        session.clear()
+        session["user_id"] = user["id"]
+        session["user_name"] = user["name"]
+        session["user_usn"] = user["usn"]
+        session["user_semester"] = user["semester"]
+        session["user_email"] = user["email"]
+
+        flash(f"Welcome back, {user['name']} ({user['usn']})!", "success")
+        return redirect(url_for("experiments_list"))
+
+    return render_template("login.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have been logged out.", "info")
+    return redirect(url_for("index"))
 
 
 # ==========================================
@@ -236,7 +437,6 @@ def inject_globals():
 
 @app.route("/")
 def index():
-
     return render_template(
         "welcome.html",
         experiments=EXPERIMENTS
@@ -249,7 +449,6 @@ def index():
 
 @app.route("/about")
 def about():
-
     return render_template(
         "about.html",
         experiments=EXPERIMENTS
@@ -262,38 +461,20 @@ def about():
 
 @app.route("/feedback", methods=["GET", "POST"])
 def feedback():
+    init_db()
 
-    init_feedback_table()
-
-    prefill_exp = request.args.get(
-        "exp", ""
-    ).strip()
+    prefill_exp = request.args.get("exp", "").strip()
 
     if request.method == "POST":
-
-        student_name = request.form.get(
-            "name", ""
-        ).strip()
-
-        sender_email = request.form.get(
-            "email", ""
-        ).strip()
-
-        experiment_ref = request.form.get(
-            "experiment", ""
-        ).strip() or "General Lab"
-
-        category = request.form.get(
-            "category", "General Suggestion"
-        ).strip()
+        student_name = request.form.get("name", "").strip()
+        sender_email = request.form.get("email", "").strip()
+        experiment_ref = request.form.get("experiment", "").strip() or "General Lab"
+        category = request.form.get("category", "General Suggestion").strip()
 
         try:
             rating = max(
                 1,
-                min(
-                    5,
-                    int(request.form.get("rating", "5") or 5)
-                )
+                min(5, int(request.form.get("rating", "5") or 5))
             )
         except ValueError:
             rating = 5
@@ -305,12 +486,7 @@ def feedback():
         ).strip()
 
         if not message:
-
-            flash(
-                "Please enter your feedback before submitting.",
-                "error"
-            )
-
+            flash("Please enter your feedback before submitting.", "error")
             return render_template(
                 "feedback.html",
                 experiments=EXPERIMENTS,
@@ -319,9 +495,7 @@ def feedback():
             )
 
         entry = {
-            "created_at": datetime.now().strftime(
-                "%Y-%m-%d %H:%M:%S"
-            ),
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "student_name": student_name,
             "sender_email": sender_email,
             "experiment_ref": experiment_ref,
@@ -331,18 +505,19 @@ def feedback():
         }
 
         sent = False
-
         try:
             sent = send_feedback_via_formspree(entry)
-
         except Exception as exc:
             print("Formspree send error:", exc)
             sent = False
 
-        with sqlite3.connect(DB_PATH) as conn:
+        ph = "%s" if USE_POSTGRES else "?"
+        conn = get_db_connection()
+        cur = conn.cursor()
 
-            conn.execute(
-                """
+        try:
+            cur.execute(
+                f"""
                 INSERT INTO feedback_entries (
                     created_at,
                     student_name,
@@ -353,7 +528,7 @@ def feedback():
                     message,
                     email_sent
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES ({ph}, {ph}, {ph}, {ph}, {ph}, {ph}, {ph}, {ph})
                 """,
                 (
                     entry["created_at"],
@@ -366,26 +541,23 @@ def feedback():
                     1 if sent else 0,
                 ),
             )
-
             conn.commit()
+        finally:
+            cur.close()
+            conn.close()
 
         if sent:
-
             flash(
                 "Thank you! Your feedback was emailed via Formspree and saved to the lab log.",
                 "success"
             )
-
         else:
-
             flash(
                 "Your feedback was saved to the lab database.",
                 "info"
             )
 
-        return redirect(
-            url_for("feedback", exp=experiment_ref)
-        )
+        return redirect(url_for("feedback", exp=experiment_ref))
 
     return render_template(
         "feedback.html",
@@ -400,8 +572,8 @@ def feedback():
 # ==========================================
 
 @app.route("/experiments")
+@login_required
 def experiments_list():
-
     return render_template(
         "experiments_list.html",
         experiments=EXPERIMENTS
@@ -413,17 +585,13 @@ def experiments_list():
 # ==========================================
 
 @app.route("/experiment/<slug>")
+@login_required
 def open_experiment(slug: str):
-
     exp = EXPERIMENTS_BY_SLUG.get(slug)
 
     if not exp:
-
         flash("Experiment not found.", "error")
-
-        return redirect(
-            url_for("experiments_list")
-        )
+        return redirect(url_for("experiments_list"))
 
     return render_template(
         exp["template"],
@@ -436,17 +604,13 @@ def open_experiment(slug: str):
 # ==========================================
 
 @app.route("/experiment/<slug>/graph")
+@login_required
 def open_experiment_graph(slug: str):
-
     exp = EXPERIMENTS_BY_SLUG.get(slug)
 
     if not exp:
-
         flash("Experiment not found.", "error")
-
-        return redirect(
-            url_for("experiments_list")
-        )
+        return redirect(url_for("experiments_list"))
 
     return render_template(
         "experiment_graph.html",
@@ -460,7 +624,6 @@ def open_experiment_graph(slug: str):
 
 @app.route("/googlea03ee0e6436cdf02.html")
 def google_verification():
-
     return Response(
         "google-site-verification: googlea03ee0e6436cdf02.html",
         mimetype="text/plain"
@@ -473,11 +636,11 @@ def google_verification():
 
 @app.route("/sitemap.xml")
 def sitemap():
-
     pages = [
         "/",
         "/about",
-        "/experiments",
+        "/login",
+        "/register",
     ]
 
     xml = [
@@ -486,7 +649,6 @@ def sitemap():
     ]
 
     for page in pages:
-
         xml.append("    <url>")
         xml.append(f"        <loc>{SITE_URL}{page}</loc>")
         xml.append("    </url>")
@@ -505,7 +667,6 @@ def sitemap():
 
 @app.route("/robots.txt")
 def robots():
-
     content = (
         "User-agent: *\n"
         "Allow: /\n"
@@ -525,10 +686,10 @@ def robots():
 
 @app.route("/health")
 def health():
-
     return {
         "status": "healthy",
-        "application": "VirtualLab-SOM"
+        "application": "VirtualLab-SOM",
+        "database": "postgresql" if USE_POSTGRES else "sqlite",
     }, 200
 
 
@@ -537,11 +698,7 @@ def health():
 # ==========================================
 
 if __name__ == "__main__":
-
-    port = int(
-        os.environ.get("PORT", "5000")
-    )
-
+    port = int(os.environ.get("PORT", "5000"))
     app.run(
         host="0.0.0.0",
         port=port,
