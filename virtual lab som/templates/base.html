@@ -54,13 +54,68 @@
         <span>Sri Siddhartha Institute of Technology &bull; Department of Mechanical Engineering</span>
       </div>
     </div>
-    <div class="nav-actions">
+
+    <div class="nav-actions" style="display: flex; align-items: center; gap: 10px;">
       <a href="{{ url_for('index') }}" class="lab-btn">Welcome</a>
       <a href="{{ url_for('experiments_list') }}" class="lab-btn primary">Experiments</a>
+
+      {% if current_user %}
+        <a
+          href="{{ url_for('profile') }}"
+          title="{{ current_user.name }} ({{ current_user.usn }}) — View Profile & Progress"
+          style="
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #162a45;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            text-decoration: none;
+            border: 2px solid #c8bea9;
+            box-shadow: 0 2px 8px rgba(22, 42, 69, 0.18);
+            transition: transform 0.15s ease;
+          "
+          onmouseover="this.style.transform='scale(1.06)'"
+          onmouseout="this.style.transform='scale(1)'"
+        >
+          {{ current_user.name[0] | upper }}
+        </a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="lab-btn">Login</a>
+      {% endif %}
     </div>
   </header>
 
   <main class="page-container">
+    {% if current_user %}
+      <div style="
+        max-width: 1200px;
+        margin: 12px auto 16px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        background: #f7efe4;
+        border: 1px solid #e3cfa8;
+        border-left: 4px solid #162a45;
+        color: #162a45;
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      ">
+        <span>Welcome back, {{ current_user.name }} ({{ current_user.usn }})!</span>
+        <span style="font-size: 0.82rem; font-weight: 600; color: #9a5b13;">
+          Sem {{ current_user.semester }}
+        </span>
+      </div>
+    {% endif %}
+
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="flash-list">
