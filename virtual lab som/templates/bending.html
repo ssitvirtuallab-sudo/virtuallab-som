@@ -35,6 +35,8 @@
   .machine-step-panel,
   .stage-btn,
   .graph-link-btn,
+  .pdf-btn,
+  .video-btn,
   .obs-table {
     font-family: var(--lab-font-sans) !important;
   }
@@ -192,25 +194,147 @@
     gap: 10px;
   }
 
-  .graph-link-btn {
+  .panel-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .graph-link-btn,
+  .pdf-btn,
+  .video-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 16px;
+    padding: 8px 14px;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .graph-link-btn {
     color: #ffffff;
     background: var(--lab-accent);
     border: 1px solid var(--lab-accent-hover);
     box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
-    transition: transform 0.15s ease, background 0.15s ease;
   }
 
   .graph-link-btn:hover {
     transform: translateY(-1px);
     background: var(--lab-accent-hover);
+  }
+
+  .video-btn {
+    color: #ffffff;
+    background: #b45309;
+    border: 1px solid #92400e;
+    box-shadow: 0 2px 6px rgba(180, 83, 9, 0.22);
+  }
+
+  .video-btn:hover {
+    transform: translateY(-1px);
+    background: #92400e;
+  }
+
+  .pdf-btn {
+    color: #ffffff;
+    background: #162a45;
+    border: 1px solid #0f1d31;
+    box-shadow: 0 2px 6px rgba(22, 42, 69, 0.2);
+  }
+
+  .pdf-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #0f1d31;
+  }
+
+  .pdf-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Video Modal Overlay */
+  .video-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .video-modal-backdrop.is-open {
+    display: flex;
+  }
+
+  .video-modal-card {
+    width: 100%;
+    max-width: 780px;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid var(--lab-border);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  .video-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: #162a45;
+    color: #ffffff;
+  }
+
+  .video-modal-head h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .video-modal-close {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .video-modal-close:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .video-modal-body {
+    padding: 16px;
+    background: #0f172a;
+    text-align: center;
+  }
+
+  .video-modal-body video {
+    width: 100%;
+    max-height: 440px;
+    border-radius: 8px;
+    background: #000000;
+  }
+
+  .video-placeholder-note {
+    display: none;
+    padding: 36px 20px;
+    color: #e2e8f0;
+    font-size: 0.94rem;
+    line-height: 1.6;
   }
 
   .exp-rig-panel .rig-box {
@@ -366,6 +490,125 @@
     line-height: 1.3;
   }
 
+  /* =======================================
+     DEDICATED BENDING TEST PDF PRINT STYLES
+     ======================================= */
+  #bendingPrintOnly,
+  #printGraphBox,
+  #printCalcSection {
+    display: none;
+  }
+
+  @media print {
+    .lab-navbar,
+    #starfieldBg,
+    .horizon-waves,
+    .top-bar,
+    .machine-step-panel,
+    .btn-row,
+    .panel-head-actions,
+    .control-group,
+    .rig-box,
+    .graph-box,
+    .video-modal-backdrop,
+    .no-print,
+    .flash-list {
+      display: none !important;
+    }
+
+    html, body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    #bendingPrintOnly {
+      display: block !important;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border: 1.5px solid #162a45;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    #printGraphBox {
+      display: block !important;
+      margin: 14px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    #printGraphImg {
+      max-width: 100%;
+      max-height: 300px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    #printCalcSection {
+      display: block !important;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid #162a45;
+      border-radius: 8px;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    #printCalcSection h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      color: #162a45;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 4px;
+    }
+
+    .calc-trial-block {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #0f172a;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .calc-trial-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+    }
+
+    .glass-card,
+    .manual-card,
+    .table-box,
+    .result-banner,
+    .formula-box,
+    .readout-bar {
+      box-shadow: none !important;
+      border: 1px solid #94a3b8 !important;
+      break-inside: avoid;
+    }
+
+    .obs-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+
+    .obs-table th,
+    .obs-table td {
+      border: 1px solid #334155 !important;
+      padding: 6px 8px !important;
+      font-size: 0.8rem !important;
+    }
+  }
+
   @media (max-width: 768px) {
     .exp-rig-panel .rig-box {
       min-height: 320px;
@@ -377,10 +620,54 @@
   }
 </style>
 
+<!-- PRINT-ONLY OFFICIAL HEADER FOR BENDING TEST PDF -->
+<div id="bendingPrintOnly">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <img src="{{ url_for('static', filename='images/ssit_logo.png') }}" alt="SSIT Logo" style="height: 48px; width: auto;" />
+      <div>
+        <div style="font-size: 1rem; font-weight: 800; color: #162a45;">
+          SRI SIDDHARTHA INSTITUTE OF TECHNOLOGY, TUMAKURU
+        </div>
+        <div style="font-size: 0.82rem; color: #334155;">
+          Department of Mechanical Engineering &bull; Strength of Materials Lab (22ME404)
+        </div>
+      </div>
+    </div>
+    <div style="text-align: right; font-size: 0.8rem; color: #0f172a;">
+      <div><strong>Experiment {{ exp.exp_no }}:</strong> {{ exp.title }}</div>
+      {% if current_user %}
+        <div><strong>Name:</strong> {{ current_user.name }}</div>
+        <div><strong>USN:</strong> {{ current_user.usn }} | <strong>Sem:</strong> {{ current_user.semester }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO DEMO MODAL -->
+<div id="videoModal" class="video-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+  <div class="video-modal-card">
+    <div class="video-modal-head">
+      <h3 id="videoModalTitle">Experiment {{ exp.exp_no }}: {{ exp.title }} — Video Demo</h3>
+      <button type="button" id="closeVideoModalBtn" class="video-modal-close">&times; Close</button>
+    </div>
+    <div class="video-modal-body">
+      <video id="expDemoVideo" controls playsinline preload="metadata">
+        <!-- Upload your video file to static/videos/bending_demo.mp4 -->
+        <source src="{{ url_for('static', filename='videos/bending_demo.mp4') }}" type="video/mp4" />
+        Your browser does not support HTML5 video playback.
+      </video>
+      <div id="videoPlaceholderNote" class="video-placeholder-note">
+        <strong>Video Demo Coming Soon</strong><br />
+        Upload your MP4 file to <code>static/videos/bending_demo.mp4</code> to play it here.
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="exp-header">
   <div class="top-bar">
     <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
-    
   </div>
   <h1>Experiment {{ exp.exp_no }}: {{ exp.title }}</h1>
   <p>{{ exp.description }}</p>
@@ -410,7 +697,7 @@
         <li>Select beam material, span length L, and peak central load W.</li>
         <li>Turn on the machine and mount the beam across the two roller supports.</li>
         <li>Click Run Trial for Trial 1, Trial 2, and Trial 3.</li>
-        <li>Observe synchronized load application, mid-span deflection &delta;, unloading lift, Young's modulus E, and record all 3 trials.</li>
+        <li>Unmount the beam, turn off the machine, and download the complete PDF report.</li>
       </ol>
     </div>
   </div>
@@ -466,17 +753,40 @@
   <div class="glass-card exp-rig-panel">
     <div class="panel-head-row">
       <h2>2. Live Machine Simulation &amp; Tabulation</h2>
-      <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
-        Open Graph Page &rarr;
-      </a>
+      <div class="panel-head-actions">
+        <button type="button" id="openVideoBtn" class="video-btn">
+          &#9654; Play Video
+        </button>
+        <button
+          type="button"
+          id="downloadBendingPdfBtn"
+          class="pdf-btn"
+          disabled
+          title="Complete at least 1 trial, unmount beam, and turn off the machine to download."
+        >
+          &#128196; Download PDF Report
+        </button>
+        <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
+          Open Graph Page &rarr;
+        </a>
+      </div>
     </div>
     <div class="rig-box" id="rigBoxWrapper">
       <canvas id="machineCanvas"></canvas>
     </div>
     <div class="readout-bar" id="expReadout"></div>
+
+    <!-- Off-screen chart used for storage + PDF snapshot -->
     <div class="graph-box" aria-hidden="true">
       <canvas id="expChart"></canvas>
     </div>
+
+    <!-- Shown only inside exported PDF -->
+    <div id="printGraphBox">
+      <h3 style="margin: 0 0 6px; font-size: 0.95rem; color: #162a45;">Central Load (W) vs. Mid-Span Deflection (&delta;) Graph</h3>
+      <img id="printGraphImg" src="" alt="Bending Test Graph" />
+    </div>
+
     <div class="table-box">
       <table class="obs-table">
         <thead>
@@ -491,6 +801,12 @@
         </thead>
         <tbody id="expTbody"></tbody>
       </table>
+    </div>
+
+    <!-- Deep Step-by-Step Calculations (auto-populated for PDF) -->
+    <div id="printCalcSection">
+      <h3>Detailed Step-by-Step Calculations</h3>
+      <div id="printCalcContent"></div>
     </div>
   </div>
 </div>
@@ -536,6 +852,13 @@
   const rigStageText = document.getElementById("rigStageText");
   const bannerEl = document.getElementById("expBanner");
   const rigWrapper = document.getElementById("rigBoxWrapper");
+  const downloadPdfBtn = document.getElementById("downloadBendingPdfBtn");
+
+  const openVideoBtn = document.getElementById("openVideoBtn");
+  const videoModal = document.getElementById("videoModal");
+  const closeVideoModalBtn = document.getElementById("closeVideoModalBtn");
+  const expDemoVideo = document.getElementById("expDemoVideo");
+  const videoPlaceholderNote = document.getElementById("videoPlaceholderNote");
 
   const matSelect = document.getElementById("matSelect");
   const spanSlider = document.getElementById("spanSlider");
@@ -557,6 +880,38 @@
   let isRunning = false;
   let timer = null;
   let rows = [];
+  let lastValidGraphDataURL = "";
+
+  // Video modal handlers
+  openVideoBtn.addEventListener("click", () => {
+    videoModal.classList.add("is-open");
+    expDemoVideo.style.display = "block";
+    videoPlaceholderNote.style.display = "none";
+    expDemoVideo.play().catch(() => {});
+  });
+
+  function closeVideoModal() {
+    videoModal.classList.remove("is-open");
+    expDemoVideo.pause();
+  }
+
+  closeVideoModalBtn.addEventListener("click", closeVideoModal);
+  videoModal.addEventListener("click", (e) => {
+    if (e.target === videoModal) closeVideoModal();
+  });
+
+  expDemoVideo.addEventListener("error", () => {
+    expDemoVideo.style.display = "none";
+    videoPlaceholderNote.style.display = "block";
+  });
+
+  const videoSource = expDemoVideo.querySelector("source");
+  if (videoSource) {
+    videoSource.addEventListener("error", () => {
+      expDemoVideo.style.display = "none";
+      videoPlaceholderNote.style.display = "block";
+    });
+  }
 
   function smoothstep(x) {
     const t = Math.max(0, Math.min(1, x));
@@ -603,13 +958,10 @@
     const idx = Math.max(0, Math.min(MAX_TRIALS - 1, trialNum - 1));
     const v = TRIAL_VARIATIONS[idx];
     const youngsGPa = Number((baseMat.baseEGPa * v.eScale).toFixed(1));
-    const youngsMPa = youngsGPa * 1000.0; // N/mm^2
+    const youngsMPa = youngsGPa * 1000.0;
 
-    // delta = W * L^3 / (48 * E * I)
     const maxDeflMM = Number(((peakLoadN * Math.pow(spanMM, 3)) / (48.0 * youngsMPa * BEAM_I_MM4)).toFixed(2));
-    // Residual set (~10% of peak deflection) so beam recovery is clear after unloading
     const residualDeflMM = Number((maxDeflMM * 0.10).toFixed(2));
-    // sigma_b = 3*W*L / (2*b*d^2)
     const bendingStressMPa = Number(((3.0 * peakLoadN * spanMM) / (2.0 * BEAM_B_MM * BEAM_D_MM * BEAM_D_MM)).toFixed(1));
 
     return {
@@ -623,9 +975,6 @@
     };
   }
 
-  // Synchronized normalized load factor [0..1] across the run:
-  // 0.00 -> LOAD_PHASE_END: smoothly ramps 0 -> 1 (synced with deflection & progress %)
-  // LOAD_PHASE_END -> 1.00: smoothly unloads 1 -> 0
   function loadFactorAtRel(relProg) {
     const r = Math.max(0, Math.min(1, relProg));
     if (r <= LOAD_PHASE_END) {
@@ -634,9 +983,6 @@
     return 1 - smoothstep((r - LOAD_PHASE_END) / (1 - LOAD_PHASE_END));
   }
 
-  // Synchronized normalized deflection factor [0..1] across the run:
-  // 0.00 -> LOAD_PHASE_END: smoothly bends 0 -> 1
-  // LOAD_PHASE_END -> 1.00: recovers elastically 1 -> residualRatio (0.10)
   function deflFactorAtRel(relProg, spec) {
     const r = Math.max(0, Math.min(1, relProg));
     const resRatio = spec.maxDeflMM > 0 ? (spec.residualDeflMM / spec.maxDeflMM) : 0.1;
@@ -655,16 +1001,12 @@
     return spec.maxDeflMM * deflFactorAtRel(relProg, spec);
   }
 
-  // Visual mid-span deflection in pixels (amplified cleanly for readability on rig)
   function sagPxAtRel(relProg, spec, hasStartedFlag, mountedFlag) {
     if (!mountedFlag || !hasStartedFlag) return 0;
     const visualMaxPx = Math.max(6, Math.min(18, spec.maxDeflMM * 1.4 + 4));
     return visualMaxPx * deflFactorAtRel(relProg, spec);
   }
 
-  // Tool tip Y position relative to unbent beam top (beamY):
-  // - During loading (r <= LOAD_PHASE_END): tip stays flush ON the beam top surface (sagPx)
-  // - During unloading (r > LOAD_PHASE_END): tip lifts cleanly upward above the beam
   function noseTipOffsetPx(relProg, spec, hasStartedFlag, mountedFlag) {
     if (!mountedFlag || !hasStartedFlag) return 0;
     const r = Math.max(0, Math.min(1, relProg));
@@ -707,6 +1049,67 @@
     }
   });
 
+  function captureGraphSnapshot() {
+    const graphCanvas = document.getElementById("expChart");
+    if (!graphCanvas) return;
+    try {
+      chart.resize();
+      chart.update("none");
+      const url = graphCanvas.toDataURL("image/png", 1.0);
+      if (url && url.length > 2000) {
+        lastValidGraphDataURL = url;
+      }
+    } catch (e) {}
+  }
+
+  function buildStepByStepCalculations() {
+    const container = document.getElementById("printCalcContent");
+    if (!container) return;
+
+    if (!rows.length) {
+      container.innerHTML = "<p style='color:#64748b;'>No trials recorded yet. Run at least 1 trial before exporting the PDF.</p>";
+      return;
+    }
+
+    let html = "";
+    rows.forEach((r) => {
+      const lCubed = Math.pow(r.spanMM, 3);
+      html += `
+        <div class="calc-trial-block">
+          <h4>Trial ${r.trial} — ${r.name} (Span L = ${r.spanMM} mm, W = ${r.peakLoadN} N)</h4>
+          <div><strong>1. Moment of Inertia (I):</strong><br/>
+            I = (b &times; d&sup3;) / 12 = (${BEAM_B_MM} &times; ${BEAM_D_MM}&sup3;) / 12 = <strong>${BEAM_I_MM4.toFixed(2)} mm&sup4;</strong>
+          </div>
+          <div style="margin-top:4px;"><strong>2. Central Deflection (&delta;):</strong><br/>
+            &delta; = (W &times; L&sup3;) / (48 &times; E &times; I) = (${r.peakLoadN} &times; ${r.spanMM}&sup3;) / (48 &times; ${(r.youngsGPa * 1000).toFixed(0)} &times; ${BEAM_I_MM4.toFixed(2)}) = <strong>${r.maxDeflMM.toFixed(2)} mm</strong>
+          </div>
+          <div style="margin-top:4px;"><strong>3. Young's Modulus (E):</strong><br/>
+            E = (W &times; L&sup3;) / (48 &times; I &times; &delta;) = (${r.peakLoadN} &times; ${lCubed.toLocaleString()}) / (48 &times; ${BEAM_I_MM4.toFixed(2)} &times; ${r.maxDeflMM.toFixed(2)}) = <strong>${r.youngsGPa.toFixed(1)} GPa</strong>
+          </div>
+          <div style="margin-top:4px;"><strong>4. Maximum Bending Stress (&sigma;<sub>b</sub>):</strong><br/>
+            &sigma;<sub>b</sub> = (3 &times; W &times; L) / (2 &times; b &times; d&sup2;) = (3 &times; ${r.peakLoadN} &times; ${r.spanMM}) / (2 &times; ${BEAM_B_MM} &times; ${BEAM_D_MM}&sup2;) = <strong>${r.bendingStressMPa.toFixed(1)} MPa</strong>
+          </div>
+        </div>
+      `;
+    });
+
+    if (rows.length > 1) {
+      const avgE = (rows.reduce((s, r) => s + r.youngsGPa, 0) / rows.length).toFixed(1);
+      const avgDefl = (rows.reduce((s, r) => s + r.maxDeflMM, 0) / rows.length).toFixed(2);
+      const avgStress = (rows.reduce((s, r) => s + r.bendingStressMPa, 0) / rows.length).toFixed(1);
+      html += `
+        <div class="calc-trial-block" style="background:#eff6ff; border-color:#93c5fd;">
+          <h4>Average Result Summary (${rows.length} Trials)</h4>
+          <div>Average Peak Deflection (&delta;) = <strong>${avgDefl} mm</strong></div>
+          <div>Average Young's Modulus (E) = <strong>${avgE} GPa</strong></div>
+          <div>Average Bending Stress (&sigma;<sub>b</sub>) = <strong>${avgStress} MPa</strong></div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
+  }
+
   function drawBolt(ctx, x, y, r = 3) {
     ctx.save();
     ctx.fillStyle = "#475569";
@@ -727,7 +1130,6 @@
     const r = 5.5;
     const cy = rollerTopY + r;
 
-    // Clevis cheeks
     ctx.fillStyle = "#64748b";
     ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = 1.3;
@@ -736,7 +1138,6 @@
     ctx.fillRect(x + 5.5, cy - 2, 3.5, 13);
     ctx.strokeRect(x + 5.5, cy - 2, 3.5, 13);
 
-    // Hardened roller cylinder
     const rGrad = ctx.createRadialGradient(x - 1.5, cy - 1.5, 1, x, cy, r);
     rGrad.addColorStop(0, "#ffffff");
     rGrad.addColorStop(0.55, "#94a3b8");
@@ -747,13 +1148,11 @@
     ctx.fill();
     ctx.stroke();
 
-    // Axle center dot
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
     ctx.arc(x, cy, 1.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Base seat block
     ctx.fillStyle = "#475569";
     ctx.fillRect(x - 10, cy + r, 20, 6);
     ctx.strokeRect(x - 10, cy + r, 20, 6);
@@ -762,14 +1161,12 @@
   function drawLoadingNose(ctx, cx, beamTopY, tipOffsetPx, isContacting) {
     const tipY = beamTopY + tipOffsetPx;
 
-    // Load cell / clevis yoke above nose
     ctx.fillStyle = "#334155";
     ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = 1.4;
     ctx.fillRect(cx - 10, tipY - 21, 20, 9);
     ctx.strokeRect(cx - 10, tipY - 21, 20, 9);
 
-    // Machined loading anvil nose
     const noseGrad = ctx.createLinearGradient(cx - 7, tipY - 12, cx + 7, tipY - 12);
     noseGrad.addColorStop(0, "#94a3b8");
     noseGrad.addColorStop(0.5, "#f8fafc");
@@ -784,7 +1181,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Contact indicator glow when actively pressing beam
     if (isContacting) {
       ctx.save();
       ctx.fillStyle = "#f97316";
@@ -804,9 +1200,6 @@
     const midX = (suppLeftX + suppRightX) / 2;
     const halfSpan = Math.max(10, (suppRightX - suppLeftX) / 2);
 
-    // Simply supported central point load deflection curve:
-    // For |x - midX| <= halfSpan: y(u) = sag * (1 - 1.5*u^2 + 0.5*|u|^3)
-    // For overhangs: tangent continuation y'(±1) = -1.5 * sag / halfSpan
     function deflectionAt(x) {
       if (sagPx <= 0.02) return 0;
       const u = (x - midX) / halfSpan;
@@ -837,7 +1230,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Neutral axis dashed line
     ctx.save();
     ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
     ctx.setLineDash([3, 3]);
@@ -852,7 +1244,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // Mid-span bending stress zone highlight
     if (isStressed && sagPx > 0.35) {
       ctx.save();
       ctx.strokeStyle = "#ea580c";
@@ -894,7 +1285,6 @@
             ? `LIFTED • E=${spec.youngsGPa.toFixed(1)} GPa`
             : `UNLOADING • δ=${curDeflMM.toFixed(2)}mm`;
 
-    // Top digital status readout bar
     mCtx.fillStyle = "#1e293b";
     mCtx.strokeStyle = "#0f172a";
     mCtx.lineWidth = 1.4;
@@ -907,7 +1297,6 @@
     mCtx.textAlign = "center";
     mCtx.fillText(`T${activeTrial}/${MAX_TRIALS} (${pctShown}%) | ${stageLabel}`, cx + 10, 26);
 
-    // 1. Heavy cast-iron baseplate with T-slot & anchor bolts
     const baseX = cx - 108;
     const baseW = 224;
     const baseH = 18;
@@ -924,7 +1313,6 @@
     drawBolt(mCtx, baseX + 12, baseY + 9, 3);
     drawBolt(mCtx, baseX + baseW - 12, baseY + 9, 3);
 
-    // 2. Twin-pillar UTM crosshead frame with scale ticks & hydraulic ram
     const colTopY = baseY - 172;
     const leftColX = cx - 88;
     const rightColX = cx + 86;
@@ -940,7 +1328,6 @@
       mCtx.fillRect(colX, colTopY + 26, 14, baseY - (colTopY + 26));
       mCtx.strokeRect(colX, colTopY + 26, 14, baseY - (colTopY + 26));
 
-      // Graduated scale marks on inner face
       mCtx.strokeStyle = "#334155";
       mCtx.lineWidth = 0.9;
       for (let sy = colTopY + 38; sy < baseY - 18; sy += 10) {
@@ -959,7 +1346,6 @@
       }
     });
 
-    // Upper crosshead beam
     const headGrad = mCtx.createLinearGradient(leftColX - 4, colTopY, leftColX - 4, colTopY + 28);
     headGrad.addColorStop(0, "#f1f5f9");
     headGrad.addColorStop(0.5, "#cbd5e1");
@@ -970,7 +1356,6 @@
     mCtx.fillRect(leftColX - 4, colTopY, (rightColX - leftColX) + 22, 28);
     mCtx.strokeRect(leftColX - 4, colTopY, (rightColX - leftColX) + 22, 28);
 
-    // Hydraulic load cylinder cap & pressure port on top of crosshead
     const cylX = cx - 8;
     const cylY = colTopY - 16;
     mCtx.fillStyle = "#475569";
@@ -980,7 +1365,6 @@
     mCtx.fillRect(cylX + 20, cylY + 4, 7, 6);
     mCtx.strokeRect(cylX + 20, cylY + 4, 7, 6);
 
-    // 3. Analog Deflection Dial Gauge on left side of crosshead
     const dialBoxX = leftColX - 2;
     const dialBoxW = 70;
     const dialBoxH = 84;
@@ -1040,7 +1424,6 @@
     mCtx.fill();
     mCtx.stroke();
 
-    // 4. Bending Bed, Roller Supports (scaled by Span L), Beam & Central Loading Nose
     const bedW = 152;
     const bedH = 10;
     const bedX = cx + 6 - bedW / 2;
@@ -1052,7 +1435,6 @@
     mCtx.fillRect(bedX, bedTopY, bedW, bedH);
     mCtx.strokeRect(bedX, bedTopY, bedW, bedH);
 
-    // T-slot groove on bending bed
     mCtx.fillStyle = "#334155";
     mCtx.fillRect(bedX + 10, bedTopY + 3.5, bedW - 20, 3);
 
@@ -1074,7 +1456,6 @@
     const tipOffsetPx = noseTipOffsetPx(relProg, spec, hasStarted, specimenMounted);
     const isContacting = specimenMounted && hasStarted && relProg <= LOAD_PHASE_END && curLoadN > 1;
 
-    // Piston rod & seal collar from crosshead to loading nose
     const rodTopY = colTopY + 28;
     const rodBotY = beamY + tipOffsetPx - 21;
 
@@ -1097,7 +1478,6 @@
       drawBentBeam(mCtx, beamX, beamY, beamW, beamH, suppLeftX, suppRightX, spec, sagPx, hasStarted && relProg > 0.05);
     }
 
-    // Beam tray on left side when unmounted
     if (mountProgress < 0.999) {
       const trayX = baseX - 28;
       const trayY = baseY - 8;
@@ -1123,7 +1503,6 @@
       }
     }
 
-    // 5. Magnifying Glass on the Right showing zoomed-in contact/lift & mid-span deflection δ
     const magR = Math.min(76, Math.max(58, Math.round(h * 0.175)));
     const magX = Math.min(w - magR - 22, Math.max(rightColX + magR + 28, w * 0.79));
     const magY = Math.max(magR + 38, Math.min(h - magR - 58, beamY - 2));
@@ -1160,7 +1539,6 @@
     mCtx.scale(zoom, zoom);
     mCtx.translate(-focusX, -focusY);
 
-    // Reference unbent datum dashed line inside zoom lens
     mCtx.strokeStyle = "#94a3b8";
     mCtx.setLineDash([2, 2]);
     mCtx.lineWidth = 0.9;
@@ -1239,7 +1617,9 @@
     powerBadge.classList.toggle("is-on", machineOn);
 
     if (!machineOn) {
-      rigStageText.textContent = "Step 1: Turn On Machine";
+      rigStageText.textContent = completedTrials >= 1
+        ? "Machine OFF — Ready to Download PDF"
+        : "Step 1: Turn On Machine";
     } else if (isAnimatingMount) {
       rigStageText.textContent = mountProgress >= 0.5 ? "Mounting Beam on Rollers..." : "Returning Beam to Tray...";
     } else if (!specimenMounted) {
@@ -1255,6 +1635,16 @@
     unmountBtn.disabled = !machineOn || !specimenMounted || isAnimatingMount || isRunning;
     turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
     rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
+
+    // Enable Download PDF only after at least 1 trial is recorded, beam is unmounted, and machine is turned OFF
+    const canDownloadPdf = completedTrials >= 1 && !specimenMounted && !machineOn && !isAnimatingMount && !isRunning;
+    if (downloadPdfBtn) {
+      downloadPdfBtn.disabled = !canDownloadPdf;
+      downloadPdfBtn.title = canDownloadPdf
+        ? "Download complete Bending Test PDF report"
+        : "Complete at least 1 trial, unmount beam, and turn off the machine first.";
+    }
+
     updateButtonLabel();
   }
 
@@ -1304,7 +1694,7 @@
     if (!specimenMounted || !hasStarted) {
       document.getElementById("expReadout").innerHTML =
         `<span><strong>Trial:</strong> ${completedTrials}/${MAX_TRIALS}</span><span><strong>Progress:</strong> 0%</span><span><strong>Load W:</strong> 0 N</span><span><strong>Defl. δ:</strong> 0.00 mm</span><span><strong>State:</strong> ${!machineOn ? "Off" : (!specimenMounted ? "Unmounted" : "Ready")}</span>`;
-      if (!hasStarted) clearGraph();
+      if (!hasStarted && !completedTrials) clearGraph();
       drawRig(0, 0, 0, false, spec, 0);
       return;
     }
@@ -1334,6 +1724,7 @@
     chart.options.scales.y.suggestedMax = Math.max(1500, Math.ceil((spec.peakLoadN * 1.15) / 200) * 200);
     chart.update();
     syncGraphPayloadToStorage(chart);
+    captureGraphSnapshot();
     drawRig(curLoadN, curDeflMM, relProg, isDone, spec, displayPct);
 
     if (record) {
@@ -1352,15 +1743,35 @@
 
       if (completedTrials < MAX_TRIALS) {
         bannerEl.innerHTML =
-          `<strong>Trial ${activeTrial} of ${MAX_TRIALS}</strong> recorded (<strong>δ = ${spec.maxDeflMM.toFixed(2)} mm</strong>, E = <strong>${spec.youngsGPa.toFixed(1)} GPa</strong>). Click <strong>Run Trial ${completedTrials + 1} of ${MAX_TRIALS}</strong>.`;
+          `<strong>Trial ${activeTrial} of ${MAX_TRIALS}</strong> recorded (<strong>δ = ${spec.maxDeflMM.toFixed(2)} mm</strong>, E = <strong>${spec.youngsGPa.toFixed(1)} GPa</strong>). Click <strong>Run Trial ${completedTrials + 1} of ${MAX_TRIALS}</strong>, or unmount &amp; turn off machine to download PDF.`;
       } else {
         const avgE = (rows.reduce((s, r) => s + r.youngsGPa, 0) / rows.length).toFixed(1);
         const avgDefl = (rows.reduce((s, r) => s + r.maxDeflMM, 0) / rows.length).toFixed(2);
         bannerEl.innerHTML =
-          `<strong>All 3 Trials Recorded</strong>: Avg Young's Modulus E = <strong>${avgE} GPa</strong>, Avg Peak Deflection δ = <strong>${avgDefl} mm</strong>. Click <strong>Reset</strong> for a new set.`;
+          `<strong>All 3 Trials Recorded</strong>: Avg Young's Modulus E = <strong>${avgE} GPa</strong>, Avg Peak Deflection δ = <strong>${avgDefl} mm</strong>. Unmount beam and turn off machine to download PDF.`;
       }
     }
   }
+
+  // Dedicated Download PDF Handler for Bending Test
+  downloadPdfBtn.addEventListener("click", () => {
+    if (downloadPdfBtn.disabled) return;
+    buildStepByStepCalculations();
+    captureGraphSnapshot();
+
+    const printImg = document.getElementById("printGraphImg");
+    const prevTitle = document.title;
+
+    if (printImg && lastValidGraphDataURL) {
+      printImg.src = lastValidGraphDataURL;
+    }
+
+    document.title = "{{ exp.code }}_Bending_Test{% if current_user %}_{{ current_user.usn }}{% endif %}";
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 1000);
+    }, 150);
+  });
 
   turnOnBtn.addEventListener("click", () => {
     machineOn = true; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0;
@@ -1377,13 +1788,15 @@
   unmountBtn.addEventListener("click", () => {
     if (!machineOn || !specimenMounted || isAnimatingMount) return;
     hasStarted = false; prog = 0;
-    animateMountProgress(0, false, "Beam <strong>returned</strong> to tray.");
+    animateMountProgress(0, false, "Beam <strong>returned</strong> to tray. Now click <strong>Turn Off Machine</strong> to unlock PDF download.");
   });
 
   turnOffBtn.addEventListener("click", () => {
     if (timer) { clearInterval(timer); timer = null; }
     isRunning = false; machineOn = false; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0;
-    bannerEl.innerHTML = "Machine powered <strong>OFF</strong>. Click <strong>1. Turn On Machine</strong>.";
+    bannerEl.innerHTML = completedTrials >= 1
+      ? "Machine powered <strong>OFF</strong>. You can now click <strong>Download PDF Report</strong>."
+      : "Machine powered <strong>OFF</strong>. Click <strong>1. Turn On Machine</strong>.";
     applyWorkflowUI(); refresh(false);
   });
 
@@ -1418,6 +1831,7 @@
     if (mountAnimFrame) { cancelAnimationFrame(mountAnimFrame); mountAnimFrame = null; }
     rows = []; prog = 0; mountProgress = 0; activeTrial = 1; completedTrials = 0;
     hasStarted = false; isRunning = false; isAnimatingMount = false; machineOn = false; specimenMounted = false;
+    lastValidGraphDataURL = "";
     progSlider.value = 100;
     renderTable();
     bannerEl.innerHTML = "Reset complete. Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Beam</strong>.";
