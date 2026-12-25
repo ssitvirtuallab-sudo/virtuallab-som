@@ -35,6 +35,7 @@
   .machine-step-panel,
   .stage-btn,
   .graph-link-btn,
+  .pdf-btn,
   .obs-table {
     font-family: var(--lab-font-sans) !important;
   }
@@ -192,25 +193,49 @@
     gap: 10px;
   }
 
-  .graph-link-btn {
+  .panel-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .graph-link-btn,
+  .pdf-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 16px;
+    padding: 8px 14px;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .graph-link-btn {
     color: #ffffff;
     background: var(--lab-accent);
     border: 1px solid var(--lab-accent-hover);
     box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
-    transition: transform 0.15s ease, background 0.15s ease;
   }
 
   .graph-link-btn:hover {
     transform: translateY(-1px);
     background: var(--lab-accent-hover);
+  }
+
+  .pdf-btn {
+    color: #ffffff;
+    background: #162a45;
+    border: 1px solid #0f1d31;
+    box-shadow: 0 2px 6px rgba(22, 42, 69, 0.2);
+  }
+
+  .pdf-btn:hover {
+    transform: translateY(-1px);
+    background: #0f1d31;
   }
 
   .exp-rig-panel .rig-box {
@@ -366,6 +391,83 @@
     line-height: 1.3;
   }
 
+  /* =====================================
+     DEDICATED TENSION TEST PDF PRINT STYLES
+     ===================================== */
+  #tensionPrintOnly {
+    display: none;
+  }
+
+  @media print {
+    .lab-navbar,
+    #starfieldBg,
+    .horizon-waves,
+    .top-bar,
+    .machine-step-panel,
+    .btn-row,
+    .panel-head-actions,
+    .control-group,
+    .rig-box,
+    .graph-box,
+    .no-print,
+    .flash-list {
+      display: none !important;
+    }
+
+    html, body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    #tensionPrintOnly {
+      display: block !important;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border: 1.5px solid #162a45;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    #printGraphBox {
+      display: block !important;
+      margin: 14px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    #printGraphImg {
+      max-width: 100%;
+      max-height: 300px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .glass-card,
+    .manual-card,
+    .table-box,
+    .result-banner,
+    .formula-box,
+    .readout-bar {
+      box-shadow: none !important;
+      border: 1px solid #94a3b8 !important;
+      break-inside: avoid;
+    }
+
+    .obs-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+
+    .obs-table th,
+    .obs-table td {
+      border: 1px solid #334155 !important;
+      padding: 6px 8px !important;
+      font-size: 0.8rem !important;
+    }
+  }
+
   @media (max-width: 768px) {
     .exp-rig-panel .rig-box {
       min-height: 320px;
@@ -377,10 +479,33 @@
   }
 </style>
 
+<!-- PRINT-ONLY OFFICIAL HEADER FOR TENSION TEST PDF -->
+<div id="tensionPrintOnly">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <img src="{{ url_for('static', filename='images/ssit_logo.png') }}" alt="SSIT Logo" style="height: 48px; width: auto;" />
+      <div>
+        <div style="font-size: 1rem; font-weight: 800; color: #162a45;">
+          SRI SIDDHARTHA INSTITUTE OF TECHNOLOGY, TUMAKURU
+        </div>
+        <div style="font-size: 0.82rem; color: #334155;">
+          Department of Mechanical Engineering &bull; Strength of Materials Lab (22ME404)
+        </div>
+      </div>
+    </div>
+    <div style="text-align: right; font-size: 0.8rem; color: #0f172a;">
+      <div><strong>Experiment {{ exp.exp_no }}:</strong> {{ exp.title }}</div>
+      {% if current_user %}
+        <div><strong>Name:</strong> {{ current_user.name }}</div>
+        <div><strong>USN:</strong> {{ current_user.usn }} | <strong>Sem:</strong> {{ current_user.semester }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
 <div class="exp-header">
   <div class="top-bar">
     <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
-   
   </div>
   <h1>Experiment {{ exp.exp_no }}: {{ exp.title }}</h1>
   <p>{{ exp.description }}</p>
@@ -466,17 +591,32 @@
   <div class="glass-card exp-rig-panel">
     <div class="panel-head-row">
       <h2>2. Live Machine Simulation &amp; Tabulation</h2>
-      <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
-        Open Graph Page &rarr;
-      </a>
+      <div class="panel-head-actions">
+        <button type="button" id="downloadTensionPdfBtn" class="pdf-btn">
+          &#128196; Download PDF Report
+        </button>
+        <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
+          Open Graph Page &rarr;
+        </a>
+      </div>
     </div>
+
     <div class="rig-box" id="rigBoxWrapper">
       <canvas id="machineCanvas"></canvas>
     </div>
     <div class="readout-bar" id="expReadout"></div>
+
+    <!-- Off-screen chart used for storage + PDF snapshot -->
     <div class="graph-box" aria-hidden="true">
       <canvas id="expChart"></canvas>
     </div>
+
+    <!-- Shown only inside exported PDF -->
+    <div id="printGraphBox" style="display: none;">
+      <h3 style="margin: 0 0 6px; font-size: 0.95rem; color: #162a45;">Engineering Stress (&sigma;) vs. Engineering Strain (&epsilon;) Graph</h3>
+      <img id="printGraphImg" src="" alt="Tension Test Graph" />
+    </div>
+
     <div class="table-box">
       <table class="obs-table">
         <thead>
@@ -526,6 +666,7 @@
   const rigStageText = document.getElementById("rigStageText");
   const bannerEl = document.getElementById("expBanner");
   const rigWrapper = document.getElementById("rigBoxWrapper");
+  const downloadPdfBtn = document.getElementById("downloadTensionPdfBtn");
 
   const matSelect = document.getElementById("matSelect");
   const d0Slider = document.getElementById("d0Slider");
@@ -725,11 +866,9 @@
     const colHalfSpan = 114;
     const colW = 14;
 
-    // Heavy bolted base plinth
     mCtx.fillStyle = "#172033";
     mCtx.fillRect(cx - 144, frameBotY - 12, 288, 12);
 
-    // Lower crossbeam & post ends
     mCtx.fillStyle = "#334155";
     mCtx.strokeStyle = "#0f172a";
     mCtx.lineWidth = 1;
@@ -742,7 +881,6 @@
       mCtx.strokeRect(cx + offsetX - 6, frameBotY - 12, 12, 8);
     });
 
-    // Twin threaded/grooved vertical guide columns
     [-colHalfSpan, colHalfSpan].forEach((offsetX) => {
       const xLeft = cx + offsetX - colW / 2;
       mCtx.fillStyle = drawColumnGrad(mCtx, xLeft, xLeft + colW);
@@ -756,13 +894,11 @@
         mCtx.fillRect(xLeft + 1, y, colW - 2, 2);
       }
 
-      // Top column cap
       mCtx.fillStyle = "#475569";
       mCtx.fillRect(xLeft - 1, frameTopY - 6, colW + 2, 8);
       mCtx.strokeRect(xLeft - 1, frameTopY - 6, colW + 2, 8);
     });
 
-    // Upper crosshead & digital readout bar
     mCtx.fillStyle = "#334155";
     mCtx.strokeStyle = "#0f172a";
     mCtx.lineWidth = 1.2;
@@ -782,7 +918,6 @@
       frameTopY + 13
     );
 
-    // Wide Rectangular Upper & Lower Jaw Bars (matching 2nd photo)
     const halfGaugeSpan = 36 * lenScale;
     const topGripBottom = cy - halfGaugeSpan - pull;
     const botGripTop = cy + halfGaugeSpan + pull;
@@ -791,7 +926,6 @@
     const jawBarX = cx - jawBarW / 2;
     const botBarBaseY = frameBotY - 26;
 
-    // Upper wide rectangular jaw bar
     const upperBarTop = frameTopY + 20;
     const upperBarBot = topGripBottom - 8;
     const upperBarH = Math.max(24, upperBarBot - upperBarTop);
@@ -802,7 +936,6 @@
     mCtx.fillRect(jawBarX, upperBarTop, jawBarW, upperBarH);
     mCtx.strokeRect(jawBarX, upperBarTop, jawBarW, upperBarH);
 
-    // Upper recessed jaw pocket & orange indicator bar
     const winW = 42;
     const winH = 34;
     const winX = cx - winW / 2;
@@ -815,7 +948,6 @@
     mCtx.fillStyle = "#ea580c";
     mCtx.fillRect(cx - 12, upperWinY + winH - 5, 24, 3);
 
-    // Upper jaw lip & grip blocks
     mCtx.fillStyle = "#475569";
     mCtx.fillRect(jawBarX - 2, topGripBottom - 8, jawBarW + 4, 8);
     mCtx.strokeRect(jawBarX - 2, topGripBottom - 8, jawBarW + 4, 8);
@@ -823,7 +955,6 @@
     mCtx.fillRect(cx - 18, topGripBottom - 12, 10, 4);
     mCtx.fillRect(cx + 8, topGripBottom - 12, 10, 4);
 
-    // Lower wide rectangular jaw bar
     const lowerBarTop = botGripTop + 8;
     const lowerBarH = Math.max(24, botBarBaseY - lowerBarTop);
 
@@ -835,7 +966,6 @@
     mCtx.fillRect(jawBarX, lowerBarTop, jawBarW, lowerBarH);
     mCtx.strokeRect(jawBarX, lowerBarTop, jawBarW, lowerBarH);
 
-    // Lower recessed jaw pocket & orange indicator bar
     const lowerWinY = lowerBarTop + Math.max(10, (lowerBarH - winH) * 0.52);
     mCtx.fillStyle = "#2b3748";
     mCtx.fillRect(winX, lowerWinY, winW, winH);
@@ -964,7 +1094,6 @@
       }
     }
 
-    // Specimen Tray & Smooth Mounting Travel
     if (mountProgress < 0.999) {
       const trayX = Math.max(58, cx - 196);
       const trayY = cy + 68;
@@ -1190,6 +1319,23 @@
       }
     }
   }
+
+  // Dedicated Download PDF Handler for Tension Test
+  downloadPdfBtn.addEventListener("click", () => {
+    const graphCanvas = document.getElementById("expChart");
+    const printImg = document.getElementById("printGraphImg");
+    const prevTitle = document.title;
+
+    if (graphCanvas && printImg) {
+      try {
+        printImg.src = graphCanvas.toDataURL("image/png", 1.0);
+      } catch (e) {}
+    }
+
+    document.title = "{{ exp.code }}_Tension_Test{% if current_user %}_{{ current_user.usn }}{% endif %}";
+    window.print();
+    setTimeout(() => { document.title = prevTitle; }, 1000);
+  });
 
   turnOnBtn.addEventListener("click", () => {
     machineOn = true;
