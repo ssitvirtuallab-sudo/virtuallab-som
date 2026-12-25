@@ -36,6 +36,7 @@
   .stage-btn,
   .graph-link-btn,
   .pdf-btn,
+  .video-btn,
   .obs-table {
     font-family: var(--lab-font-sans) !important;
   }
@@ -201,7 +202,8 @@
   }
 
   .graph-link-btn,
-  .pdf-btn {
+  .pdf-btn,
+  .video-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -226,6 +228,18 @@
     background: var(--lab-accent-hover);
   }
 
+  .video-btn {
+    color: #ffffff;
+    background: #b45309;
+    border: 1px solid #92400e;
+    box-shadow: 0 2px 6px rgba(180, 83, 9, 0.22);
+  }
+
+  .video-btn:hover {
+    transform: translateY(-1px);
+    background: #92400e;
+  }
+
   .pdf-btn {
     color: #ffffff;
     background: #162a45;
@@ -233,9 +247,94 @@
     box-shadow: 0 2px 6px rgba(22, 42, 69, 0.2);
   }
 
-  .pdf-btn:hover {
+  .pdf-btn:hover:not(:disabled) {
     transform: translateY(-1px);
     background: #0f1d31;
+  }
+
+  .pdf-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Video Modal Overlay */
+  .video-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .video-modal-backdrop.is-open {
+    display: flex;
+  }
+
+  .video-modal-card {
+    width: 100%;
+    max-width: 780px;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid var(--lab-border);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  .video-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: #162a45;
+    color: #ffffff;
+  }
+
+  .video-modal-head h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .video-modal-close {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .video-modal-close:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .video-modal-body {
+    padding: 16px;
+    background: #0f172a;
+    text-align: center;
+  }
+
+  .video-modal-body video {
+    width: 100%;
+    max-height: 440px;
+    border-radius: 8px;
+    background: #000000;
+  }
+
+  .video-placeholder-note {
+    display: none;
+    padding: 36px 20px;
+    color: #e2e8f0;
+    font-size: 0.94rem;
+    line-height: 1.6;
   }
 
   .exp-rig-panel .rig-box {
@@ -411,6 +510,7 @@
     .control-group,
     .rig-box,
     .graph-box,
+    .video-modal-backdrop,
     .no-print,
     .flash-list {
       display: none !important;
@@ -544,6 +644,27 @@
   </div>
 </div>
 
+<!-- VIDEO DEMO MODAL -->
+<div id="videoModal" class="video-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+  <div class="video-modal-card">
+    <div class="video-modal-head">
+      <h3 id="videoModalTitle">Experiment {{ exp.exp_no }}: {{ exp.title }} — Video Demo</h3>
+      <button type="button" id="closeVideoModalBtn" class="video-modal-close">&times; Close</button>
+    </div>
+    <div class="video-modal-body">
+      <video id="expDemoVideo" controls playsinline preload="metadata">
+        <!-- Upload your video file to static/videos/tension_demo.mp4 -->
+        <source src="{{ url_for('static', filename='videos/tension_demo.mp4') }}" type="video/mp4" />
+        Your browser does not support HTML5 video playback.
+      </video>
+      <div id="videoPlaceholderNote" class="video-placeholder-note">
+        <strong>Video Demo Coming Soon</strong><br />
+        Upload your MP4 file to <code>static/videos/tension_demo.mp4</code> to play it here.
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="exp-header">
   <div class="top-bar">
     <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
@@ -576,7 +697,7 @@
         <li>Measure gauge length (l&#8320;) and diameter (d&#8320;).</li>
         <li>Turn on the machine and mount the specimen into the gripping jaws.</li>
         <li>Click Run Trial manually for Trial 1, Trial 2, and Trial 3 (adjusting l&#8320; or d&#8320; as needed).</li>
-        <li>Plot Stress vs. Strain and compare all 3 trial readings in the observation table.</li>
+        <li>Unmount the specimen, turn off the machine, and download the complete PDF report.</li>
       </ol>
     </div>
   </div>
@@ -633,7 +754,16 @@
     <div class="panel-head-row">
       <h2>2. Live Machine Simulation &amp; Tabulation</h2>
       <div class="panel-head-actions">
-        <button type="button" id="downloadTensionPdfBtn" class="pdf-btn">
+        <button type="button" id="openVideoBtn" class="video-btn">
+          &#9654; Play Video
+        </button>
+        <button
+          type="button"
+          id="downloadTensionPdfBtn"
+          class="pdf-btn"
+          disabled
+          title="Complete at least 1 trial, unmount specimen, and turn off the machine to download."
+        >
           &#128196; Download PDF Report
         </button>
         <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
@@ -715,6 +845,12 @@
   const rigWrapper = document.getElementById("rigBoxWrapper");
   const downloadPdfBtn = document.getElementById("downloadTensionPdfBtn");
 
+  const openVideoBtn = document.getElementById("openVideoBtn");
+  const videoModal = document.getElementById("videoModal");
+  const closeVideoModalBtn = document.getElementById("closeVideoModalBtn");
+  const expDemoVideo = document.getElementById("expDemoVideo");
+  const videoPlaceholderNote = document.getElementById("videoPlaceholderNote");
+
   const matSelect = document.getElementById("matSelect");
   const d0Slider = document.getElementById("d0Slider");
   const l0Slider = document.getElementById("l0Slider");
@@ -736,6 +872,37 @@
   let timer = null;
   let rows = [];
   let lastValidGraphDataURL = "";
+
+  // Video modal handlers
+  openVideoBtn.addEventListener("click", () => {
+    videoModal.classList.add("is-open");
+    expDemoVideo.style.display = "block";
+    videoPlaceholderNote.style.display = "none";
+    expDemoVideo.play().catch(() => {});
+  });
+
+  function closeVideoModal() {
+    videoModal.classList.remove("is-open");
+    expDemoVideo.pause();
+  }
+
+  closeVideoModalBtn.addEventListener("click", closeVideoModal);
+  videoModal.addEventListener("click", (e) => {
+    if (e.target === videoModal) closeVideoModal();
+  });
+
+  expDemoVideo.addEventListener("error", () => {
+    expDemoVideo.style.display = "none";
+    videoPlaceholderNote.style.display = "block";
+  });
+
+  const videoSource = expDemoVideo.querySelector("source");
+  if (videoSource) {
+    videoSource.addEventListener("error", () => {
+      expDemoVideo.style.display = "none";
+      videoPlaceholderNote.style.display = "block";
+    });
+  }
 
   function syncGraphPayloadToStorage(chartInstance) {
     try {
@@ -1288,7 +1455,9 @@
     powerBadge.classList.toggle("is-on", machineOn);
 
     if (!machineOn) {
-      rigStageText.textContent = "Step 1: Turn On Machine";
+      rigStageText.textContent = completedTrials >= 1
+        ? "Machine OFF — Ready to Download PDF"
+        : "Step 1: Turn On Machine";
     } else if (isAnimatingMount) {
       rigStageText.textContent = mountProgress >= 0.5 ? "Fitting Specimen into Jaw..." : "Unmounting Specimen to Tray...";
     } else if (!specimenMounted) {
@@ -1304,6 +1473,16 @@
     unmountBtn.disabled = !machineOn || !specimenMounted || isAnimatingMount || isRunning;
     turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
     rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
+
+    // Enable Download PDF only after at least 1 trial is recorded, specimen is unmounted, and machine is turned OFF
+    const canDownloadPdf = completedTrials >= 1 && !specimenMounted && !machineOn && !isAnimatingMount && !isRunning;
+    if (downloadPdfBtn) {
+      downloadPdfBtn.disabled = !canDownloadPdf;
+      downloadPdfBtn.title = canDownloadPdf
+        ? "Download complete Tension Test PDF report"
+        : "Complete at least 1 trial, unmount specimen, and turn off the machine first.";
+    }
+
     updateButtonLabel();
   }
 
@@ -1353,7 +1532,7 @@
     if (!specimenMounted || !hasStarted) {
       document.getElementById("expReadout").innerHTML =
         `<span><strong>Trial:</strong> ${completedTrials} / ${MAX_TRIALS}</span><span><strong>Area A&#8320;:</strong> ${a0.toFixed(1)} mm&sup2;</span><span><strong>Load:</strong> 0.00 kN</span><span><strong>State:</strong> ${!machineOn ? "Off" : (!specimenMounted ? "Unmounted" : "Ready")}</span>`;
-      if (!hasStarted) clearGraph();
+      if (!hasStarted && !completedTrials) clearGraph();
       drawRig(0, 0, false, 0, m, d0, l0);
       return;
     }
@@ -1431,19 +1610,20 @@
 
       if (completedTrials < MAX_TRIALS) {
         bannerEl.innerHTML =
-          `<strong>Trial ${activeTrial} of ${MAX_TRIALS}</strong> recorded (Max Load = <strong>${maxLoadKN.toFixed(2)} kN</strong>, &Delta;l = <strong>${finalDeltaL.toFixed(2)} mm</strong>). Click <strong>Run Trial ${completedTrials + 1} of ${MAX_TRIALS}</strong>.`;
+          `<strong>Trial ${activeTrial} of ${MAX_TRIALS}</strong> recorded (Max Load = <strong>${maxLoadKN.toFixed(2)} kN</strong>, &Delta;l = <strong>${finalDeltaL.toFixed(2)} mm</strong>). Click <strong>Run Trial ${completedTrials + 1} of ${MAX_TRIALS}</strong>, or unmount &amp; turn off machine to download PDF.`;
       } else {
         const avgLoad = (rows.reduce((s, r) => s + r.maxLoadKN, 0) / rows.length).toFixed(2);
         const avgUts = (rows.reduce((s, r) => s + r.uts, 0) / rows.length).toFixed(1);
         const avgElong = (rows.reduce((s, r) => s + r.pctElong, 0) / rows.length).toFixed(1);
         bannerEl.innerHTML =
-          `<strong>All 3 Trials Recorded</strong>: Avg Max Load = <strong>${avgLoad} kN</strong>, Avg UTS = <strong>${avgUts} MPa</strong>, Avg Elongation = <strong>${avgElong}%</strong>. Click <strong>Reset</strong> for a new 3-trial set.`;
+          `<strong>All 3 Trials Recorded</strong>: Avg Max Load = <strong>${avgLoad} kN</strong>, Avg UTS = <strong>${avgUts} MPa</strong>, Avg Elongation = <strong>${avgElong}%</strong>. Unmount specimen and turn off machine to download PDF.`;
       }
     }
   }
 
   // Dedicated Download PDF Handler for Tension Test
   downloadPdfBtn.addEventListener("click", () => {
+    if (downloadPdfBtn.disabled) return;
     buildStepByStepCalculations();
     captureGraphSnapshot();
 
@@ -1485,7 +1665,7 @@
     hasStarted = false;
     prog = 0;
     bannerEl.innerHTML = "Releasing specimen back to tray...";
-    animateMountProgress(0, false, "Specimen <strong>unmounted</strong> and returned to the tray.");
+    animateMountProgress(0, false, "Specimen <strong>unmounted</strong> and returned to the tray. Now click <strong>Turn Off Machine</strong> to unlock PDF download.");
   });
 
   turnOffBtn.addEventListener("click", () => {
@@ -1496,7 +1676,9 @@
     mountProgress = 0;
     hasStarted = false;
     prog = 0;
-    bannerEl.innerHTML = "Machine powered <strong>OFF</strong>. Click <strong>1. Turn On Machine</strong> to start again.";
+    bannerEl.innerHTML = completedTrials >= 1
+      ? "Machine powered <strong>OFF</strong>. You can now click <strong>Download PDF Report</strong>."
+      : "Machine powered <strong>OFF</strong>. Click <strong>1. Turn On Machine</strong> to start again.";
     applyWorkflowUI();
     refresh(false);
   });
