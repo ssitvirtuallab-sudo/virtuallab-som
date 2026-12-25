@@ -394,7 +394,9 @@
   /* =====================================
      DEDICATED TENSION TEST PDF PRINT STYLES
      ===================================== */
-  #tensionPrintOnly {
+  #tensionPrintOnly,
+  #printGraphBox,
+  #printCalcSection {
     display: none;
   }
 
@@ -435,6 +437,7 @@
       margin: 14px 0;
       text-align: center;
       break-inside: avoid;
+      page-break-inside: avoid;
     }
 
     #printGraphImg {
@@ -442,6 +445,44 @@
       max-height: 300px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
+    }
+
+    #printCalcSection {
+      display: block !important;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid #162a45;
+      border-radius: 8px;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    #printCalcSection h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      color: #162a45;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 4px;
+    }
+
+    .calc-trial-block {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #0f172a;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .calc-trial-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
     }
 
     .glass-card,
@@ -612,7 +653,7 @@
     </div>
 
     <!-- Shown only inside exported PDF -->
-    <div id="printGraphBox" style="display: none;">
+    <div id="printGraphBox">
       <h3 style="margin: 0 0 6px; font-size: 0.95rem; color: #162a45;">Engineering Stress (&sigma;) vs. Engineering Strain (&epsilon;) Graph</h3>
       <img id="printGraphImg" src="" alt="Tension Test Graph" />
     </div>
@@ -631,6 +672,12 @@
         </thead>
         <tbody id="expTbody"></tbody>
       </table>
+    </div>
+
+    <!-- Deep Step-by-Step Calculations (auto-populated for PDF) -->
+    <div id="printCalcSection">
+      <h3>Detailed Step-by-Step Calculations</h3>
+      <div id="printCalcContent"></div>
     </div>
   </div>
 </div>
@@ -688,6 +735,7 @@
   let isRunning = false;
   let timer = null;
   let rows = [];
+  let lastValidGraphDataURL = "";
 
   function syncGraphPayloadToStorage(chartInstance) {
     try {
@@ -815,6 +863,79 @@
       }
     }
   });
+
+  function captureGraphSnapshot() {
+    const graphCanvas = document.getElementById("expChart");
+    if (!graphCanvas) return;
+    try {
+      chart.resize();
+      chart.update("none");
+      const url = graphCanvas.toDataURL("image/png", 1.0);
+      if (url && url.length > 2000) {
+        lastValidGraphDataURL = url;
+      }
+    } catch (e) {}
+  }
+
+  function buildStepByStepCalculations() {
+    const container = document.getElementById("printCalcContent");
+    if (!container) return;
+
+    if (!rows.length) {
+      container.innerHTML = "<p style='color:#64748b;'>No trials recorded yet. Run at least 1 trial before exporting the PDF.</p>";
+      return;
+    }
+
+    let html = "";
+    rows.forEach((r) => {
+      const m = MATS[matSelect.value] || MATS.ms;
+      const spec = getSpecimenSpec(m, r.trial, r.d0, r.l0);
+      const a0 = (Math.PI * r.d0 * r.d0) / 4;
+      const lf = r.l0 + r.deltaL;
+      const eps = r.deltaL / r.l0;
+
+      html += `
+        <div class="calc-trial-block">
+          <h4>Trial ${r.trial} — ${r.name} Specimen (d&#8320; = ${r.d0.toFixed(1)} mm, l&#8320; = ${r.l0.toFixed(0)} mm)</h4>
+          <div><strong>1. Cross-Sectional Area (A&#8320;):</strong><br/>
+            A&#8320; = (&pi; &times; d&#8320;&sup2;) / 4 = (3.1416 &times; ${r.d0.toFixed(1)}&sup2;) / 4 = <strong>${a0.toFixed(2)} mm&sup2;</strong>
+          </div>
+          <div style="margin-top:4px;"><strong>2. Maximum Tensile Load (P<sub>max</sub>):</strong><br/>
+            P<sub>max</sub> = (UTS &times; A&#8320;) / 1000 = (${r.uts.toFixed(1)} &times; ${a0.toFixed(2)}) / 1000 = <strong>${r.maxLoadKN.toFixed(2)} kN</strong>
+          </div>
+          <div style="margin-top:4px;"><strong>3. Ultimate Tensile Strength (UTS):</strong><br/>
+            UTS = (P<sub>max</sub> &times; 1000) / A&#8320; = (${r.maxLoadKN.toFixed(2)} &times; 1000) / ${a0.toFixed(2)} = <strong>${r.uts.toFixed(1)} MPa</strong>
+          </div>
+          <div style="margin-top:4px;"><strong>4. Yield Stress (&sigma;<sub>y</sub>) &amp; Fracture Stress (&sigma;<sub>f</sub>):</strong><br/>
+            &sigma;<sub>y</sub> = <strong>${spec.sy.toFixed(1)} MPa</strong> &nbsp;|&nbsp; &sigma;<sub>f</sub> = <strong>${spec.fracStress.toFixed(1)} MPa</strong> &nbsp;|&nbsp; Young's Modulus (E) = <strong>${spec.E} GPa</strong>
+          </div>
+          <div style="margin-top:4px;"><strong>5. Elongation (&Delta;l) &amp; Final Gauge Length (l<sub>f</sub>):</strong><br/>
+            &Delta;l = &epsilon; &times; l&#8320; = ${eps.toFixed(4)} &times; ${r.l0.toFixed(0)} = <strong>${r.deltaL.toFixed(2)} mm</strong><br/>
+            l<sub>f</sub> = l&#8320; + &Delta;l = ${r.l0.toFixed(0)} + ${r.deltaL.toFixed(2)} = <strong>${lf.toFixed(2)} mm</strong>
+          </div>
+          <div style="margin-top:4px;"><strong>6. Percentage Elongation (% El):</strong><br/>
+            % El = ((l<sub>f</sub> &minus; l&#8320;) / l&#8320;) &times; 100 = ((${lf.toFixed(2)} &minus; ${r.l0.toFixed(0)}) / ${r.l0.toFixed(0)}) &times; 100 = <strong>${r.pctElong.toFixed(2)}%</strong>
+          </div>
+        </div>
+      `;
+    });
+
+    if (rows.length > 1) {
+      const avgLoad = (rows.reduce((s, r) => s + r.maxLoadKN, 0) / rows.length).toFixed(2);
+      const avgUts = (rows.reduce((s, r) => s + r.uts, 0) / rows.length).toFixed(1);
+      const avgElong = (rows.reduce((s, r) => s + r.pctElong, 0) / rows.length).toFixed(2);
+      html += `
+        <div class="calc-trial-block" style="background:#eff6ff; border-color:#93c5fd;">
+          <h4>Average Result Summary (${rows.length} Trials)</h4>
+          <div>Average Maximum Load = <strong>${avgLoad} kN</strong></div>
+          <div>Average Ultimate Tensile Strength = <strong>${avgUts} MPa</strong></div>
+          <div>Average Percentage Elongation = <strong>${avgElong}%</strong></div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
+  }
 
   function drawMetalGrad(ctx, x1, x2, m) {
     const g = ctx.createLinearGradient(x1, 0, x2, 0);
@@ -1284,6 +1405,7 @@
     chart.data.datasets[1].pointRadius = plRadii;
     chart.update();
     syncGraphPayloadToStorage(chart);
+    captureGraphSnapshot();
     drawRig(loadKN, sigma, isFractured, fracGap, m, d0, l0);
 
     if (record) {
@@ -1322,19 +1444,21 @@
 
   // Dedicated Download PDF Handler for Tension Test
   downloadPdfBtn.addEventListener("click", () => {
-    const graphCanvas = document.getElementById("expChart");
+    buildStepByStepCalculations();
+    captureGraphSnapshot();
+
     const printImg = document.getElementById("printGraphImg");
     const prevTitle = document.title;
 
-    if (graphCanvas && printImg) {
-      try {
-        printImg.src = graphCanvas.toDataURL("image/png", 1.0);
-      } catch (e) {}
+    if (printImg && lastValidGraphDataURL) {
+      printImg.src = lastValidGraphDataURL;
     }
 
     document.title = "{{ exp.code }}_Tension_Test{% if current_user %}_{{ current_user.usn }}{% endif %}";
-    window.print();
-    setTimeout(() => { document.title = prevTitle; }, 1000);
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 1000);
+    }, 150);
   });
 
   turnOnBtn.addEventListener("click", () => {
@@ -1423,6 +1547,7 @@
     isAnimatingMount = false;
     machineOn = false;
     specimenMounted = false;
+    lastValidGraphDataURL = "";
     progSlider.value = 100;
     renderTable();
     bannerEl.innerHTML = "Reset complete. Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong> before running a trial.";
