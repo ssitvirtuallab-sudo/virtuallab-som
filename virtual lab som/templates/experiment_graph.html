@@ -30,13 +30,27 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-size: 16px;
+    }
+
     body {
       min-height: 100vh;
       font-family: "Trebuchet MS", "Segoe UI", sans-serif;
       color: #0f172a;
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%);
       padding: 20px 28px 44px;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      min-width: 0;
     }
 
     .topbar {
@@ -83,6 +97,14 @@
       color: #1e3a8a;
       background: #eff6ff;
       border: 1px solid #bfdbfe;
+      white-space: nowrap;
+    }
+
+    .readout-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
     .header-box {
@@ -107,6 +129,8 @@
       padding: 20px;
       margin-bottom: 20px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .card-header {
@@ -126,11 +150,20 @@
     .chart-stage {
       position: relative;
       width: 100%;
-      height: 450px;
+      max-width: 100%;
+      height: 420px;
+      max-height: 60vh;
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 10px;
+      overflow: hidden;
+    }
+
+    .chart-stage canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
     }
 
     .empty-msg {
@@ -243,6 +276,11 @@
       background: #f8fafc;
     }
 
+    @media (max-width: 768px) {
+      body { padding: 14px 14px 36px; }
+      .chart-stage { height: 320px; }
+    }
+
     @media print {
       body { background: #ffffff; color: #111827; padding: 12px; }
       .topbar button, .topbar a, .filter-group { display: none; }
@@ -258,84 +296,88 @@
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="btn">&larr; Back to {{ exp.title }} Rig</a>
-    <div style="display:flex; gap:10px; align-items:center;">
-      <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save Graph PDF</button>
-      <span class="badge">{{ exp.code }} &bull; {{ exp.manual_page }}</span>
-    </div>
-  </div>
-
-  <div class="header-box">
-    <h1>{{ exp.code }}: {{ exp.title }} — Graphical Analysis</h1>
-    <p>Department of Mechanical Engineering, SSIT Tumakuru &bull; Strength of Materials (22ME404)</p>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <h2>Characteristic Curve Plot</h2>
-      <span id="readoutSummary" class="badge">Ready</span>
-    </div>
-    <div id="chartContainer" class="chart-stage">
-      <canvas id="fullGraphCanvas"></canvas>
-    </div>
-    <div id="emptyNotice" class="empty-msg" style="display:none;">
-      No trial data found yet. Return to the experiment, click <strong>Run Trial</strong>, and then open this Graph Page.
-    </div>
-  </div>
-
-  <div class="card" id="pointsCard" style="display:none;">
-    <div class="card-header">
-      <h2>Graph Points &amp; Curve State</h2>
-      <span id="pointsCountBadge" class="badge">0 Points</span>
-    </div>
-    <div class="points-toolbar">
-      <div class="filter-group" id="pointFilterGroup">
-        <button type="button" class="filter-pill active" data-filter="all">All Plotted Points</button>
-        <button type="button" class="filter-pill" data-filter="marked">Highlighted Markers Only</button>
+  <div class="page-shell">
+    <div class="topbar">
+      <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="btn">&larr; Back to {{ exp.title }} Rig</a>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save Graph PDF</button>
+        <span class="badge">{{ exp.code }} &bull; {{ exp.manual_page }}</span>
       </div>
-      <span id="xAxisMeta" style="font-size:0.82rem; color:#475569;"></span>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>
-              <span class="th-name">Point #</span>
-              <span class="th-formula">Sample Index</span>
-            </th>
-            <th>
-              <span class="th-name">X Value</span>
-              <span class="th-formula" id="xFormulaSub">Horizontal Axis</span>
-            </th>
-            <th>
-              <span class="th-name">Y Value</span>
-              <span class="th-formula" id="yFormulaSub">Vertical Axis</span>
-            </th>
-            <th>
-              <span class="th-name">Curve Zone / Series</span>
-              <span class="th-formula">Active Dataset</span>
-            </th>
-            <th>
-              <span class="th-name">State</span>
-              <span class="th-formula">Mechanical Behavior</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody id="pointsTbody"></tbody>
-      </table>
-    </div>
-  </div>
 
-  <div class="card" id="obsCard" style="display:none;">
-    <div class="card-header">
-      <h2>Recorded Observation Table</h2>
+    <div class="header-box">
+      <h1>{{ exp.code }}: {{ exp.title }} — Graphical Analysis</h1>
+      <p>Department of Mechanical Engineering, SSIT Tumakuru &bull; Strength of Materials (22ME404)</p>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead id="savedThead"></thead>
-        <tbody id="savedTbody"></tbody>
-      </table>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Characteristic Curve Plot</h2>
+        <div id="readoutSummary" class="readout-chips">
+          <span class="badge">Ready</span>
+        </div>
+      </div>
+      <div id="chartContainer" class="chart-stage">
+        <canvas id="fullGraphCanvas"></canvas>
+      </div>
+      <div id="emptyNotice" class="empty-msg" style="display:none;">
+        No trial data found yet. Return to the experiment, click <strong>Run Trial</strong>, and then open this Graph Page.
+      </div>
+    </div>
+
+    <div class="card" id="pointsCard" style="display:none;">
+      <div class="card-header">
+        <h2>Graph Points &amp; Curve State</h2>
+        <span id="pointsCountBadge" class="badge">0 Points</span>
+      </div>
+      <div class="points-toolbar">
+        <div class="filter-group" id="pointFilterGroup">
+          <button type="button" class="filter-pill active" data-filter="all">All Plotted Points</button>
+          <button type="button" class="filter-pill" data-filter="marked">Highlighted Markers Only</button>
+        </div>
+        <span id="xAxisMeta" style="font-size:0.82rem; color:#475569;"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                <span class="th-name">Point #</span>
+                <span class="th-formula">Sample Index</span>
+              </th>
+              <th>
+                <span class="th-name">X Value</span>
+                <span class="th-formula" id="xFormulaSub">Horizontal Axis</span>
+              </th>
+              <th>
+                <span class="th-name">Y Value</span>
+                <span class="th-formula" id="yFormulaSub">Vertical Axis</span>
+              </th>
+              <th>
+                <span class="th-name">Curve Zone / Series</span>
+                <span class="th-formula">Active Dataset</span>
+              </th>
+              <th>
+                <span class="th-name">State</span>
+                <span class="th-formula">Mechanical Behavior</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="pointsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="obsCard" style="display:none;">
+      <div class="card-header">
+        <h2>Recorded Observation Table</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="savedThead"></thead>
+          <tbody id="savedTbody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -366,6 +408,22 @@
       return { text: "Plastic / Hardening", cls: "state-plastic" };
     }
 
+    function renderReadoutChips(readoutText) {
+      const wrap = document.getElementById("readoutSummary");
+      if (!wrap || !readoutText) return;
+      const parts = readoutText
+        .replace(/(Trial:|Load:|Δl:|State:)/g, "|$1")
+        .split("|")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (!parts.length) {
+        wrap.innerHTML = `<span class="badge">${readoutText}</span>`;
+        return;
+      }
+      wrap.innerHTML = parts.map((p) => `<span class="badge">${p}</span>`).join("");
+    }
+
     if (!raw) {
       document.getElementById("chartContainer").style.display = "none";
       document.getElementById("emptyNotice").style.display = "block";
@@ -375,7 +433,7 @@
       const datasets = payload.datasets || [];
 
       if (payload.readoutText) {
-        document.getElementById("readoutSummary").textContent = payload.readoutText;
+        renderReadoutChips(payload.readoutText);
       }
 
       if (payload.xTitle) {
@@ -386,7 +444,6 @@
         document.getElementById("yFormulaSub").textContent = payload.yTitle;
       }
 
-      // Build combined point list across labels
       const allNumericY = [];
       datasets.forEach((ds) => {
         (ds.data || []).forEach((v) => {
@@ -472,7 +529,7 @@
       }
 
       const ctx = document.getElementById("fullGraphCanvas").getContext("2d");
-      new Chart(ctx, {
+      const graphChart = new Chart(ctx, {
         type: payload.chartType || "line",
         data: {
           labels: labels,
@@ -512,6 +569,7 @@
           }
         }
       });
+      requestAnimationFrame(() => graphChart.resize());
     }
   </script>
 </body>
