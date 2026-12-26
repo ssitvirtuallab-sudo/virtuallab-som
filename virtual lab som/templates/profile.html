@@ -70,134 +70,42 @@
 
   <!-- Quiz Marks Summary (Synced to Faculty Admin Dashboard) -->
   <div style="
-    padding: 20px 24px;
-    margin-bottom: 22px;
+    padding: 22px 26px;
     border-radius: 12px;
     background: #ffffff;
     border: 1px solid #c8bea9;
     border-left: 4px solid #9a5b13;
     box-shadow: 0 6px 20px rgba(24, 34, 47, 0.05);
   ">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
       <div>
-        <h2 style="margin: 0; font-size: 1.1rem; color: #162a45;">My Quiz Marks Summary</h2>
-        <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">
+        <h2 style="margin: 0; font-size: 1.15rem; color: #162a45;">My Quiz Marks Summary</h2>
+        <p style="margin: 3px 0 0; font-size: 0.82rem; color: #64748b;">
           Automatically recorded and shared with your Faculty Admin Dashboard.
         </p>
       </div>
-      <span style="font-size: 0.9rem; font-weight: 800; color: #166534; background: #dcfce7; border: 1px solid #86efac; padding: 4px 12px; border-radius: 999px;">
+      <span style="font-size: 0.95rem; font-weight: 800; color: #166534; background: #dcfce7; border: 1px solid #86efac; padding: 5px 14px; border-radius: 999px;">
         Total: {{ quiz_summary.total_scored }} / {{ quiz_summary.total_possible }}
       </span>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
-      <div style="padding: 12px 14px; border-radius: 8px; background: #f7efe4; border: 1px solid #e3cfa8;">
-        <span style="font-size: 0.72rem; font-weight: 700; color: #9a5b13; text-transform: uppercase;">Pre-Test Marks</span>
-        <div style="font-size: 1.25rem; font-weight: 800; color: #18222f; margin-top: 2px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+      <div style="padding: 16px 18px; border-radius: 10px; background: #f7efe4; border: 1px solid #e3cfa8;">
+        <span style="font-size: 0.74rem; font-weight: 700; color: #9a5b13; text-transform: uppercase;">Pre-Test Marks</span>
+        <div style="font-size: 1.5rem; font-weight: 800; color: #18222f; margin-top: 4px;">
           {{ quiz_summary.pre_scored }} / 45
         </div>
-        <span style="font-size: 0.75rem; color: #64748b;">{{ quiz_summary.pre_count }} / 9 attempted</span>
+        <span style="font-size: 0.78rem; color: #64748b;">{{ quiz_summary.pre_count }} / 9 attempted</span>
       </div>
 
-      <div style="padding: 12px 14px; border-radius: 8px; background: #eef2f7; border: 1px solid #b8c7db;">
-        <span style="font-size: 0.72rem; font-weight: 700; color: #162a45; text-transform: uppercase;">Post-Test Marks</span>
-        <div style="font-size: 1.25rem; font-weight: 800; color: #18222f; margin-top: 2px;">
+      <div style="padding: 16px 18px; border-radius: 10px; background: #eef2f7; border: 1px solid #b8c7db;">
+        <span style="font-size: 0.74rem; font-weight: 700; color: #162a45; text-transform: uppercase;">Post-Test Marks</span>
+        <div style="font-size: 1.5rem; font-weight: 800; color: #18222f; margin-top: 4px;">
           {{ quiz_summary.post_scored }} / 45
         </div>
-        <span style="font-size: 0.75rem; color: #64748b;">{{ quiz_summary.post_count }} / 9 attempted</span>
+        <span style="font-size: 0.78rem; color: #64748b;">{{ quiz_summary.post_count }} / 9 attempted</span>
       </div>
     </div>
-  </div>
-
-  <!-- All 9 Experiments Checklist (Auto-tracked + Locked Pre/Post Marks) -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px;">
-    {% for exp in experiments %}
-      {% set exp_info = progress_map.get(exp.slug) %}
-      {% set is_done = exp.slug in completed_slugs %}
-      {% set pre_done = exp_info and exp_info.pre_score is not none %}
-      {% set post_done = exp_info and exp_info.post_score is not none %}
-
-      <div style="
-        padding: 18px 20px;
-        border-radius: 10px;
-        background: #ffffff;
-        border: 1px solid #c8bea9;
-        border-top: 3px solid {{ '#15803d' if is_done else '#162a45' }};
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 12px;
-      ">
-        <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <span style="font-size: 0.72rem; font-weight: 700; color: #9a5b13; letter-spacing: 0.06em;">
-              {{ exp.code }}
-            </span>
-            <span style="
-              font-size: 0.72rem;
-              font-weight: 700;
-              padding: 3px 8px;
-              border-radius: 999px;
-              background: {{ '#dcfce7' if is_done else '#f1f5f9' }};
-              color: {{ '#166534' if is_done else '#475569' }};
-            ">
-              {{ '✓ Completed' if is_done else 'Pending' }}
-            </span>
-          </div>
-          <h3 style="margin: 0; font-size: 1.02rem; color: #18222f;">{{ exp.title }}</h3>
-
-          <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;">
-            <span style="
-              font-size: 0.74rem;
-              font-weight: 700;
-              padding: 3px 8px;
-              border-radius: 6px;
-              background: {{ '#dcfce7' if pre_done else '#f1f5f9' }};
-              color: {{ '#166534' if pre_done else '#64748b' }};
-            ">
-              Pre: {{ exp_info.pre_score ~ '/' ~ exp_info.pre_total if pre_done else 'Pending' }}
-            </span>
-            <span style="
-              font-size: 0.74rem;
-              font-weight: 700;
-              padding: 3px 8px;
-              border-radius: 6px;
-              background: {{ '#dcfce7' if post_done else '#f1f5f9' }};
-              color: {{ '#166534' if post_done else '#64748b' }};
-            ">
-              Post: {{ exp_info.post_score ~ '/' ~ exp_info.post_total if post_done else 'Pending' }}
-            </span>
-          </div>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 6px;">
-          <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="lab-btn primary" style="text-align: center; font-size: 0.82rem; padding: 8px;">
-            {{ 'Revisit Lab' if is_done else 'Open Lab' }}
-          </a>
-          <div style="display: flex; gap: 6px;">
-            {% if pre_done %}
-              <span class="lab-btn" style="flex: 1; text-align: center; font-size: 0.76rem; padding: 6px; background: #f1f5f9; color: #64748b; cursor: default;">
-                Pre Done
-              </span>
-            {% else %}
-              <a href="{{ url_for('experiment_quiz', slug=exp.slug, quiz_type='pre') }}" class="lab-btn" style="flex: 1; text-align: center; font-size: 0.76rem; padding: 6px; border-color: #9a5b13; color: #9a5b13; font-weight: 700;">
-                Pre-Test
-              </a>
-            {% endif %}
-
-            {% if post_done %}
-              <span class="lab-btn" style="flex: 1; text-align: center; font-size: 0.76rem; padding: 6px; background: #f1f5f9; color: #64748b; cursor: default;">
-                Post Done
-              </span>
-            {% else %}
-              <a href="{{ url_for('experiment_quiz', slug=exp.slug, quiz_type='post') }}" class="lab-btn" style="flex: 1; text-align: center; font-size: 0.76rem; padding: 6px; border-color: #162a45; color: #162a45; font-weight: 700;">
-                Post-Test
-              </a>
-            {% endif %}
-          </div>
-        </div>
-      </div>
-    {% endfor %}
   </div>
 </div>
 {% endblock %}
