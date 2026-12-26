@@ -112,10 +112,7 @@
   .glass-card,
   .manual-card,
   .manual-box,
-  .formula-box,
-  .result-banner,
-  .readout-bar,
-  .table-box {
+  .result-banner {
     background: var(--lab-surface) !important;
     color: var(--lab-ink-secondary) !important;
     border-color: var(--lab-border) !important;
@@ -155,6 +152,57 @@
     color: var(--lab-ink) !important;
     border-color: var(--lab-border-strong) !important;
     font-family: var(--lab-font-sans) !important;
+  }
+
+  /* Formula box */
+  .formula-box {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f8fafc !important;
+    border: 1px solid var(--lab-border) !important;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--lab-ink) !important;
+    margin-bottom: 14px;
+    overflow-x: auto;
+  }
+
+  /* Controls & range sliders */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .control-group label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.86rem;
+  }
+
+  .control-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+  }
+
+  .control-group input[type="range"] {
+    width: 100%;
+    accent-color: var(--lab-accent);
+    cursor: pointer;
+    margin: 2px 0;
+  }
+
+  /* Result banner spacing */
+  .result-banner {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.5;
   }
 
   .btn-row {
@@ -366,6 +414,27 @@
     overflow: hidden;
   }
 
+  /* Readout bar */
+  .readout-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #f8fafc !important;
+    border: 1px solid var(--lab-border) !important;
+    font-size: 0.82rem;
+  }
+
+  .readout-bar span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
   .machine-step-panel {
     margin: 14px 0 12px;
     padding: 12px;
@@ -456,17 +525,40 @@
     color: #991b1b;
   }
 
-  .obs-table th,
-  .obs-table th * {
-    background: var(--lab-subtle) !important;
-    color: var(--lab-ink) !important;
-    border-color: var(--lab-border) !important;
+  /* Tabular observation columns */
+  .table-box {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid var(--lab-border) !important;
+    background: var(--lab-surface) !important;
   }
 
-  .obs-table td,
-  .obs-table td * {
+  .obs-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+  }
+
+  .obs-table th {
+    background: #162a45 !important;
+    color: #ffffff !important;
+    padding: 9px 10px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--lab-border-strong) !important;
+  }
+
+  .obs-table td {
+    padding: 9px 10px;
+    font-size: 0.84rem;
     color: var(--lab-ink-secondary) !important;
-    border-color: var(--lab-border) !important;
+    border-bottom: 1px solid var(--lab-border) !important;
+    vertical-align: middle;
+  }
+
+  .obs-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
   }
 
   .rig-locked-overlay {
