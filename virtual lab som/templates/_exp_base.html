@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Experiment {{ exp.exp_no }}: {{ exp.title }} | VirtualLab-SOM{% endblock %}
 
-{% block content %}
+{% block extra_head %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@
   .stage-btn,
   .graph-link-btn,
   .obs-table {
-    font-family: var(--lab-font-sans) !important;
+    font-family: var(--lab-font-sans);
   }
 
   .exp-badge,
@@ -44,16 +44,18 @@
   .formula-box,
   .readout-bar,
   .power-pill {
-    font-family: var(--lab-font-mono) !important;
+    font-family: var(--lab-font-mono);
   }
 
   .exp-header {
-    background: var(--lab-header-grad) !important;
-    color: var(--lab-ink-secondary) !important;
-    border: 1px solid var(--lab-border) !important;
-    border-radius: 14px !important;
-    padding: 18px 22px !important;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+    background: var(--lab-header-grad);
+    color: var(--lab-ink-secondary);
+    border: 1px solid var(--lab-border);
+    border-left: 5px solid #162a45;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
   }
 
   .exp-header .top-bar {
@@ -66,9 +68,9 @@
   }
 
   .exp-header .top-bar .lab-btn {
-    background: #ffffff !important;
-    color: var(--lab-ink-label) !important;
-    border: 1px solid var(--lab-border-strong) !important;
+    background: #ffffff;
+    color: var(--lab-ink-label);
+    border: 1px solid var(--lab-border-strong);
     font-weight: 600;
     font-size: 0.82rem;
     padding: 6px 12px;
@@ -77,56 +79,118 @@
   }
 
   .exp-header .top-bar .lab-btn:hover {
-    background: var(--lab-accent-soft) !important;
-    border-color: var(--lab-accent) !important;
+    background: var(--lab-accent-soft);
+    border-color: var(--lab-accent);
   }
 
   .exp-header .exp-badge {
-    background: #dbeafe !important;
-    color: #1e3a8a !important;
-    border: 1px solid #93c5fd !important;
-    font-size: 0.75rem !important;
-    font-weight: 700 !important;
-    padding: 4px 12px !important;
-    border-radius: 999px !important;
+    background: #dbeafe;
+    color: #1e3a8a;
+    border: 1px solid #93c5fd;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
     letter-spacing: 0.02em;
   }
 
   .exp-header h1 {
-    color: var(--lab-ink) !important;
-    font-size: clamp(1.45rem, 2.4vw, 1.95rem) !important;
-    font-weight: 800 !important;
+    color: var(--lab-ink);
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+    font-weight: 800;
     letter-spacing: -0.02em;
-    margin: 2px 0 6px !important;
+    margin: 2px 0 6px;
   }
 
   .exp-header p {
-    color: var(--lab-ink-secondary) !important;
-    font-size: 0.94rem !important;
-    font-weight: 500 !important;
-    line-height: 1.5 !important;
-    margin: 0 !important;
+    color: var(--lab-ink-secondary);
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: 1.5;
+    margin: 0;
   }
 
   .glass-card,
-  .manual-card,
-  .manual-box,
+  .manual-card {
+    background: var(--lab-surface);
+    color: var(--lab-ink-secondary);
+    border: 1px solid var(--lab-border);
+    border-top: 3px solid #162a45;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+
+  .manual-card {
+    margin-bottom: 20px;
+  }
+
+  .manual-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .manual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .manual-box {
+    background: #fbf9f5;
+    color: var(--lab-ink-secondary);
+    border: 1px solid var(--lab-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .manual-box h3 {
+    margin: 0 0 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #9a5b13;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .manual-box p,
+  .manual-box ol,
+  .manual-box li {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--lab-ink-secondary);
+    line-height: 1.5;
+  }
+
+  .manual-box ol {
+    padding-left: 18px;
+  }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 410px) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+
   .formula-box,
   .result-banner,
   .readout-bar,
   .table-box {
-    background: var(--lab-surface) !important;
-    color: var(--lab-ink-secondary) !important;
-    border-color: var(--lab-border) !important;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+    background: var(--lab-surface);
+    color: var(--lab-ink-secondary);
+    border: 1px solid var(--lab-border);
   }
 
   .glass-card h2,
   .manual-card h2,
-  .manual-box h3,
   .readout-bar strong {
-    color: var(--lab-ink) !important;
-    font-weight: 700 !important;
+    color: var(--lab-ink);
+    font-weight: 700;
   }
 
   .glass-card label,
@@ -134,49 +198,40 @@
   .glass-card .field-label,
   .manual-card-sub,
   .readout-bar span {
-    color: var(--lab-ink-label) !important;
-    font-weight: 600 !important;
-  }
-
-  .manual-box p,
-  .manual-box li,
-  .glass-card small,
-  .glass-card .hint,
-  .glass-card .val-label,
-  .glass-card .slider-val {
-    color: var(--lab-ink-secondary) !important;
+    color: var(--lab-ink-label);
+    font-weight: 600;
   }
 
   .glass-card select,
   .glass-card input[type="number"],
   .glass-card input[type="text"] {
-    background: #ffffff !important;
-    color: var(--lab-ink) !important;
-    border-color: var(--lab-border-strong) !important;
-    font-family: var(--lab-font-sans) !important;
+    background: #ffffff;
+    color: var(--lab-ink);
+    border: 1px solid var(--lab-border-strong);
+    font-family: var(--lab-font-sans);
   }
 
   .btn-row {
-    display: flex !important;
+    display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
   }
 
   #resetExpBtn {
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    visibility: visible !important;
-    opacity: 1 !important;
-    background: var(--lab-subtle) !important;
-    color: var(--lab-ink) !important;
-    border: 1px solid var(--lab-border-strong) !important;
+    visibility: visible;
+    opacity: 1;
+    background: var(--lab-subtle);
+    color: var(--lab-ink);
+    border: 1px solid var(--lab-border-strong);
     font-weight: 700;
   }
 
   #resetExpBtn:hover {
-    background: #e2e8f0 !important;
+    background: #e2e8f0;
   }
 
   .exp-rig-panel {
@@ -278,7 +333,7 @@
   .power-pill.is-on {
     background: #ecfdf5;
     color: #047857;
-    border-color: #a7f3d0;
+    border: 1px solid #a7f3d0;
   }
 
   .stage-btn-grid {
@@ -333,22 +388,32 @@
     color: #991b1b;
   }
 
-  .obs-table th,
-  .obs-table th * {
-    background: var(--lab-subtle) !important;
-    color: var(--lab-ink) !important;
-    border-color: var(--lab-border) !important;
+  .obs-table th {
+    background: #162a45;
+    color: #ffffff;
+    border-color: var(--lab-border);
   }
 
-  .obs-table td,
-  .obs-table td * {
-    color: var(--lab-ink-secondary) !important;
-    border-color: var(--lab-border) !important;
+  .obs-table td {
+    color: var(--lab-ink-secondary);
+    border-color: var(--lab-border);
   }
 
   .rig-locked-overlay {
     filter: saturate(0.75) brightness(0.96);
     transition: filter 0.2s ease;
+  }
+
+  @media (max-width: 920px) {
+    .lab-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .manual-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 768px) {
@@ -361,7 +426,9 @@
     }
   }
 </style>
+{% endblock %}
 
+{% block content %}
 <div class="exp-header">
   <div class="top-bar">
     <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
@@ -405,7 +472,7 @@
     <div class="machine-step-panel" id="machineStepPanel">
       <div class="machine-step-status">
         <span id="rigStageText">Step 1: Turn On Machine</span>
-        <span id="powerBadge" class="power-pill">● Machine OFF</span>
+        <span id="powerBadge" class="power-pill">&#9679; Machine OFF</span>
       </div>
       <div class="stage-btn-grid">
         <button type="button" id="turnOnBtn" class="stage-btn power-on">1. Turn On Machine</button>
@@ -446,7 +513,7 @@
 </div>
 {% endblock %}
 
-{% block scripts %}
+{% block extra_scripts %}
 <script>
   if (!Array.prototype.findLastIndex) {
     Array.prototype.findLastIndex = function (pred) {
@@ -597,7 +664,6 @@
   }
   installChartSyncHook();
 
-  // Auto-add Copper metal option to Material dropdowns & expose Copper properties
   (function injectCopperMaterial() {
     const COPPER_OPTION_TEXT = "Copper (E = 115 GPa, Yield = 120 MPa, UTS = 220 MPa)";
     const COPPER_PROPS = {
@@ -671,12 +737,11 @@
     });
   })();
 
-  // Machine Power, Specimen Mount/Unmount Workflow & Dynamic Jaw Travel
   (function setupMachineWorkflow() {
     const RIG_BG = "#e2e8f0";
     let machineOn = false;
     let specimenMounted = false;
-    let mountProgress = 0; // 0 = on tray & jaw empty, 1 = fitted in jaw
+    let mountProgress = 0;
     let isAnimatingMount = false;
     let mountAnimFrame = null;
 
@@ -773,7 +838,6 @@
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Upper Hydraulic Actuator Barrel + Piston Rod + Moving Jaw/Platen
       const upperBarrelY = cy - 116 + upperOffsetY * 0.45;
       const upperRodY = upperBarrelY + 34;
       const upperJawY = cy - 46 + upperOffsetY;
@@ -792,7 +856,6 @@
       ctx.fillStyle = "#475569";
       ctx.fillRect(cx - 36, upperJawY, 72, 10);
 
-      // Lower Hydraulic Ram Barrel + Piston Rod + Moving Jaw/Platen
       const lowerJawY = cy + 36 + lowerOffsetY;
       const lowerRodEndY = cy + 80 + lowerOffsetY * 0.45;
 
@@ -809,7 +872,6 @@
       ctx.fillRect(cx - 24, lowerRodEndY, 48, 36);
       ctx.strokeRect(cx - 24, lowerRodEndY, 48, 36);
 
-      // Keep jaw gap empty until the specimen actually reaches the center jaw
       if (!specimenMounted && (!isAnimatingMount || mountProgress < 0.96)) {
         ctx.fillStyle = RIG_BG;
         ctx.fillRect(cx - 12, cy - 28, 24, 56);
