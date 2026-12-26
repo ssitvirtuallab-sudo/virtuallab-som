@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-  :root {
+  .torsion-page {
     --lab-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --lab-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --lab-surface: #ffffff;
@@ -24,40 +24,40 @@
     --lab-accent-soft: #eff6ff;
   }
 
-  .exp-header,
-  .glass-card,
-  .manual-card,
-  .manual-box,
-  .formula-box,
-  .result-banner,
-  .readout-bar,
-  .table-box,
-  .machine-step-panel,
-  .stage-btn,
-  .graph-link-btn,
-  .pdf-btn,
-  .video-btn,
-  .obs-table {
-    font-family: var(--lab-font-sans) !important;
+  .torsion-page .exp-header,
+  .torsion-page .glass-card,
+  .torsion-page .manual-card,
+  .torsion-page .manual-box,
+  .torsion-page .formula-box,
+  .torsion-page .result-banner,
+  .torsion-page .readout-bar,
+  .torsion-page .table-box,
+  .torsion-page .machine-step-panel,
+  .torsion-page .stage-btn,
+  .torsion-page .graph-link-btn,
+  .torsion-page .pdf-btn,
+  .torsion-page .video-btn,
+  .torsion-page .obs-table {
+    font-family: var(--lab-font-sans);
   }
 
-  .exp-badge,
-  .formula-box,
-  .readout-bar,
-  .power-pill {
-    font-family: var(--lab-font-mono) !important;
+  .torsion-page .exp-badge,
+  .torsion-page .formula-box,
+  .torsion-page .readout-bar,
+  .torsion-page .power-pill {
+    font-family: var(--lab-font-mono);
   }
 
-  .exp-header {
-    background: var(--lab-header-grad) !important;
-    color: var(--lab-ink-secondary) !important;
-    border: 1px solid var(--lab-border) !important;
-    border-radius: 14px !important;
-    padding: 18px 22px !important;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+  .torsion-page .exp-header {
+    background: var(--lab-header-grad);
+    color: var(--lab-ink-secondary);
+    border: 1px solid var(--lab-border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
   }
 
-  .exp-header .top-bar {
+  .torsion-page .exp-header .top-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -66,127 +66,29 @@
     margin-bottom: 10px;
   }
 
-  .exp-header .top-bar .lab-btn {
-    background: #ffffff !important;
-    color: var(--lab-ink-label) !important;
-    border: 1px solid var(--lab-border-strong) !important;
-    font-weight: 600;
-    font-size: 0.82rem;
-    padding: 6px 12px;
-    border-radius: 8px;
-    text-decoration: none;
-  }
-
-  .exp-header .top-bar .lab-btn:hover {
-    background: var(--lab-accent-soft) !important;
-    border-color: var(--lab-accent) !important;
-  }
-
-  .exp-header .exp-badge {
-    background: #dbeafe !important;
-    color: #1e3a8a !important;
-    border: 1px solid #93c5fd !important;
-    font-size: 0.75rem !important;
-    font-weight: 700 !important;
-    padding: 4px 12px !important;
-    border-radius: 999px !important;
-    letter-spacing: 0.02em;
-  }
-
-  .exp-header h1 {
-    color: var(--lab-ink) !important;
-    font-size: clamp(1.45rem, 2.4vw, 1.95rem) !important;
-    font-weight: 800 !important;
+  .torsion-page .exp-header h1 {
+    color: var(--lab-ink);
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+    font-weight: 800;
     letter-spacing: -0.02em;
-    margin: 2px 0 6px !important;
+    margin: 2px 0 6px;
   }
 
-  .exp-header p {
-    color: var(--lab-ink-secondary) !important;
-    font-size: 0.94rem !important;
-    font-weight: 500 !important;
-    line-height: 1.5 !important;
-    margin: 0 !important;
+  .torsion-page .exp-header p {
+    color: var(--lab-ink-secondary);
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: 1.5;
+    margin: 0;
   }
 
-  .glass-card,
-  .manual-card,
-  .manual-box,
-  .formula-box,
-  .result-banner,
-  .readout-bar,
-  .table-box {
-    background: var(--lab-surface) !important;
-    color: var(--lab-ink-secondary) !important;
-    border-color: var(--lab-border) !important;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
-  }
-
-  .glass-card h2,
-  .manual-card h2,
-  .manual-box h3,
-  .readout-bar strong {
-    color: var(--lab-ink) !important;
-    font-weight: 700 !important;
-  }
-
-  .glass-card label,
-  .glass-card .control-label,
-  .glass-card .field-label,
-  .manual-card-sub,
-  .readout-bar span {
-    color: var(--lab-ink-label) !important;
-    font-weight: 600 !important;
-  }
-
-  .manual-box p,
-  .manual-box li,
-  .glass-card small,
-  .glass-card .hint,
-  .glass-card .val-label,
-  .glass-card .slider-val {
-    color: var(--lab-ink-secondary) !important;
-  }
-
-  .glass-card select,
-  .glass-card input[type="number"],
-  .glass-card input[type="text"] {
-    background: #ffffff !important;
-    color: var(--lab-ink) !important;
-    border-color: var(--lab-border-strong) !important;
-    font-family: var(--lab-font-sans) !important;
-  }
-
-  .btn-row {
-    display: flex !important;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-  }
-
-  #resetExpBtn {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    visibility: visible !important;
-    opacity: 1 !important;
-    background: var(--lab-subtle) !important;
-    color: var(--lab-ink) !important;
-    border: 1px solid var(--lab-border-strong) !important;
-    font-weight: 700;
-  }
-
-  #resetExpBtn:hover {
-    background: #e2e8f0 !important;
-  }
-
-  .exp-rig-panel {
+  .torsion-page .exp-rig-panel {
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
 
-  .panel-head-row {
+  .torsion-page .panel-head-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -194,7 +96,7 @@
     gap: 10px;
   }
 
-  .panel-head-actions {
+  .torsion-page .panel-head-actions {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -218,14 +120,14 @@
 
   .graph-link-btn {
     color: #ffffff;
-    background: var(--lab-accent);
-    border: 1px solid var(--lab-accent-hover);
+    background: #1d4ed8;
+    border: 1px solid #1e40af;
     box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
   }
 
   .graph-link-btn:hover {
     transform: translateY(-1px);
-    background: var(--lab-accent-hover);
+    background: #1e40af;
   }
 
   .video-btn {
@@ -281,7 +183,7 @@
     max-width: 780px;
     background: #ffffff;
     border-radius: 14px;
-    border: 1px solid var(--lab-border);
+    border: 1px solid #cbd5e1;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     overflow: hidden;
   }
@@ -337,25 +239,25 @@
     line-height: 1.6;
   }
 
-  .exp-rig-panel .rig-box {
+  .torsion-page .rig-box {
     position: relative;
     width: 100%;
     min-height: 430px;
     height: 430px;
     border-radius: 10px;
-    border: 1px solid var(--lab-border-strong);
-    background: var(--lab-rig-bg);
+    border: 1px solid #94a3b8;
+    background: #e2e8f0;
     overflow: hidden;
   }
 
-  .exp-rig-panel #machineCanvas {
+  .torsion-page #machineCanvas {
     width: 100%;
     height: 100%;
     display: block;
-    background: var(--lab-rig-bg);
+    background: #e2e8f0;
   }
 
-  .exp-rig-panel .graph-box {
+  .torsion-page .graph-box {
     position: fixed;
     left: -9999px;
     top: -9999px;
@@ -370,8 +272,8 @@
     margin: 14px 0 12px;
     padding: 12px;
     border-radius: 10px;
-    background: var(--lab-subtle);
-    border: 1px solid var(--lab-border);
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
   }
 
   .machine-step-status {
@@ -382,7 +284,7 @@
     flex-wrap: wrap;
     font-size: 0.8rem;
     font-weight: 700;
-    color: var(--lab-ink);
+    color: #0f172a;
     margin-bottom: 10px;
   }
 
@@ -413,9 +315,9 @@
   .stage-btn {
     padding: 8px 10px;
     border-radius: 8px;
-    border: 1px solid var(--lab-border-strong);
+    border: 1px solid #94a3b8;
     background: #ffffff;
-    color: var(--lab-ink);
+    color: #0f172a;
     font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
@@ -424,7 +326,7 @@
 
   .stage-btn:hover:not(:disabled) {
     transform: translateY(-1px);
-    background: var(--lab-subtle);
+    background: #f1f5f9;
   }
 
   .stage-btn:disabled {
@@ -439,8 +341,8 @@
   }
 
   .stage-btn.mount-btn.active {
-    background: var(--lab-accent-soft);
-    border-color: var(--lab-accent);
+    background: #eff6ff;
+    border-color: #1d4ed8;
     color: #1e3a8a;
   }
 
@@ -454,19 +356,6 @@
     background: #fef2f2;
     border-color: #ef4444;
     color: #991b1b;
-  }
-
-  .obs-table th,
-  .obs-table th * {
-    background: var(--lab-subtle) !important;
-    color: var(--lab-ink) !important;
-    border-color: var(--lab-border) !important;
-  }
-
-  .obs-table td,
-  .obs-table td * {
-    color: var(--lab-ink-secondary) !important;
-    border-color: var(--lab-border) !important;
   }
 
   .rig-locked-overlay {
@@ -490,9 +379,6 @@
     line-height: 1.3;
   }
 
-  /* =======================================
-     DEDICATED TORSION TEST PDF PRINT STYLES
-     ======================================= */
   #torsionPrintOnly,
   #printGraphBox,
   #printCalcSection {
@@ -513,18 +399,18 @@
     .video-modal-backdrop,
     .no-print,
     .flash-list {
-      display: none !important;
+      display: none;
     }
 
     html, body {
-      background: #ffffff !important;
-      color: #000000 !important;
+      background: #ffffff;
+      color: #000000;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
     #torsionPrintOnly {
-      display: block !important;
+      display: block;
       margin-bottom: 16px;
       padding: 12px 14px;
       border: 1.5px solid #162a45;
@@ -533,7 +419,7 @@
     }
 
     #printGraphBox {
-      display: block !important;
+      display: block;
       margin: 14px 0;
       text-align: center;
       break-inside: avoid;
@@ -548,7 +434,7 @@
     }
 
     #printCalcSection {
-      display: block !important;
+      display: block;
       margin-top: 16px;
       padding: 14px 16px;
       border: 1px solid #162a45;
@@ -591,26 +477,26 @@
     .result-banner,
     .formula-box,
     .readout-bar {
-      box-shadow: none !important;
-      border: 1px solid #94a3b8 !important;
+      box-shadow: none;
+      border: 1px solid #94a3b8;
       break-inside: avoid;
     }
 
     .obs-table {
-      width: 100% !important;
-      border-collapse: collapse !important;
+      width: 100%;
+      border-collapse: collapse;
     }
 
     .obs-table th,
     .obs-table td {
-      border: 1px solid #334155 !important;
-      padding: 6px 8px !important;
-      font-size: 0.8rem !important;
+      border: 1px solid #334155;
+      padding: 6px 8px;
+      font-size: 0.8rem;
     }
   }
 
   @media (max-width: 768px) {
-    .exp-rig-panel .rig-box {
+    .torsion-page .rig-box {
       min-height: 320px;
       height: 320px;
     }
@@ -620,193 +506,189 @@
   }
 </style>
 
-<!-- PRINT-ONLY OFFICIAL HEADER FOR TORSION TEST PDF -->
-<div id="torsionPrintOnly">
-  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <img src="{{ url_for('static', filename='images/ssit_logo.png') }}" alt="SSIT Logo" style="height: 48px; width: auto;" />
-      <div>
-        <div style="font-size: 1rem; font-weight: 800; color: #162a45;">
-          SRI SIDDHARTHA INSTITUTE OF TECHNOLOGY, TUMAKURU
+<div class="torsion-page">
+  <!-- PRINT-ONLY OFFICIAL HEADER FOR TORSION TEST PDF -->
+  <div id="torsionPrintOnly">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <img src="{{ url_for('static', filename='images/ssit_logo.png') }}" alt="SSIT Logo" style="height: 48px; width: auto;" />
+        <div>
+          <div style="font-size: 1rem; font-weight: 800; color: #162a45;">
+            SRI SIDDHARTHA INSTITUTE OF TECHNOLOGY, TUMAKURU
+          </div>
+          <div style="font-size: 0.82rem; color: #334155;">
+            Department of Mechanical Engineering &bull; Strength of Materials Lab (22ME404)
+          </div>
         </div>
-        <div style="font-size: 0.82rem; color: #334155;">
-          Department of Mechanical Engineering &bull; Strength of Materials Lab (22ME404)
+      </div>
+      <div style="text-align: right; font-size: 0.8rem; color: #0f172a;">
+        <div><strong>Experiment {{ exp.exp_no }}:</strong> {{ exp.title }}</div>
+        {% if current_user %}
+          <div><strong>Name:</strong> {{ current_user.name }}</div>
+          <div><strong>USN:</strong> {{ current_user.usn }} | <strong>Sem:</strong> {{ current_user.semester }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEO DEMO MODAL -->
+  <div id="videoModal" class="video-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="video-modal-card">
+      <div class="video-modal-head">
+        <h3 id="videoModalTitle">Experiment {{ exp.exp_no }}: {{ exp.title }} — Video Demo</h3>
+        <button type="button" id="closeVideoModalBtn" class="video-modal-close">&times; Close</button>
+      </div>
+      <div class="video-modal-body">
+        <video id="expDemoVideo" controls playsinline preload="metadata">
+          <source src="{{ url_for('static', filename='videos/torsion_demo.mp4') }}" type="video/mp4" />
+          Your browser does not support HTML5 video playback.
+        </video>
+        <div id="videoPlaceholderNote" class="video-placeholder-note">
+          <strong>Video Demo Coming Soon</strong><br />
+          Upload your MP4 file to <code>static/videos/torsion_demo.mp4</code> to play it here.
         </div>
       </div>
     </div>
-    <div style="text-align: right; font-size: 0.8rem; color: #0f172a;">
-      <div><strong>Experiment {{ exp.exp_no }}:</strong> {{ exp.title }}</div>
-      {% if current_user %}
-        <div><strong>Name:</strong> {{ current_user.name }}</div>
-        <div><strong>USN:</strong> {{ current_user.usn }} | <strong>Sem:</strong> {{ current_user.semester }}</div>
-      {% endif %}
-    </div>
   </div>
-</div>
 
-<!-- VIDEO DEMO MODAL -->
-<div id="videoModal" class="video-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
-  <div class="video-modal-card">
-    <div class="video-modal-head">
-      <h3 id="videoModalTitle">Experiment {{ exp.exp_no }}: {{ exp.title }} — Video Demo</h3>
-      <button type="button" id="closeVideoModalBtn" class="video-modal-close">&times; Close</button>
+  <div class="exp-header">
+    <div class="top-bar">
+      <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
     </div>
-    <div class="video-modal-body">
-      <video id="expDemoVideo" controls playsinline preload="metadata">
-        <!-- Upload your video file to static/videos/torsion_demo.mp4 -->
-        <source src="{{ url_for('static', filename='videos/torsion_demo.mp4') }}" type="video/mp4" />
-        Your browser does not support HTML5 video playback.
-      </video>
-      <div id="videoPlaceholderNote" class="video-placeholder-note">
-        <strong>Video Demo Coming Soon</strong><br />
-        Upload your MP4 file to <code>static/videos/torsion_demo.mp4</code> to play it here.
+    <h1>Experiment {{ exp.exp_no }}: {{ exp.title }}</h1>
+    <p>{{ exp.description }}</p>
+  </div>
+
+  <div class="glass-card manual-card">
+    <div class="manual-card-head">
+      <h2>SSIT Lab Manual Sheet (22ME404)</h2>
+      <span class="manual-card-sub">Dept. of Mechanical Engineering, SSIT Tumakuru</span>
+    </div>
+    <div class="manual-grid">
+      <div class="manual-box">
+        <h3>Aim</h3>
+        <p>To determine modulus of rigidity (G) and maximum shear stress (&tau;_max) of a circular shaft under torsion across 3 trials.</p>
+      </div>
+      <div class="manual-box">
+        <h3>Apparatus</h3>
+        <p>Torsion Testing Machine with fixed headstock &amp; rotating torque-head chucks, angular degree scale, torque indicator, circular shaft specimen.</p>
+      </div>
+      <div class="manual-box">
+        <h3>Theory &amp; Key Formula</h3>
+        <p>Polar Moment of Inertia J = &pi;&middot;d&sup4;/32 [mm&sup4;]; Torsion Equation T/J = G&middot;&theta;/L = &tau;_max/r; Rigidity Modulus G = (T&middot;L) / (J&middot;&theta;) [GPa]; Max Shear Stress &tau;_max = (16&middot;T) / (&pi;&middot;d&sup3;) [MPa].</p>
+      </div>
+      <div class="manual-box">
+        <h3>Procedure</h3>
+        <ol>
+          <li>Select shaft material, diameter d, and gauge length L.</li>
+          <li>Turn on the torsion machine and chuck the cylindrical specimen between headstocks.</li>
+          <li>Click Run Trial for Trial 1, Trial 2, and Trial 3.</li>
+          <li>Release the shaft, turn off the machine, and download the complete PDF report.</li>
+        </ol>
       </div>
     </div>
   </div>
-</div>
 
-<div class="exp-header">
-  <div class="top-bar">
-    <a href="{{ url_for('experiments_list') }}" class="lab-btn">&larr; All 9 Experiments</a>
-  </div>
-  <h1>Experiment {{ exp.exp_no }}: {{ exp.title }}</h1>
-  <p>{{ exp.description }}</p>
-</div>
+  <div class="lab-grid">
+    <div class="glass-card">
+      <h2>1. Controls &amp; Observations</h2>
+      <div class="formula-box">J = &pi;d&sup4;/32 &nbsp;|&nbsp; G = (T&middot;L) / (J&middot;&theta;) &nbsp;|&nbsp; &tau;_max = 16T / (&pi;d&sup3;)</div>
 
-<div class="glass-card manual-card">
-  <div class="manual-card-head">
-    <h2>SSIT Lab Manual Sheet (22ME404)</h2>
-    <span class="manual-card-sub">Dept. of Mechanical Engineering, SSIT Tumakuru</span>
-  </div>
-  <div class="manual-grid">
-    <div class="manual-box">
-      <h3>Aim</h3>
-      <p>To determine modulus of rigidity (G) and maximum shear stress (&tau;_max) of a circular shaft under torsion across 3 trials.</p>
-    </div>
-    <div class="manual-box">
-      <h3>Apparatus</h3>
-      <p>Torsion Testing Machine with fixed headstock &amp; rotating torque-head chucks, angular degree scale, torque indicator, circular shaft specimen.</p>
-    </div>
-    <div class="manual-box">
-      <h3>Theory &amp; Key Formula</h3>
-      <p>Polar Moment of Inertia J = &pi;&middot;d&sup4;/32 [mm&sup4;]; Torsion Equation T/J = G&middot;&theta;/L = &tau;_max/r; Rigidity Modulus G = (T&middot;L) / (J&middot;&theta;) [GPa]; Max Shear Stress &tau;_max = (16&middot;T) / (&pi;&middot;d&sup3;) [MPa].</p>
-    </div>
-    <div class="manual-box">
-      <h3>Procedure</h3>
-      <ol>
-        <li>Select shaft material, diameter d, and gauge length L.</li>
-        <li>Turn on the torsion machine and chuck the cylindrical specimen between headstocks.</li>
-        <li>Click Run Trial for Trial 1, Trial 2, and Trial 3.</li>
-        <li>Release the shaft, turn off the machine, and download the complete PDF report.</li>
-      </ol>
-    </div>
-  </div>
-</div>
-
-<div class="lab-grid">
-  <div class="glass-card">
-    <h2>1. Controls &amp; Observations</h2>
-    <div class="formula-box">J = &pi;d&sup4;/32 &nbsp;|&nbsp; G = (T&middot;L) / (J&middot;&theta;) &nbsp;|&nbsp; &tau;_max = 16T / (&pi;d&sup3;)</div>
-
-    <div class="control-group">
-      <label for="matSelect">Shaft Material</label>
-      <select id="matSelect">
-        <option value="ms">Mild Steel (G ≈ 78–82 GPa)</option>
-        <option value="al">Aluminum Alloy (G ≈ 25–28 GPa)</option>
-        <option value="br">Cartridge Brass (G ≈ 36–40 GPa)</option>
-        <option value="as">Alloy Steel (G ≈ 79–84 GPa)</option>
-      </select>
-    </div>
-    <div class="control-group">
-      <label for="diaSlider">Shaft Diameter d (mm): <span id="diaVal">20.0</span> mm</label>
-      <input type="range" id="diaSlider" min="14" max="26" step="2" value="20.0" />
-    </div>
-    <div class="control-group">
-      <label for="lenSlider">Gauge Length L (mm): <span id="lenVal">250</span> mm</label>
-      <input type="range" id="lenSlider" min="150" max="400" step="25" value="250" />
-    </div>
-    <div class="control-group">
-      <label for="progSlider">Test Progress Target (%): <span id="progVal">100</span>%</label>
-      <input type="range" id="progSlider" min="10" max="100" step="5" value="100" />
-    </div>
-
-    <div class="machine-step-panel" id="machineStepPanel">
-      <div class="machine-step-status">
-        <span id="rigStageText">Step 1: Turn On Machine</span>
-        <span id="powerBadge" class="power-pill">&#9679; Machine OFF</span>
+      <div class="control-group">
+        <label for="matSelect">Shaft Material</label>
+        <select id="matSelect">
+          <option value="ms">Mild Steel (G &approx; 78&ndash;82 GPa)</option>
+          <option value="al">Aluminum Alloy (G &approx; 25&ndash;28 GPa)</option>
+          <option value="br">Cartridge Brass (G &approx; 36&ndash;40 GPa)</option>
+          <option value="as">Alloy Steel (G &approx; 79&ndash;84 GPa)</option>
+        </select>
       </div>
-      <div class="stage-btn-grid">
-        <button type="button" id="turnOnBtn" class="stage-btn power-on">1. Turn On Machine</button>
-        <button type="button" id="mountBtn" class="stage-btn mount-btn" disabled>2. Chuck Shaft</button>
-        <button type="button" id="unmountBtn" class="stage-btn unmount-btn" disabled>Release Shaft</button>
-        <button type="button" id="turnOffBtn" class="stage-btn power-off" disabled>Turn Off Machine</button>
+      <div class="control-group">
+        <label for="diaSlider">Shaft Diameter d (mm): <span id="diaVal">20.0</span> mm</label>
+        <input type="range" id="diaSlider" min="14" max="26" step="2" value="20.0" />
       </div>
-    </div>
-
-    <div class="btn-row" id="expActionRow">
-      <button type="button" id="runExpBtn" class="lab-btn primary" disabled>Run Trial 1 of 3</button>
-      <button type="button" id="resetExpBtn" class="lab-btn">Reset</button>
-    </div>
-    <div id="expBanner" class="result-banner">Click <strong>1. Turn On Machine</strong>, then <strong>2. Chuck Shaft</strong> before running a trial.</div>
-  </div>
-
-  <div class="glass-card exp-rig-panel">
-    <div class="panel-head-row">
-      <h2>2. Live Machine Simulation &amp; Tabulation</h2>
-      <div class="panel-head-actions">
-        <button type="button" id="openVideoBtn" class="video-btn">
-          &#9654; Play Video
-        </button>
-        <button
-          type="button"
-          id="downloadTorsionPdfBtn"
-          class="pdf-btn"
-          disabled
-          title="Complete at least 1 trial, release shaft, and turn off the machine to download."
-        >
-          &#128196; Download PDF Report
-        </button>
-        <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
-          Open Graph Page &rarr;
-        </a>
+      <div class="control-group">
+        <label for="lenSlider">Gauge Length L (mm): <span id="lenVal">250</span> mm</label>
+        <input type="range" id="lenSlider" min="150" max="400" step="25" value="250" />
       </div>
-    </div>
-    <div class="rig-box" id="rigBoxWrapper">
-      <canvas id="machineCanvas"></canvas>
-    </div>
-    <div class="readout-bar" id="expReadout"></div>
+      <div class="control-group">
+        <label for="progSlider">Test Progress Target (%): <span id="progVal">100</span>%</label>
+        <input type="range" id="progSlider" min="10" max="100" step="5" value="100" />
+      </div>
 
-    <!-- Off-screen chart used for storage + PDF snapshot -->
-    <div class="graph-box" aria-hidden="true">
-      <canvas id="expChart"></canvas>
-    </div>
+      <div class="machine-step-panel" id="machineStepPanel">
+        <div class="machine-step-status">
+          <span id="rigStageText">Step 1: Turn On Machine</span>
+          <span id="powerBadge" class="power-pill">&#9679; Machine OFF</span>
+        </div>
+        <div class="stage-btn-grid">
+          <button type="button" id="turnOnBtn" class="stage-btn power-on">1. Turn On Machine</button>
+          <button type="button" id="mountBtn" class="stage-btn mount-btn" disabled>2. Chuck Shaft</button>
+          <button type="button" id="unmountBtn" class="stage-btn unmount-btn" disabled>Release Shaft</button>
+          <button type="button" id="turnOffBtn" class="stage-btn power-off" disabled>Turn Off Machine</button>
+        </div>
+      </div>
 
-    <!-- Shown only inside exported PDF -->
-    <div id="printGraphBox">
-      <h3 style="margin: 0 0 6px; font-size: 0.95rem; color: #162a45;">Applied Torque (T) vs. Angle of Twist (&theta;) Graph</h3>
-      <img id="printGraphImg" src="" alt="Torsion Test Graph" />
-    </div>
-
-    <div class="table-box">
-      <table class="obs-table">
-        <thead>
-          <tr>
-            <th><span class="th-name">Trial</span><span class="th-formula">Run (1–3)</span></th>
-            <th><span class="th-name">Material</span><span class="th-formula">Dia d &amp; Len L</span></th>
-            <th><span class="th-name">Peak Torque</span><span class="th-formula">T [N&middot;m]</span></th>
-            <th><span class="th-name">Twist Angle &theta;</span><span class="th-formula">deg [rad]</span></th>
-            <th><span class="th-name">Rigidity Modulus</span><span class="th-formula">G [GPa]</span></th>
-            <th><span class="th-name">Max Shear Stress</span><span class="th-formula">&tau;_max [MPa]</span></th>
-          </tr>
-        </thead>
-        <tbody id="expTbody"></tbody>
-      </table>
+      <div class="btn-row" id="expActionRow">
+        <button type="button" id="runExpBtn" class="lab-btn primary" disabled>Run Trial 1 of 3</button>
+        <button type="button" id="resetExpBtn" class="lab-btn">Reset</button>
+      </div>
+      <div id="expBanner" class="result-banner">Click <strong>1. Turn On Machine</strong>, then <strong>2. Chuck Shaft</strong> before running a trial.</div>
     </div>
 
-    <!-- Deep Step-by-Step Calculations (auto-populated for PDF) -->
-    <div id="printCalcSection">
-      <h3>Detailed Step-by-Step Calculations</h3>
-      <div id="printCalcContent"></div>
+    <div class="glass-card exp-rig-panel">
+      <div class="panel-head-row">
+        <h2>2. Live Machine Simulation &amp; Tabulation</h2>
+        <div class="panel-head-actions">
+          <button type="button" id="openVideoBtn" class="video-btn">&#9654; Play Video</button>
+          <button
+            type="button"
+            id="downloadTorsionPdfBtn"
+            class="pdf-btn"
+            disabled
+            title="Complete at least 1 trial, release shaft, and turn off the machine to download."
+          >
+            &#128196; Download PDF Report
+          </button>
+          <a href="{{ url_for('open_experiment_graph', slug=exp.slug) }}" id="openGraphPageBtn" class="graph-link-btn">
+            Open Graph Page &rarr;
+          </a>
+        </div>
+      </div>
+      <div class="rig-box" id="rigBoxWrapper">
+        <canvas id="machineCanvas"></canvas>
+      </div>
+      <div class="readout-bar" id="expReadout"></div>
+
+      <div class="graph-box" aria-hidden="true">
+        <canvas id="expChart"></canvas>
+      </div>
+
+      <div id="printGraphBox">
+        <h3 style="margin: 0 0 6px; font-size: 0.95rem; color: #162a45;">Applied Torque (T) vs. Angle of Twist (&theta;) Graph</h3>
+        <img id="printGraphImg" src="" alt="Torsion Test Graph" />
+      </div>
+
+      <div class="table-box">
+        <table class="obs-table">
+          <thead>
+            <tr>
+              <th><span class="th-name">Trial</span><span class="th-formula">Run (1&ndash;3)</span></th>
+              <th><span class="th-name">Material</span><span class="th-formula">Dia d &amp; Len L</span></th>
+              <th><span class="th-name">Peak Torque</span><span class="th-formula">T [N&middot;m]</span></th>
+              <th><span class="th-name">Twist Angle &theta;</span><span class="th-formula">deg [rad]</span></th>
+              <th><span class="th-name">Rigidity Modulus</span><span class="th-formula">G [GPa]</span></th>
+              <th><span class="th-name">Max Shear Stress</span><span class="th-formula">&tau;_max [MPa]</span></th>
+            </tr>
+          </thead>
+          <tbody id="expTbody"></tbody>
+        </table>
+      </div>
+
+      <div id="printCalcSection">
+        <h3>Detailed Step-by-Step Calculations</h3>
+        <div id="printCalcContent"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -873,8 +755,8 @@
   let timer = null;
   let rows = [];
   let lastValidGraphDataURL = "";
+  let expMarkedCompleteOnServer = false;
 
-  // Video modal handlers
   openVideoBtn.addEventListener("click", () => {
     videoModal.classList.add("is-open");
     expDemoVideo.style.display = "block";
@@ -1414,41 +1296,17 @@
     }
 
     if (specimenMounted && !isAnimatingMount) {
-      drawSpecimen(
-        mCtx,
-        targetGripLeftStartX,
-        targetGaugeStartX,
-        targetGaugeEndX,
-        targetGripRightEndX,
-        axisY,
-        radiusPx,
-        twistVisualRad,
-        spec,
-        twistNorm
-      );
+      drawSpecimen(mCtx, targetGripLeftStartX, targetGaugeStartX, targetGaugeEndX, targetGripRightEndX, axisY, radiusPx, twistVisualRad, spec, twistNorm);
     } else if (machineOn || isAnimatingMount) {
       const moveT = isAnimatingMount ? smoothstep(Math.min(1, mountProgress / 0.65)) : 0;
       const curLeftX = trayX + (targetGripLeftStartX - trayX) * moveT;
       const curCenterY = (trayY - radiusPx) + (axisY - (trayY - radiusPx)) * moveT;
       const curTotalW = 28 + (fullSpecLen - 28) * moveT;
       const scaleW = curTotalW / fullSpecLen;
-
       const curGaugeStartX = curLeftX + (targetGaugeStartX - targetGripLeftStartX) * scaleW;
       const curGaugeEndX = curLeftX + (targetGaugeEndX - targetGripLeftStartX) * scaleW;
       const curRightEndX = curLeftX + curTotalW;
-
-      drawSpecimen(
-        mCtx,
-        curLeftX,
-        curGaugeStartX,
-        curGaugeEndX,
-        curRightEndX,
-        curCenterY,
-        radiusPx,
-        0,
-        spec,
-        0
-      );
+      drawSpecimen(mCtx, curLeftX, curGaugeStartX, curGaugeEndX, curRightEndX, curCenterY, radiusPx, 0, spec, 0);
     }
 
     drawSlidingChuck(mCtx, leftChuckX, axisY, chuckH, gripRadiusPx, jawOpenPx, false, 0, leftHeadX + 26);
@@ -1524,18 +1382,7 @@
     mCtx.translate(-focusX, -focusY);
 
     if (specimenMounted && !isAnimatingMount) {
-      drawSpecimen(
-        mCtx,
-        targetGripLeftStartX,
-        targetGaugeStartX,
-        targetGaugeEndX,
-        targetGripRightEndX,
-        axisY,
-        radiusPx,
-        twistVisualRad,
-        spec,
-        twistNorm
-      );
+      drawSpecimen(mCtx, targetGripLeftStartX, targetGaugeStartX, targetGaugeEndX, targetGripRightEndX, axisY, radiusPx, twistVisualRad, spec, twistNorm);
       drawSlidingChuck(mCtx, leftChuckX, axisY, chuckH, gripRadiusPx, jawOpenPx, false, 0, leftHeadX + 26);
       drawSlidingChuck(mCtx, rightChuckX, axisY, chuckH, gripRadiusPx, jawOpenPx, true, twistVisualRad, rightHeadX + 4);
     }
@@ -1597,8 +1444,6 @@
     }
   }
 
-let expMarkedCompleteOnServer = false;
-
   function notifyServerExperimentComplete() {
     if (expMarkedCompleteOnServer) return;
     expMarkedCompleteOnServer = true;
@@ -1619,7 +1464,8 @@ let expMarkedCompleteOnServer = false;
     .catch(() => {
       expMarkedCompleteOnServer = false;
     });
-  }  
+  }
+
   function applyWorkflowUI() {
     powerBadge.textContent = machineOn
       ? (specimenMounted ? "● Machine ON • Clamped" : "● Machine ON • Chucks Open")
@@ -1646,8 +1492,7 @@ let expMarkedCompleteOnServer = false;
     turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
     rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
 
-    // Enable Download PDF only after at least 1 trial is recorded, shaft is released, and machine is turned OFF
-   const canDownloadPdf =
+    const canDownloadPdf =
       completedTrials >= 1 &&
       !specimenMounted &&
       !machineOn &&
@@ -1667,6 +1512,7 @@ let expMarkedCompleteOnServer = false;
 
     updateButtonLabel();
   }
+
   function animateMountProgress(targetProgress, finalMountedState, msgAfter) {
     if (mountAnimFrame) cancelAnimationFrame(mountAnimFrame);
     isAnimatingMount = true;
@@ -1773,7 +1619,6 @@ let expMarkedCompleteOnServer = false;
     }
   }
 
-  // Dedicated Download PDF Handler for Torsion Test
   downloadPdfBtn.addEventListener("click", () => {
     if (downloadPdfBtn.disabled) return;
     buildStepByStepCalculations();
