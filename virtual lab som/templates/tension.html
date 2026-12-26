@@ -179,7 +179,16 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     font-size: 0.86rem;
+  }
+
+  .control-group label .slider-readout {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .control-group select {
@@ -810,15 +819,24 @@
       </select>
     </div>
     <div class="control-group">
-      <label for="d0Slider">Diameter d&#8320; (mm): <span id="d0Val">10.4</span></label>
+      <label for="d0Slider">
+        <span>Diameter d&#8320; (mm):</span>
+        <span class="slider-readout"><span id="d0Val">10.4</span></span>
+      </label>
       <input type="range" id="d0Slider" min="8" max="16" step="0.2" value="10.4" />
     </div>
     <div class="control-group">
-      <label for="l0Slider">Gauge Length l&#8320; (mm): <span id="l0Val">50</span></label>
+      <label for="l0Slider">
+        <span>Gauge Length l&#8320; (mm):</span>
+        <span class="slider-readout"><span id="l0Val">50</span></span>
+      </label>
       <input type="range" id="l0Slider" min="30" max="100" step="5" value="50" />
     </div>
     <div class="control-group">
-      <label for="progSlider">Test Progress (%): <span id="progVal">100</span>%</label>
+      <label for="progSlider">
+        <span>Test Progress (%):</span>
+        <span class="slider-readout"><span id="progVal">100</span>%</span>
+      </label>
       <input type="range" id="progSlider" min="5" max="100" step="5" value="100" />
     </div>
 
@@ -1642,7 +1660,15 @@
 
     document.getElementById("d0Val").textContent = d0.toFixed(1);
     document.getElementById("l0Val").textContent = l0.toFixed(0);
-    document.getElementById("progVal").textContent = Math.round((specimenMounted && hasStarted) ? prog * 100 : sliderPct);
+
+    const displayPct = (specimenMounted && hasStarted)
+      ? Math.round(prog * 100)
+      : Math.round(sliderPct);
+    document.getElementById("progVal").textContent = displayPct;
+    if (specimenMounted && isRunning) {
+      const snapped = Math.min(100, Math.max(5, Math.round(displayPct / 5) * 5));
+      progSlider.value = String(snapped);
+    }
 
     const a0 = (Math.PI * d0 * d0) / 4;
     updateButtonLabel();
@@ -1847,7 +1873,7 @@
     machineOn = false;
     specimenMounted = false;
     lastValidGraphDataURL = "";
-    progSlider.value = 100;
+    progSlider.value = "100";
     renderTable();
     bannerEl.innerHTML = "Reset complete. Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong> before running a trial.";
     applyWorkflowUI();
