@@ -579,7 +579,7 @@ def send_feedback_via_formspree(entry: dict) -> bool:
 @app.context_processor
 def inject_globals():
     user_info = None
-    if "user_id" in session:
+    if "user_id" in session and "admin_id" not in session:
         user_info = {
             "name": session.get("user_name"),
             "usn": session.get("user_usn"),
@@ -994,6 +994,7 @@ def admin_login():
             flash("Invalid Faculty ID/Email or password.", "error")
             return render_template("admin_login.html")
 
+        session.clear()
         session["admin_id"] = admin["id"]
         session["admin_name"] = admin["name"]
         session["admin_faculty_id"] = admin["faculty_id"]
@@ -1007,8 +1008,7 @@ def admin_login():
 
 @app.route("/admin/logout")
 def admin_logout():
-    for key in ["admin_id", "admin_name", "admin_faculty_id", "admin_email"]:
-        session.pop(key, None)
+    session.clear()
     flash("Logged out of Admin Dashboard.", "info")
     return redirect(url_for("admin_login"))
 
