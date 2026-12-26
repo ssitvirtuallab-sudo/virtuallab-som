@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <style>
     :root {
       --nav-bg: #ffffff;
@@ -142,7 +143,7 @@
     .flash-container {
       max-width: 1220px;
       margin: 16px auto 0;
-      padding: 0 20px;
+      padding: 0 22px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -164,7 +165,12 @@
     .flash-msg.error { border-left-color: #dc2626; background: #fef2f2; color: #991b1b; }
     .flash-msg.info { border-left-color: var(--brass); background: var(--brass-soft); color: #7c470b; }
 
-    .lab-main { width: 100%; }
+    .lab-main {
+      max-width: 1220px;
+      margin: 24px auto 64px;
+      padding: 0 22px;
+      width: 100%;
+    }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
