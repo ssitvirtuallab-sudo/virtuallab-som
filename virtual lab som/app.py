@@ -499,12 +499,23 @@ def profile():
     )
 
 
-@app.route("/experiment/<slug>/complete", methods=["POST"])
+@app.route("/api/experiment/<slug>/complete", methods=["POST"])
 @login_required
 def mark_experiment_complete(slug: str):
     if slug not in EXPERIMENTS_BY_SLUG:
-        flash("Experiment not found.", "error")
-        return redirect(url_for("experiments_list"))
+        return {"ok": False, "error": "Experiment not found."}, 404
+
+    data = request.get_json(silent=True) or {}
+    trials = int(data.get("trials", 0) or 0)
+    unmounted = bool(data.get("unmounted", False))
+    machine_off = bool(data.get("machine_off", False))
+
+    # Reject if the student did not actually complete the lab workflow
+    if trials < 1 or not unmounted or not machine_off:
+        return {
+            "ok": False,
+            "error": "Complete at least 1 trial, unmount specimen, and turn off the machine first.",
+        }, 400
 
     ph = "%s" if USE_POSTGRES else "?"
     conn = get_db_connection()
@@ -533,7 +544,32 @@ def mark_experiment_complete(slug: str):
         cur.close()
         conn.close()
 
-    flash(f"Marked {EXPERIMENTS_BY_SLUG[slug]['title']} as completed!", "success")
+    completed_slugs = get_completed_slugs(session["user_id"])
+    return {
+        "ok": True,
+        "slug": slug,
+        "completed_count": len(completed_slugs),
+        "total_count": len(EXPERIMENTS),
+    }, 200
+
+
+@app.route("/admin/reset-my-progress")
+@login_required
+def reset_my_progress():
+    ph = "%s" if USE_POSTGRES else "?"
+    conn = get_db_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            f"DELETE FROM completed_experiments WHERE user_id = {ph}",
+            (session["user_id"],),
+        )
+        conn.commit()
+    finally:
+        cur.close()
+        conn.close()
+
+    flash("Your experiment progress has been reset to 0 / 9.", "info")
     return redirect(url_for("profile"))
 
 
