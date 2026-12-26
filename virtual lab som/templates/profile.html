@@ -2,110 +2,550 @@
 {% block title %}My Profile | VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}
 
 {% block content %}
-<div style="max-width: 960px; margin: 24px auto 56px; padding: 0 18px;">
-  <!-- Student Info Card -->
-  <div style="
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --pf-navy: #162a45;
+    --pf-navy-deep: #0e1c30;
+    --pf-brass: #9a5b13;
+    --pf-brass-light: #e7cfa8;
+    --pf-brass-soft: #faf3e8;
+    --pf-ink: #18222f;
+    --pf-muted: #5d6a7c;
+    --pf-border: #dfd6c5;
+    --pf-surface: #ffffff;
+    --pf-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --pf-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .pf-shell {
+    max-width: 980px;
+    margin: 26px auto 68px;
+    padding: 0 18px;
+    font-family: var(--pf-font-sans);
+    color: var(--pf-ink);
+  }
+
+  /* Hero Student Banner */
+  .pf-hero {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 16px;
-    padding: 24px 28px;
+    gap: 20px;
+    padding: 28px 32px;
     margin-bottom: 22px;
+    border-radius: 16px;
+    background: linear-gradient(125deg, #102036 0%, #1b3456 58%, #25436b 100%);
+    border: 1px solid #2d4c75;
+    box-shadow: 0 14px 34px rgba(16, 32, 54, 0.22);
+    color: #ffffff;
+  }
+
+  .pf-hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(217, 160, 86, 0.22) 0%, rgba(217, 160, 86, 0) 72%);
+    pointer-events: none;
+  }
+
+  .pf-hero-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    z-index: 1;
+  }
+
+  .pf-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #d69d52 0%, #9a5b13 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.95rem;
+    font-weight: 800;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    flex-shrink: 0;
+  }
+
+  .pf-kicker {
+    display: inline-block;
+    font-family: var(--pf-font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #f6d5a8;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(246, 213, 168, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .pf-name {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .pf-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #dbe6f5;
+  }
+
+  .pf-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--pf-font-mono);
+    font-size: 0.76rem;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: #f3f7fc;
+  }
+
+  .pf-hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 1;
+  }
+
+  .pf-btn-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: #162a45;
+    background: #ffffff;
+    border: 1px solid #ffffff;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pf-btn-light:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+  }
+
+  .pf-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .pf-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px);
+  }
+
+  /* Two-Column Top Analytics Grid */
+  .pf-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.35fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .pf-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fcfaf6 100%);
+    border: 1px solid var(--pf-border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    box-shadow: 0 8px 24px rgba(24, 34, 47, 0.055);
+  }
+
+  .pf-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .pf-card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--pf-navy);
+    letter-spacing: -0.01em;
+  }
+
+  .pf-card-sub {
+    margin: 3px 0 0;
+    font-size: 0.8rem;
+    color: var(--pf-muted);
+  }
+
+  /* SVG Circular Progress Ring */
+  .pf-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 8px 0;
+  }
+
+  .pf-ring-box {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+  }
+
+  .pf-ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+  }
+
+  .pf-ring-pct {
+    font-family: var(--pf-font-mono);
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--pf-navy);
+  }
+
+  .pf-ring-lbl {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--pf-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+
+  .pf-ring-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .pf-mini-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #f6f2ea;
+    border: 1px solid #e6dfd1;
+    font-size: 0.82rem;
+  }
+
+  .pf-mini-stat strong {
+    font-family: var(--pf-font-mono);
+    color: var(--pf-navy);
+    font-size: 0.86rem;
+  }
+
+  /* Total Quiz Pill */
+  .pf-total-badge {
+    font-family: var(--pf-font-mono);
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    padding: 6px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Quiz Breakdown Sub-Cards */
+  .pf-quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .pf-quiz-box {
+    padding: 18px 20px;
     border-radius: 12px;
-    background: linear-gradient(120deg, #ffffff 0%, #faf7f2 65%, #f2ece1 100%);
-    border: 1px solid #c8bea9;
-    border-top: 4px solid #162a45;
-    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
-  ">
-    <div style="display: flex; align-items: center; gap: 16px;">
-      <div style="
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background: #162a45;
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.7rem;
-        font-weight: 800;
-        border: 3px solid #c8bea9;
-      ">
-        {{ current_user.name[0] | upper }}
-      </div>
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .pf-quiz-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(24, 34, 47, 0.08);
+  }
+
+  .pf-quiz-box.pre {
+    background: linear-gradient(155deg, #fbf4ea 0%, #f5ead9 100%);
+    border: 1px solid #e2c8a0;
+  }
+
+  .pf-quiz-box.post {
+    background: linear-gradient(155deg, #f0f4fa 0%, #e6edf6 100%);
+    border: 1px solid #c2d1e5;
+  }
+
+  .pf-quiz-label {
+    font-family: var(--pf-font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pf-quiz-box.pre .pf-quiz-label { color: #9a5b13; }
+  .pf-quiz-box.post .pf-quiz-label { color: #162a45; }
+
+  .pf-quiz-score {
+    font-family: var(--pf-font-mono);
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--pf-ink);
+    margin: 6px 0 8px;
+    line-height: 1;
+  }
+
+  .pf-quiz-score span {
+    font-size: 1.05rem;
+    color: var(--pf-muted);
+    font-weight: 600;
+  }
+
+  .pf-bar-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .pf-bar-fill.pre {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b86f1c 0%, #9a5b13 100%);
+  }
+
+  .pf-bar-fill.post {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2b5080 0%, #162a45 100%);
+  }
+
+  .pf-quiz-meta {
+    font-size: 0.76rem;
+    color: #556275;
+    font-weight: 600;
+  }
+
+  /* Footer Sync Notice */
+  .pf-sync-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 22px;
+    border-radius: 12px;
+    background: linear-gradient(120deg, #ffffff 0%, #f7f3ea 100%);
+    border: 1px solid var(--pf-border);
+    border-left: 4px solid #166534;
+    box-shadow: 0 4px 14px rgba(24, 34, 47, 0.04);
+  }
+
+  .pf-sync-text {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: #334155;
+  }
+
+  .pf-sync-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 820px) {
+    .pf-grid {
+      grid-template-columns: 1fr;
+    }
+    .pf-hero {
+      padding: 22px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .pf-quiz-grid {
+      grid-template-columns: 1fr;
+    }
+    .pf-ring-wrap {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+
+{% set ring_circ = 282.74 %}
+{% set ring_offset = ring_circ - (ring_circ * progress_percent / 100) %}
+{% set pre_pct = ((quiz_summary.pre_scored / 45) * 100) | round(0) %}
+{% set post_pct = ((quiz_summary.post_scored / 45) * 100) | round(0) %}
+{% set grand_pct = ((quiz_summary.total_scored / quiz_summary.total_possible) * 100) | round(0) if quiz_summary.total_possible else 0 %}
+
+<div class="pf-shell">
+  <!-- Hero Banner -->
+  <div class="pf-hero">
+    <div class="pf-hero-left">
+      <div class="pf-avatar">{{ current_user.name[0] | upper }}</div>
       <div>
-        <h1 style="margin: 0; font-size: 1.5rem; color: #18222f;">{{ current_user.name }}</h1>
-        <p style="margin: 4px 0 0; font-size: 0.92rem; color: #3d4856;">
-          <strong>USN:</strong> {{ current_user.usn }} &bull;
-          <strong>Sem:</strong> {{ current_user.semester }} &bull;
-          {{ current_user.email }}
-        </p>
+        <span class="pf-kicker">SSIT &bull; MECHANICAL ENGINEERING</span>
+        <h1 class="pf-name">{{ current_user.name }}</h1>
+        <div class="pf-meta-row">
+          <span class="pf-meta-chip">USN: {{ current_user.usn }}</span>
+          <span class="pf-meta-chip">SEM {{ current_user.semester }}</span>
+          <span class="pf-meta-chip">{{ current_user.email }}</span>
+        </div>
       </div>
     </div>
 
-    <a href="{{ url_for('logout') }}" class="lab-btn" style="border-color: #c8bea9;">Logout</a>
+    <div class="pf-hero-actions">
+      <a href="{{ url_for('experiments_list') }}" class="pf-btn-light">Open Experiments &rarr;</a>
+      <a href="{{ url_for('logout') }}" class="pf-btn-ghost">Logout</a>
+    </div>
   </div>
 
-  <!-- Overall Progress Bar -->
-  <div style="
-    padding: 22px 26px;
-    margin-bottom: 22px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid #c8bea9;
-    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.05);
-  ">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-      <h2 style="margin: 0; font-size: 1.15rem; color: #162a45;">Completed Experiments Progress</h2>
-      <span style="font-weight: 800; color: #9a5b13; font-size: 1rem;">
-        {{ completed_count }} / {{ total_count }} ({{ progress_percent }}%)
-      </span>
+  <!-- Analytics Grid -->
+  <div class="pf-grid">
+    <!-- Left Card: Circular Progress Ring -->
+    <div class="pf-card">
+      <div class="pf-card-head">
+        <div>
+          <h2 class="pf-card-title">Lab Completion</h2>
+          <p class="pf-card-sub">9 Strength of Materials experiments</p>
+        </div>
+      </div>
+
+      <div class="pf-ring-wrap">
+        <div class="pf-ring-box">
+          <svg width="112" height="112" viewBox="0 0 112 112">
+            <defs>
+              <linearGradient id="pfRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#162a45" />
+                <stop offset="100%" stop-color="#b86f1c" />
+              </linearGradient>
+            </defs>
+            <circle cx="56" cy="56" r="45" fill="none" stroke="#ece6da" stroke-width="10" />
+            <circle
+              cx="56" cy="56" r="45"
+              fill="none"
+              stroke="url(#pfRingGrad)"
+              stroke-width="10"
+              stroke-linecap="round"
+              stroke-dasharray="{{ ring_circ }}"
+              stroke-dashoffset="{{ ring_offset }}"
+              transform="rotate(-90 56 56)"
+            />
+          </svg>
+          <div class="pf-ring-center">
+            <span class="pf-ring-pct">{{ progress_percent }}%</span>
+            <span class="pf-ring-lbl">Done</span>
+          </div>
+        </div>
+
+        <div class="pf-ring-stats">
+          <div class="pf-mini-stat">
+            <span>Completed</span>
+            <strong>{{ completed_count }} / {{ total_count }}</strong>
+          </div>
+          <div class="pf-mini-stat">
+            <span>Remaining</span>
+            <strong>{{ total_count - completed_count }}</strong>
+          </div>
+          <div class="pf-mini-stat">
+            <span>Quiz Accuracy</span>
+            <strong>{{ grand_pct }}%</strong>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div style="width: 100%; height: 14px; background: #ece7dc; border-radius: 999px; overflow: hidden; border: 1px solid #dfd8ca;">
-      <div style="width: {{ progress_percent }}%; height: 100%; background: linear-gradient(90deg, #162a45 0%, #9a5b13 100%); transition: width 0.3s ease;"></div>
+    <!-- Right Card: Quiz Marks Summary -->
+    <div class="pf-card" style="border-top: 4px solid #9a5b13;">
+      <div class="pf-card-head">
+        <div>
+          <h2 class="pf-card-title">Quiz Marks Summary</h2>
+          <p class="pf-card-sub">Pre-Test &amp; Post-Test scores across all 9 experiments</p>
+        </div>
+        <span class="pf-total-badge">Total: {{ quiz_summary.total_scored }} / {{ quiz_summary.total_possible }}</span>
+      </div>
+
+      <div class="pf-quiz-grid">
+        <div class="pf-quiz-box pre">
+          <div class="pf-quiz-label">Pre-Test Marks</div>
+          <div class="pf-quiz-score">{{ quiz_summary.pre_scored }} <span>/ 45</span></div>
+          <div class="pf-bar-track">
+            <div class="pf-bar-fill pre" style="width: {{ pre_pct }}%;"></div>
+          </div>
+          <div class="pf-quiz-meta">{{ quiz_summary.pre_count }} of 9 quizzes attempted</div>
+        </div>
+
+        <div class="pf-quiz-box post">
+          <div class="pf-quiz-label">Post-Test Marks</div>
+          <div class="pf-quiz-score">{{ quiz_summary.post_scored }} <span>/ 45</span></div>
+          <div class="pf-bar-track">
+            <div class="pf-bar-fill post" style="width: {{ post_pct }}%;"></div>
+          </div>
+          <div class="pf-quiz-meta">{{ quiz_summary.post_count }} of 9 quizzes attempted</div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Quiz Marks Summary (Synced to Faculty Admin Dashboard) -->
-  <div style="
-    padding: 22px 26px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid #c8bea9;
-    border-left: 4px solid #9a5b13;
-    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.05);
-  ">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
-      <div>
-        <h2 style="margin: 0; font-size: 1.15rem; color: #162a45;">My Quiz Marks Summary</h2>
-        <p style="margin: 3px 0 0; font-size: 0.82rem; color: #64748b;">
-          Automatically recorded and shared with your Faculty Admin Dashboard.
-        </p>
-      </div>
-      <span style="font-size: 0.95rem; font-weight: 800; color: #166534; background: #dcfce7; border: 1px solid #86efac; padding: 5px 14px; border-radius: 999px;">
-        Total: {{ quiz_summary.total_scored }} / {{ quiz_summary.total_possible }}
-      </span>
+  <!-- Live Sync Banner -->
+  <div class="pf-sync-banner">
+    <div class="pf-sync-text">
+      <span class="pf-sync-dot"></span>
+      <span><strong>Faculty Sync Active:</strong> Your quiz scores are permanently locked (1 attempt each) and automatically updated on the Faculty Admin Dashboard.</span>
     </div>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
-      <div style="padding: 16px 18px; border-radius: 10px; background: #f7efe4; border: 1px solid #e3cfa8;">
-        <span style="font-size: 0.74rem; font-weight: 700; color: #9a5b13; text-transform: uppercase;">Pre-Test Marks</span>
-        <div style="font-size: 1.5rem; font-weight: 800; color: #18222f; margin-top: 4px;">
-          {{ quiz_summary.pre_scored }} / 45
-        </div>
-        <span style="font-size: 0.78rem; color: #64748b;">{{ quiz_summary.pre_count }} / 9 attempted</span>
-      </div>
-
-      <div style="padding: 16px 18px; border-radius: 10px; background: #eef2f7; border: 1px solid #b8c7db;">
-        <span style="font-size: 0.74rem; font-weight: 700; color: #162a45; text-transform: uppercase;">Post-Test Marks</span>
-        <div style="font-size: 1.5rem; font-weight: 800; color: #18222f; margin-top: 4px;">
-          {{ quiz_summary.post_scored }} / 45
-        </div>
-        <span style="font-size: 0.78rem; color: #64748b;">{{ quiz_summary.post_count }} / 9 attempted</span>
-      </div>
-    </div>
+    <a href="{{ url_for('feedback') }}" style="font-size: 0.8rem; font-weight: 700; color: #162a45; text-decoration: none;">
+      Need help? Submit Feedback &rarr;
+    </a>
   </div>
 </div>
 {% endblock %}
