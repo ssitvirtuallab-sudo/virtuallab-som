@@ -1,50 +1,159 @@
 {% extends "base.html" %}
 {% block title %}Student Login | VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}
 
+{% block extra_head %}
+<style>
+  .auth-shell {
+    max-width: 460px;
+    margin: 48px auto 72px;
+    padding: 0 18px;
+  }
+
+  .auth-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fcfaf6 100%);
+    border: 1px solid #dfd6c5;
+    border-top: 4px solid #162a45;
+    border-radius: 14px;
+    padding: 32px 30px;
+    box-shadow: 0 12px 30px rgba(24, 34, 47, 0.08);
+  }
+
+  .auth-kicker {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #9a5b13;
+    background: #f7efe4;
+    border: 1px solid #e3cfa8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+
+  .auth-card h1 {
+    margin: 0 0 6px;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #162a45;
+  }
+
+  .auth-sub {
+    margin: 0 0 22px;
+    font-size: 0.88rem;
+    color: #5d6a7c;
+    line-height: 1.5;
+  }
+
+  .auth-field {
+    margin-bottom: 16px;
+  }
+
+  .auth-field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+  }
+
+  .auth-field input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: #0f172a;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .auth-field input:focus {
+    border-color: #162a45;
+    box-shadow: 0 0 0 3px rgba(22, 42, 69, 0.12);
+  }
+
+  .auth-submit {
+    width: 100%;
+    padding: 11px 16px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1px solid #0f1d31;
+    background: linear-gradient(180deg, #1d3557 0%, #162a45 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(22, 42, 69, 0.18);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .auth-submit:hover {
+    background: #0f1d31;
+    transform: translateY(-1px);
+  }
+
+  .auth-footer {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #ece6da;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #5d6a7c;
+  }
+
+  .auth-footer a {
+    color: #9a5b13;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .auth-footer a:hover {
+    text-decoration: underline;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="exp-header">
-  <span class="exp-badge">STUDENT AUTHENTICATION &bull; SSIT TUMAKURU</span>
-  <h1>Student Login</h1>
-  <p>Sign in with your University Seat Number (USN) or Email to access the Strength of Materials experiments.</p>
-</div>
+<div class="auth-shell">
+  <div class="auth-card">
+    <span class="auth-kicker">STUDENT AUTHENTICATION &bull; SSIT TUMAKURU</span>
+    <h1>Student Login</h1>
+    <p class="auth-sub">Sign in with your University Seat Number (USN) or Email to access the Strength of Materials experiments.</p>
 
-<div class="glass-card auth-card">
-  <h2>Login to VirtualLab-SOM</h2>
-  <form method="post" action="{{ url_for('login') }}">
-    {% if next_url %}
-      <input type="hidden" name="next" value="{{ next_url }}" />
-    {% endif %}
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="auth-field">
+        <label for="identifier">USN or Email Address</label>
+        <input
+          type="text"
+          id="identifier"
+          name="identifier"
+          placeholder="e.g. 23ME018 or student@email.com"
+          required
+        >
+      </div>
 
-    <div class="control-group">
-      <label for="identifier">USN or Email Address</label>
-      <input
-        type="text"
-        id="identifier"
-        name="identifier"
-        placeholder="e.g., 23**0** or student@gmail.com"
-        required
-        autofocus
-      />
+      <div class="auth-field">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter your password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="auth-submit">Login &rarr;</button>
+    </form>
+
+    <div class="auth-footer">
+      New student? <a href="{{ url_for('register') }}">Register your USN here.</a>
     </div>
-
-    <div class="control-group">
-      <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        placeholder="Enter your password"
-        required
-      />
-    </div>
-
-    <div class="btn-row">
-      <button type="submit" class="lab-btn primary full">Login</button>
-    </div>
-  </form>
-
-  <div class="result-banner">
-    New student? <a href="{{ url_for('register') }}" class="auth-link">Register your USN here</a>.
   </div>
 </div>
 {% endblock %}
