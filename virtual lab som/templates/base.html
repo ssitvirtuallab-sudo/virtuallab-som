@@ -1,203 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --nav-bg: #ffffff;
+      --nav-border: #dfd8ca;
+      --ink: #18222f;
+      --ink-muted: #5d6a7c;
+      --navy: #162a45;
+      --navy-hover: #0f1d31;
+      --brass: #9a5b13;
+      --brass-soft: #f7efe4;
+      --bg-page: linear-gradient(145deg, #fcfbf8 0%, #f6f3ec 50%, #ece7dc 100%);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
 
-  <!-- WEBSITE ICONS (FAVICON FOR BROWSER TABS & GOOGLE SEARCH) -->
-  <link rel="icon"
-        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
-        type="image/png"
-        sizes="any" />
+    * {
+      box-sizing: border-box;
+    }
 
-  <link rel="icon"
-        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
-        type="image/png"
-        sizes="48x48" />
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--bg-page);
+      background-attachment: fixed;
+    }
 
-  <link rel="icon"
-        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
-        type="image/png"
-        sizes="192x192" />
+    /* Navbar */
+    .lab-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 24px;
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--nav-border);
+      box-shadow: 0 2px 10px rgba(24, 34, 47, 0.04);
+    }
 
-  <link rel="shortcut icon"
-        href="{{ url_for('static', filename='images/ssit_logo.png') }}"
-        type="image/png" />
+    .lab-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+    }
 
-  <link rel="apple-touch-icon"
-        href="{{ url_for('static', filename='images/ssit_logo.png') }}" />
+    .lab-brand img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    .lab-brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .lab-brand-sub {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .lab-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--navy);
+      background: #ffffff;
+      border: 1px solid #d5ccb9;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .lab-btn:hover {
+      background: #f6f2ea;
+      transform: translateY(-1px);
+    }
+
+    .lab-btn.primary {
+      color: #ffffff;
+      background: var(--navy);
+      border-color: var(--navy-hover);
+    }
+
+    .lab-btn.primary:hover {
+      background: var(--navy-hover);
+    }
+
+    .lab-btn.admin-pill {
+      color: var(--brass);
+      background: var(--brass-soft);
+      border-color: #e3cfa8;
+    }
+
+    .nav-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-decoration: none;
+      border: 2px solid #c8bea9;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-avatar:hover {
+      background: var(--brass);
+      transform: scale(1.05);
+    }
+
+    /* Flash Messages */
+    .flash-container {
+      max-width: 1180px;
+      margin: 16px auto 0;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flash-msg {
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid #c8bea9;
+      border-left: 4px solid var(--navy);
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(24, 34, 47, 0.04);
+    }
+
+    .flash-msg.success {
+      border-left-color: #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .flash-msg.error {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .flash-msg.info {
+      border-left-color: var(--brass);
+      background: var(--brass-soft);
+      color: #7c470b;
+    }
+
+    /* Main Content */
+    .lab-main {
+      width: 100%;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
-  <canvas id="starfieldBg"></canvas>
-
-  <div class="horizon-waves" aria-hidden="true">
-    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
-      <path d="M0,96 C240,40 480,145 760,92 C1020,44 1240,120 1440,72 L1440,160 L0,160 Z" fill="rgba(78, 17, 58, 0.58)"></path>
-      <path d="M0,114 C300,152 560,58 860,88 C1110,114 1290,56 1440,84 L1440,160 L0,160 Z" fill="rgba(26, 12, 38, 0.82)"></path>
-      <path d="M0,128 C360,102 680,148 1040,116 C1220,100 1350,124 1440,118 L1440,160 L0,160 Z" fill="#090514"></path>
-    </svg>
-  </div>
-
   <header class="lab-navbar">
-    <div class="brand-block" style="display: flex; align-items: center; gap: 12px;">
-      <img
-        src="{{ url_for('static', filename='images/ssit_logo.png') }}"
-        alt="SSIT Logo"
-        style="height: 52px; width: auto; object-fit: contain; display: block;"
-        onerror="this.style.display='none'"
-      />
+    <a href="{{ url_for('index') }}" class="lab-brand">
+      <img src="{{ url_for('static', filename='images/ssit_logo.png') }}" alt="SSIT Logo" onerror="this.style.display='none'">
       <div>
-        <strong>VirtualLab-SOM &bull; SSIT Tumakuru</strong>
-        <span>Sri Siddhartha Institute of Technology &bull; Department of Mechanical Engineering</span>
+        <div class="lab-brand-title">VirtualLab-SOM &bull; SSIT Tumakuru</div>
+        <div class="lab-brand-sub">Sri Siddhartha Institute of Technology &bull; Department of Mechanical Engineering</div>
       </div>
-    </div>
+    </a>
 
-    <div class="nav-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+    <nav class="lab-nav-links">
       <a href="{{ url_for('index') }}" class="lab-btn">Welcome</a>
       <a href="{{ url_for('experiments_list') }}" class="lab-btn primary">Experiments</a>
 
-   {% if session.get('admin_id') %}
-        <a href="{{ url_for('admin_dashboard') }}" class="lab-btn" style="border-color: #9a5b13; color: #9a5b13; font-weight: 700;">
-          Admin Panel
-        </a>
-      {% elif not current_user %}
-        <a href="{{ url_for('admin_login') }}" class="lab-btn" style="border-color: #c8bea9;">
-          Faculty Login
-        </a>
-      {% endif %}
-      
-      {% if current_user %}
-        <a
-          href="{{ url_for('profile') }}"
-          title="{{ current_user.name }} ({{ current_user.usn }}) — View Profile & Progress"
-          style="
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #162a45;
-            color: #ffffff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 0.95rem;
-            text-decoration: none;
-            border: 2px solid #c8bea9;
-            box-shadow: 0 2px 8px rgba(22, 42, 69, 0.18);
-            transition: transform 0.15s ease;
-          "
-          onmouseover="this.style.transform='scale(1.06)'"
-          onmouseout="this.style.transform='scale(1)'"
-        >
+      {% if session.get('admin_id') %}
+        <!-- Logged in as Faculty Admin: Student Login button is hidden -->
+        <a href="{{ url_for('admin_dashboard') }}" class="lab-btn admin-pill">Admin Panel</a>
+        <a href="{{ url_for('admin_logout') }}" class="lab-btn">Logout</a>
+      {% elif current_user %}
+        <!-- Logged in as Student -->
+        <a href="{{ url_for('profile') }}" class="nav-avatar" title="{{ current_user.name }} ({{ current_user.usn }})">
           {{ current_user.name[0] | upper }}
         </a>
       {% else %}
+        <!-- Neither logged in -->
+        <a href="{{ url_for('admin_login') }}" class="lab-btn admin-pill">Admin Panel</a>
         <a href="{{ url_for('login') }}" class="lab-btn">Login</a>
       {% endif %}
-    </div>
+    </nav>
   </header>
 
-  <main class="page-container">
-    {% if current_user %}
-      <div style="
-        max-width: 1200px;
-        margin: 12px auto 16px;
-        padding: 10px 16px;
-        border-radius: 8px;
-        background: #f7efe4;
-        border: 1px solid #e3cfa8;
-        border-left: 4px solid #162a45;
-        color: #162a45;
-        font-size: 0.9rem;
-        font-weight: 700;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-      ">
-        <span>Welcome back, {{ current_user.name }} ({{ current_user.usn }})!</span>
-        <span style="font-size: 0.82rem; font-weight: 600; color: #9a5b13;">
-          Sem {{ current_user.semester }}
-        </span>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash-msg {{ category }}">{{ message }}</div>
+        {% endfor %}
       </div>
     {% endif %}
+  {% endwith %}
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="flash-list">
-          {% for category, message in messages %}
-            <div class="flash-msg">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
-
+  <main class="lab-main">
     {% block content %}{% endblock %}
   </main>
 
-  <script>
-    (function () {
-      const canvas = document.getElementById("starfieldBg");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      let width = 0;
-      let height = 0;
-      let stars = [];
-
-      function createStars(count) {
-        stars = Array.from({ length: count }, () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: 0.6 + Math.random() * 1.7,
-          vx: (Math.random() - 0.5) * 0.24,
-          vy: -0.08 - Math.random() * 0.22,
-          phase: Math.random() * Math.PI * 2,
-          twinkleSpeed: 0.015 + Math.random() * 0.025
-        }));
-      }
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const targetCount = Math.max(70, Math.min(180, Math.floor((width * height) / 9500)));
-        createStars(targetCount);
-      }
-
-      function tick() {
-        ctx.clearRect(0, 0, width, height);
-        for (const s of stars) {
-          s.x += s.vx;
-          s.y += s.vy;
-          s.phase += s.twinkleSpeed;
-
-          if (s.x < -4) s.x = width + 4;
-          if (s.x > width + 4) s.x = -4;
-          if (s.y < -4) s.y = height - 80;
-          if (s.y > height) s.y = 0;
-
-          const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
-          ctx.fillStyle = `rgba(255, 250, 235, ${alpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        requestAnimationFrame(tick);
-      }
-
-      window.addEventListener("resize", resize);
-      resize();
-      requestAnimationFrame(tick);
-    })();
-  </script>
-
-  {% block scripts %}{% endblock %}
+  {% block extra_scripts %}{% endblock %}
 </body>
 </html>
