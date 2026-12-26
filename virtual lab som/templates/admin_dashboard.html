@@ -1,153 +1,571 @@
 {% extends "base.html" %}
-{% block title %}Faculty Admin Dashboard | VirtualLab-SOM{% endblock %}
+{% block title %}Faculty Admin Portal | VirtualLab-SOM{% endblock %}
 
-{% block content %}
-<div style="max-width: 1180px; margin: 24px auto 64px; padding: 0 18px;">
-  <div style="
+{% block extra_head %}
+<style>
+  /* Override page canvas for a distinct modern Admin theme */
+  html, body {
+    background: #f1f5f9 !important;
+    color: #0f172a;
+  }
+
+  .adm-wrap {
+    max-width: 1240px;
+    margin: 24px auto 72px;
+    padding: 0 20px;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  /* Command Hero Header */
+  .adm-hero {
+    position: relative;
+    overflow: hidden;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 14px;
-    padding: 22px 26px;
-    margin-bottom: 22px;
-    border-radius: 12px;
-    background: linear-gradient(120deg, #162a45 0%, #1e3a5f 100%);
-    color: #ffffff;
-  ">
-    <div>
-      <span style="font-size: 0.75rem; font-weight: 700; color: #f6d5a8; letter-spacing: 0.06em;">
-        FACULTY ADMIN PORTAL &bull; VIRTUALAB-SOM
-      </span>
-      <h1 style="margin: 4px 0 0; font-size: 1.55rem;">Student Progress &amp; Quiz Marks</h1>
+    gap: 18px;
+    padding: 28px 32px;
+    border-radius: 18px;
+    background: linear-gradient(125deg, #0f172a 0%, #115e59 62%, #0f766e 100%);
+    color: #f8fafc;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.16);
+    margin-bottom: 24px;
+  }
+
+  .adm-hero::before {
+    content: "";
+    position: absolute;
+    right: -70px;
+    top: -70px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45, 212, 191, 0.25) 0%, rgba(45, 212, 191, 0) 72%);
+    pointer-events: none;
+  }
+
+  .adm-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #99f6e4;
+    background: rgba(15, 23, 42, 0.38);
+    border: 1px solid rgba(153, 246, 228, 0.3);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .adm-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2dd4bf;
+    box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.2);
+  }
+
+  .adm-hero h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .adm-hero p {
+    margin: 6px 0 0;
+    font-size: 0.88rem;
+    color: #cbd5e1;
+  }
+
+  .adm-hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 1;
+  }
+
+  .adm-btn-csv {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: #0f172a;
+    background: #2dd4bf;
+    border: 1px solid #5eead4;
+    box-shadow: 0 6px 16px rgba(45, 212, 191, 0.28);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .adm-btn-csv:hover {
+    background: #5eead4;
+    transform: translateY(-1px);
+  }
+
+  /* KPI Grid */
+  .adm-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .adm-kpi {
+    position: relative;
+    padding: 20px 22px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .adm-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+  }
+
+  .adm-kpi::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+  }
+
+  .adm-kpi.k1::before { background: #0f766e; }
+  .adm-kpi.k2::before { background: #f59e0b; }
+  .adm-kpi.k3::before { background: #2563eb; }
+  .adm-kpi.k4::before { background: #10b981; }
+
+  .adm-kpi-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .adm-kpi-val {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 1.95rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 6px;
+    line-height: 1.1;
+  }
+
+  .adm-kpi-sub {
+    font-size: 0.76rem;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  /* Data Panel Card */
+  .adm-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.045);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .adm-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 24px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .adm-panel-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .adm-panel-sub {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: #64748b;
+  }
+
+  .adm-search {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 0.84rem;
+    color: #0f172a;
+    min-width: 240px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .adm-search:focus {
+    border-color: #0f766e;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  }
+
+  .adm-table-wrap {
+    overflow-x: auto;
+  }
+
+  .adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .adm-table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .adm-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+    vertical-align: middle;
+  }
+
+  .adm-table tbody tr:hover {
+    background: #f8fafc;
+  }
+
+  .adm-usn-pill {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0f766e;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .adm-sem-pill {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #334155;
+    background: #f1f5f9;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .adm-prog-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 110px;
+  }
+
+  .adm-prog-track {
+    flex: 1;
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .adm-prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0f766e 0%, #2dd4bf 100%);
+  }
+
+  .adm-score-pre {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 700;
+    color: #b45309;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+  }
+
+  .adm-score-post {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+  }
+
+  .adm-score-total {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 800;
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+  }
+
+  .adm-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .adm-btn-reset {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #fcd34d;
+    background: #fffbeb;
+    color: #b45309;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .adm-btn-reset:hover { background: #fef3c7; }
+
+  .adm-btn-del {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .adm-btn-del:hover { background: #fee2e2; }
+
+  .adm-empty {
+    padding: 28px;
+    text-align: center;
+    color: #64748b;
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 900px) {
+    .adm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 540px) {
+    .adm-kpis { grid-template-columns: 1fr; }
+    .adm-hero { padding: 22px; }
+    .adm-search { width: 100%; min-width: 0; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="adm-wrap">
+  <!-- Command Header -->
+  <div class="adm-hero">
+    <div style="z-index: 1;">
+      <div class="adm-kicker">
+        <span class="adm-dot"></span>
+        FACULTY ADMIN PORTAL &bull; LIVE SYNC
+      </div>
+      <h1>Student Progress &amp; Quiz Marks</h1>
+      <p>Monitor lab completion, Pre-Test/Post-Test quiz scores, export CSV reports, or reset/remove student accounts.</p>
     </div>
-    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-      <a href="{{ url_for('admin_export_csv') }}" class="lab-btn" style="background: #9a5b13; color: #fff; border: 1px solid #d9b88c; font-weight: 700;">
-        Export CSV Report
+
+    <div class="adm-hero-actions">
+      <a href="{{ url_for('admin_export_csv') }}" class="adm-btn-csv">
+        &#8681; Export CSV Report
       </a>
-      <a href="{{ url_for('admin_logout') }}" class="lab-btn" style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.35);">
-        Logout
-      </a>
     </div>
   </div>
 
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px;">
-    <div style="padding: 18px 20px; border-radius: 10px; background: #fff; border: 1px solid #c8bea9;">
-      <span style="font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Total Students</span>
-      <div style="font-size: 1.65rem; font-weight: 800; color: #162a45; margin-top: 4px;">{{ total_students }}</div>
+  <!-- KPI Cards -->
+  <div class="adm-kpis">
+    <div class="adm-kpi k1">
+      <div class="adm-kpi-label">Total Students</div>
+      <div class="adm-kpi-val">{{ total_students }}</div>
+      <div class="adm-kpi-sub">Registered accounts</div>
     </div>
-    <div style="padding: 18px 20px; border-radius: 10px; background: #fff; border: 1px solid #c8bea9;">
-      <span style="font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Avg. Completion</span>
-      <div style="font-size: 1.65rem; font-weight: 800; color: #9a5b13; margin-top: 4px;">{{ avg_completion }}%</div>
+    <div class="adm-kpi k2">
+      <div class="adm-kpi-label">Avg. Completion</div>
+      <div class="adm-kpi-val">{{ avg_completion }}%</div>
+      <div class="adm-kpi-sub">Across all students</div>
     </div>
-    <div style="padding: 18px 20px; border-radius: 10px; background: #fff; border: 1px solid #c8bea9;">
-      <span style="font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Total Experiments</span>
-      <div style="font-size: 1.65rem; font-weight: 800; color: #162a45; margin-top: 4px;">{{ total_exps }}</div>
+    <div class="adm-kpi k3">
+      <div class="adm-kpi-label">Total Experiments</div>
+      <div class="adm-kpi-val">{{ total_exps }}</div>
+      <div class="adm-kpi-sub">SOM lab curriculum</div>
     </div>
-    <div style="padding: 18px 20px; border-radius: 10px; background: #fff; border: 1px solid #c8bea9;">
-      <span style="font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Feedback Entries</span>
-      <div style="font-size: 1.65rem; font-weight: 800; color: #166534; margin-top: 4px;">{{ total_feedbacks }}</div>
+    <div class="adm-kpi k4">
+      <div class="adm-kpi-label">Feedback Entries</div>
+      <div class="adm-kpi-val">{{ total_feedbacks }}</div>
+      <div class="adm-kpi-sub">Student submissions</div>
     </div>
   </div>
 
-  <div style="padding: 20px 22px; border-radius: 12px; background: #fff; border: 1px solid #c8bea9; overflow-x: auto; margin-bottom: 24px;">
-    <h2 style="margin: 0 0 14px; font-size: 1.15rem; color: #162a45;">Enrolled Students</h2>
-    <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
-      <thead>
-        <tr style="background: #f6f3ec; text-align: left; border-bottom: 2px solid #c8bea9;">
-          <th style="padding: 10px 12px;">USN</th>
-          <th style="padding: 10px 12px;">Name</th>
-          <th style="padding: 10px 12px;">Sem</th>
-          <th style="padding: 10px 12px;">Completed</th>
-          <th style="padding: 10px 12px;">Progress</th>
-          <th style="padding: 10px 12px;">Pre-Test</th>
-          <th style="padding: 10px 12px;">Post-Test</th>
-          <th style="padding: 10px 12px;">Total Quiz</th>
-          <th style="padding: 10px 12px;">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for student in students %}
-          <tr style="border-bottom: 1px solid #e5e7eb;">
-            <td style="padding: 10px 12px; font-weight: 700; color: #162a45;">{{ student.usn }}</td>
-            <td style="padding: 10px 12px;">{{ student.name }}</td>
-            <td style="padding: 10px 12px;">{{ student.semester }}</td>
-            <td style="padding: 10px 12px;">{{ student.completed_count }} / {{ total_exps }}</td>
-            <td style="padding: 10px 12px;">{{ student.progress_percent }}%</td>
-            <td style="padding: 10px 12px; color: #9a5b13; font-weight: 700;">{{ student.pre_scored }} / 45</td>
-            <td style="padding: 10px 12px; color: #162a45; font-weight: 700;">{{ student.post_scored }} / 45</td>
-            <td style="padding: 10px 12px;">
-              <strong style="color: #166534;">{{ student.quiz_total_scored }} / {{ student.quiz_max }}</strong>
-            </td>
-            <td style="padding: 10px 12px;">
-              <div style="display: flex; gap: 6px; align-items: center;">
-                <form
-                  method="POST"
-                  action="{{ url_for('admin_reset_student', user_id=student.id) }}"
-                  onsubmit="return confirm('Reset ALL progress and quiz marks for {{ student.name }} ({{ student.usn }})?');"
-                  style="margin: 0;"
-                >
-                  <button
-                    type="submit"
-                    style="padding: 5px 10px; border-radius: 6px; border: 1px solid #d9b88c; background: #f7efe4; color: #9a5b13; font-size: 0.78rem; font-weight: 700; cursor: pointer;"
-                  >
-                    Reset
-                  </button>
-                </form>
+  <!-- Enrolled Students Panel -->
+  <div class="adm-panel">
+    <div class="adm-panel-head">
+      <div>
+        <h2 class="adm-panel-title">Enrolled Students</h2>
+        <p class="adm-panel-sub">Click Reset to clear marks/attempts or Delete to remove the student login.</p>
+      </div>
+      <input
+        type="text"
+        id="studentSearch"
+        class="adm-search"
+        placeholder="Search by USN or Name..."
+        onkeyup="filterStudents()"
+      >
+    </div>
 
-                <form
-                  method="POST"
-                  action="{{ url_for('admin_delete_student', user_id=student.id) }}"
-                  onsubmit="return confirm('PERMANENTLY DELETE login for {{ student.name }} ({{ student.usn }})? This cannot be undone.');"
-                  style="margin: 0;"
-                >
-                  <button
-                    type="submit"
-                    style="padding: 5px 10px; border-radius: 6px; border: 1px solid #fca5a5; background: #fef2f2; color: #b91c1c; font-size: 0.78rem; font-weight: 700; cursor: pointer;"
-                  >
-                    Delete
-                  </button>
-                </form>
-              </div>
-            </td>
-          </tr>
-        {% else %}
+    <div class="adm-table-wrap">
+      <table class="adm-table" id="studentsTable">
+        <thead>
           <tr>
-            <td colspan="9" style="padding: 16px; text-align: center; color: #64748b;">No students registered yet.</td>
+            <th>USN</th>
+            <th>Student Name</th>
+            <th>Sem</th>
+            <th>Completed</th>
+            <th>Progress</th>
+            <th>Pre-Test</th>
+            <th>Post-Test</th>
+            <th>Total Quiz</th>
+            <th>Actions</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for student in students %}
+            <tr>
+              <td><span class="adm-usn-pill">{{ student.usn }}</span></td>
+              <td style="font-weight: 700;">{{ student.name }}</td>
+              <td><span class="adm-sem-pill">Sem {{ student.semester }}</span></td>
+              <td>{{ student.completed_count }} / {{ total_exps }}</td>
+              <td>
+                <div class="adm-prog-cell">
+                  <div class="adm-prog-track">
+                    <div class="adm-prog-fill" style="width: {{ student.progress_percent }}%;"></div>
+                  </div>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;">
+                    {{ student.progress_percent }}%
+                  </span>
+                </div>
+              </td>
+              <td><span class="adm-score-pre">{{ student.pre_scored }} / 45</span></td>
+              <td><span class="adm-score-post">{{ student.post_scored }} / 45</span></td>
+              <td><span class="adm-score-total">{{ student.quiz_total_scored }} / {{ student.quiz_max }}</span></td>
+              <td>
+                <div class="adm-actions">
+                  <form
+                    method="POST"
+                    action="{{ url_for('admin_reset_student', user_id=student.id) }}"
+                    onsubmit="return confirm('Reset ALL progress and quiz marks for {{ student.name }} ({{ student.usn }})?');"
+                    style="margin: 0;"
+                  >
+                    <button type="submit" class="adm-btn-reset">Reset</button>
+                  </form>
+
+                  <form
+                    method="POST"
+                    action="{{ url_for('admin_delete_student', user_id=student.id) }}"
+                    onsubmit="return confirm('PERMANENTLY DELETE login for {{ student.name }} ({{ student.usn }})? This cannot be undone.');"
+                    style="margin: 0;"
+                  >
+                    <button type="submit" class="adm-btn-del">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="9" class="adm-empty">No students registered yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  <div style="padding: 20px 22px; border-radius: 12px; background: #fff; border: 1px solid #c8bea9; overflow-x: auto;">
-    <h2 style="margin: 0 0 14px; font-size: 1.15rem; color: #162a45;">Recent Student Feedback</h2>
-    <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
-      <thead>
-        <tr style="background: #f6f3ec; text-align: left; border-bottom: 2px solid #c8bea9;">
-          <th style="padding: 10px 12px;">Date</th>
-          <th style="padding: 10px 12px;">Student</th>
-          <th style="padding: 10px 12px;">Experiment</th>
-          <th style="padding: 10px 12px;">Rating</th>
-          <th style="padding: 10px 12px;">Message</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for fb in feedbacks %}
-          <tr style="border-bottom: 1px solid #e5e7eb;">
-            <td style="padding: 10px 12px; white-space: nowrap;">{{ fb.created_at }}</td>
-            <td style="padding: 10px 12px;">{{ fb.student_name or 'Anonymous' }}</td>
-            <td style="padding: 10px 12px;">{{ fb.experiment_ref }}</td>
-            <td style="padding: 10px 12px; font-weight: 700;">{{ fb.rating }} / 5</td>
-            <td style="padding: 10px 12px;">{{ fb.message }}</td>
-          </tr>
-        {% else %}
+  <!-- Feedback Panel -->
+  <div class="adm-panel">
+    <div class="adm-panel-head">
+      <div>
+        <h2 class="adm-panel-title">Recent Student Feedback</h2>
+        <p class="adm-panel-sub">Latest submissions from the VirtualLab-SOM feedback form.</p>
+      </div>
+    </div>
+
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
           <tr>
-            <td colspan="5" style="padding: 16px; text-align: center; color: #64748b;">No feedback entries yet.</td>
+            <th>Date</th>
+            <th>Student</th>
+            <th>Experiment</th>
+            <th>Rating</th>
+            <th>Message</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for fb in feedbacks %}
+            <tr>
+              <td style="white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #64748b;">
+                {{ fb.created_at }}
+              </td>
+              <td style="font-weight: 600;">{{ fb.student_name or 'Anonymous' }}</td>
+              <td>{{ fb.experiment_ref }}</td>
+              <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #0f766e;">
+                {{ fb.rating }} / 5
+              </td>
+              <td>{{ fb.message }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5" class="adm-empty">No feedback entries yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
+
+<script>
+  function filterStudents() {
+    const query = document.getElementById("studentSearch").value.toUpperCase();
+    const rows = document.querySelectorAll("#studentsTable tbody tr");
+    rows.forEach((row) => {
+      const text = row.textContent.toUpperCase();
+      row.style.display = text.includes(query) ? "" : "none";
+    });
+  }
+</script>
 {% endblock %}
