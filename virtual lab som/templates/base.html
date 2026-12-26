@@ -6,110 +6,20 @@
   <title>{% block title %}VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=reset1">
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-
-    :root {
-      --cl-bg-gradient: linear-gradient(145deg, #fcfbf8 0%, #f6f3ec 50%, #ece7dc 100%);
-      --cl-surface: #ffffff;
-      --cl-surface-muted: #f4f1ea;
-      --cl-ink: #18222f;
-      --cl-ink-body: #3d4856;
-      --cl-ink-muted: #647080;
-      --cl-navy: #162a45;
-      --cl-navy-hover: #0f1d31;
-      --cl-brass: #9a5b13;
-      --cl-brass-soft: #f7efe4;
-      --cl-border: #dfd8ca;
-      --cl-border-strong: #c8bea9;
-      --cl-shadow: 0 6px 20px rgba(24, 34, 47, 0.06), 0 2px 6px rgba(24, 34, 47, 0.04);
-    }
-
-    html, body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-      color: var(--cl-ink);
-      background: var(--cl-bg-gradient);
-      background-attachment: fixed;
-      overflow-x: hidden;
-    }
-
-    .lab-navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 24px;
-      background: rgba(252, 251, 248, 0.96);
-      border-bottom: 1px solid var(--cl-border-strong);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(10px);
-    }
-
     .lab-brand {
       display: flex;
       align-items: center;
       gap: 12px;
       text-decoration: none;
-      color: var(--cl-ink);
     }
 
     .lab-brand img {
       width: 40px;
       height: 40px;
       object-fit: contain;
-    }
-
-    .brand-block strong {
-      display: block;
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--cl-navy);
-    }
-
-    .brand-block span {
-      font-size: 0.76rem;
-      color: var(--cl-ink-muted);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .page-container {
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 24px 20px 56px;
-    }
-
-    .lab-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 14px;
-      border-radius: 7px;
-      border: 1px solid var(--cl-border-strong);
-      background: var(--cl-surface);
-      color: var(--cl-navy);
-      font-size: 0.84rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .lab-btn.primary {
-      background: var(--cl-navy);
-      border-color: var(--cl-navy-hover);
-      color: #ffffff;
     }
 
     .lab-btn.admin-pill {
@@ -132,19 +42,6 @@
       text-decoration: none;
       border: 2px solid var(--cl-border-strong);
     }
-
-    .flash-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-    .flash-msg {
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: var(--cl-brass-soft);
-      border: 1px solid #e3cfa8;
-      color: var(--cl-brass);
-      font-weight: 600;
-      font-size: 0.88rem;
-    }
-    .flash-msg.success { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
-    .flash-msg.error { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
