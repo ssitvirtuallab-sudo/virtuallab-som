@@ -55,9 +55,19 @@
       </div>
     </div>
 
-    <div class="nav-actions" style="display: flex; align-items: center; gap: 10px;">
+    <div class="nav-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
       <a href="{{ url_for('index') }}" class="lab-btn">Welcome</a>
       <a href="{{ url_for('experiments_list') }}" class="lab-btn primary">Experiments</a>
+
+      {% if session.get('admin_id') %}
+        <a href="{{ url_for('admin_dashboard') }}" class="lab-btn" style="border-color: #9a5b13; color: #9a5b13; font-weight: 700;">
+          Admin Panel
+        </a>
+      {% else %}
+        <a href="{{ url_for('admin_login') }}" class="lab-btn" style="border-color: #c8bea9;">
+          Faculty Login
+        </a>
+      {% endif %}
 
       {% if current_user %}
         <a
