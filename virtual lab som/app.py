@@ -53,6 +53,7 @@ FORMSPREE_URL = os.environ.get(
     "https://formspree.io/f/xyejjoaj"
 )
 
+ADMIN_SETUP_CODE = os.environ.get("ADMIN_SETUP_CODE", "SSIT-SOM-ADMIN")
 
 # ==========================================
 # EXPERIMENT DATA
