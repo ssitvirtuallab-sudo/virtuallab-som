@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import os
 import secrets
@@ -54,6 +56,7 @@ FORMSPREE_URL = os.environ.get(
 )
 
 ADMIN_SETUP_CODE = os.environ.get("ADMIN_SETUP_CODE", "SSIT-SOM-ADMIN")
+
 
 # ==========================================
 # EXPERIMENT DATA
@@ -211,6 +214,18 @@ def init_db():
             )
             """
         )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS admins (
+                id SERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                faculty_id TEXT UNIQUE NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
     else:
         cur.execute(
             """
@@ -251,6 +266,18 @@ def init_db():
             )
             """
         )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS admins (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                faculty_id TEXT UNIQUE NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
 
     conn.commit()
     cur.close()
@@ -282,7 +309,7 @@ def get_completed_slugs(user_id: int) -> set:
 
 
 # ==========================================
-# LOGIN REQUIRED DECORATOR
+# LOGIN REQUIRED DECORATORS
 # ==========================================
 
 def login_required(view):
@@ -291,6 +318,16 @@ def login_required(view):
         if "user_id" not in session:
             flash("Please log in to access the VirtualLab-SOM experiments.", "error")
             return redirect(url_for("login"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def admin_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if "admin_id" not in session:
+            flash("Please log in as an admin to access the Faculty Dashboard.", "error")
+            return redirect(url_for("admin_login"))
         return view(*args, **kwargs)
     return wrapped
 
@@ -572,6 +609,213 @@ def reset_my_progress():
 
     flash("Your experiment progress has been reset to 0 / 9.", "info")
     return redirect(url_for("profile"))
+
+
+# ==========================================
+# ADMIN AUTH & DASHBOARD ROUTES
+# ==========================================
+
+@app.route("/admin/register", methods=["GET", "POST"])
+def admin_register():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        faculty_id = request.form.get("faculty_id", "").strip().upper()
+        email = request.form.get("email", "").strip().lower()
+        invite_code = request.form.get("invite_code", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if not all([name, faculty_id, email, invite_code, password]):
+            flash("Please fill in all required fields.", "error")
+            return render_template("admin_register.html")
+
+        if invite_code != ADMIN_SETUP_CODE:
+            flash("Invalid Admin Invite Code.", "error")
+            return render_template("admin_register.html")
+
+        if password != confirm_password:
+            flash("Passwords do not match.", "error")
+            return render_template("admin_register.html")
+
+        if len(password) < 6:
+            flash("Password must be at least 6 characters long.", "error")
+            return render_template("admin_register.html")
+
+        password_hash = generate_password_hash(password)
+        created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        ph = "%s" if USE_POSTGRES else "?"
+
+        conn = get_db_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute(
+                f"SELECT id FROM admins WHERE faculty_id = {ph} OR email = {ph}",
+                (faculty_id, email),
+            )
+            if cur.fetchone():
+                flash("An admin account with this Faculty ID or Email already exists.", "error")
+                return render_template("admin_register.html")
+
+            cur.execute(
+                f"""
+                INSERT INTO admins (name, faculty_id, email, password_hash, created_at)
+                VALUES ({ph}, {ph}, {ph}, {ph}, {ph})
+                """,
+                (name, faculty_id, email, password_hash, created_at),
+            )
+            conn.commit()
+        finally:
+            cur.close()
+            conn.close()
+
+        flash("Admin registration successful! You can now log in.", "success")
+        return redirect(url_for("admin_login"))
+
+    return render_template("admin_register.html")
+
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if request.method == "POST":
+        identifier = (request.form.get("identifier") or "").strip()
+        password = request.form.get("password", "")
+
+        if not identifier or not password:
+            flash("Please enter your Faculty ID/Email and password.", "error")
+            return render_template("admin_login.html")
+
+        ph = "%s" if USE_POSTGRES else "?"
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor) if USE_POSTGRES else conn.cursor()
+        try:
+            cur.execute(
+                f"SELECT * FROM admins WHERE faculty_id = {ph} OR email = {ph}",
+                (identifier.upper(), identifier.lower()),
+            )
+            admin = cur.fetchone()
+        finally:
+            cur.close()
+            conn.close()
+
+        if not admin or not check_password_hash(admin["password_hash"], password):
+            flash("Invalid Faculty ID/Email or password.", "error")
+            return render_template("admin_login.html")
+
+        session["admin_id"] = admin["id"]
+        session["admin_name"] = admin["name"]
+        session["admin_faculty_id"] = admin["faculty_id"]
+        session["admin_email"] = admin["email"]
+
+        flash(f"Welcome, {admin['name']}!", "success")
+        return redirect(url_for("admin_dashboard"))
+
+    return render_template("admin_login.html")
+
+
+@app.route("/admin/logout")
+def admin_logout():
+    for key in ["admin_id", "admin_name", "admin_faculty_id", "admin_email"]:
+        session.pop(key, None)
+    flash("Logged out of Admin Dashboard.", "info")
+    return redirect(url_for("admin_login"))
+
+
+@app.route("/admin")
+@admin_required
+def admin_dashboard():
+    conn = get_db_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor) if USE_POSTGRES else conn.cursor()
+    try:
+        cur.execute("SELECT id, name, usn, semester, email, created_at FROM users ORDER BY created_at DESC")
+        raw_students = cur.fetchall()
+
+        cur.execute("SELECT user_id, experiment_slug, completed_at FROM completed_experiments")
+        comp_rows = cur.fetchall()
+
+        cur.execute(
+            "SELECT created_at, student_name, sender_email, experiment_ref, category, rating, message "
+            "FROM feedback_entries ORDER BY id DESC LIMIT 50"
+        )
+        feedbacks = cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+    comp_map = {}
+    for r in comp_rows:
+        uid = r["user_id"]
+        comp_map.setdefault(uid, []).append(r["experiment_slug"])
+
+    total_exps = len(EXPERIMENTS)
+    students = []
+    for s in raw_students:
+        slugs = comp_map.get(s["id"], [])
+        done = len(slugs)
+        pct = round((done / total_exps) * 100) if total_exps else 0
+        students.append({
+            "id": s["id"],
+            "name": s["name"],
+            "usn": s["usn"],
+            "semester": s["semester"],
+            "email": s["email"],
+            "created_at": s["created_at"],
+            "completed_count": done,
+            "progress_percent": pct,
+            "completed_slugs": slugs,
+        })
+
+    return render_template(
+        "admin_dashboard.html",
+        students=students,
+        feedbacks=feedbacks,
+        total_exps=total_exps,
+        total_students=len(students),
+        total_feedbacks=len(feedbacks),
+        avg_completion=round(
+            sum(st["progress_percent"] for st in students) / len(students)
+        ) if students else 0,
+    )
+
+
+@app.route("/admin/export-csv")
+@admin_required
+def admin_export_csv():
+    conn = get_db_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor) if USE_POSTGRES else conn.cursor()
+    try:
+        cur.execute("SELECT id, name, usn, semester, email, created_at FROM users ORDER BY usn ASC")
+        students = cur.fetchall()
+        cur.execute("SELECT user_id, experiment_slug FROM completed_experiments")
+        comp_rows = cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+    comp_map = {}
+    for r in comp_rows:
+        comp_map.setdefault(r["user_id"], set()).add(r["experiment_slug"])
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    headers = ["USN", "Name", "Semester", "Email", "Completed (out of 9)", "Progress %"] + [
+        e["code"] for e in EXPERIMENTS
+    ]
+    writer.writerow(headers)
+
+    for s in students:
+        done_set = comp_map.get(s["id"], set())
+        done_count = len(done_set)
+        pct = round((done_count / len(EXPERIMENTS)) * 100) if EXPERIMENTS else 0
+        row = [s["usn"], s["name"], s["semester"], s["email"], done_count, f"{pct}%"] + [
+            "Done" if e["slug"] in done_set else "Pending" for e in EXPERIMENTS
+        ]
+        writer.writerow(row)
+
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=VirtualLab_SOM_Student_Progress.csv"},
+    )
 
 
 # ==========================================
