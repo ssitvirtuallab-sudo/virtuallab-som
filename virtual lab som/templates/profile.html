@@ -110,6 +110,9 @@
           <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="lab-btn primary" style="flex: 1; text-align: center; font-size: 0.82rem; padding: 8px;">
             {{ 'Revisit Lab' if is_done else 'Open Lab' }}
           </a>
+          <a href="{{ url_for('experiment_quiz', slug=exp.slug) }}" class="lab-btn" style="font-size: 0.82rem; padding: 8px 10px; border-color: #9a5b13; color: #9a5b13; font-weight: 700;">
+            Viva Quiz
+          </a>
         </div>
       </div>
     {% endfor %}
