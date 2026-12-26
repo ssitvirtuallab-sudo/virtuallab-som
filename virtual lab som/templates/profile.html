@@ -2,7 +2,7 @@
 {% block title %}My Profile | VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}
 
 {% block content %}
-<div style="max-width: 920px; margin: 24px auto 56px; padding: 0 18px;">
+<div style="max-width: 960px; margin: 24px auto 56px; padding: 0 18px;">
   <!-- Student Info Card -->
   <div style="
     display: flex;
@@ -68,14 +68,14 @@
     </div>
   </div>
 
-  <!-- All 9 Experiments Checklist (Auto-tracked only) -->
-  <div style="
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-  ">
+  <!-- All 9 Experiments Checklist (Auto-tracked + Locked Pre/Post Marks) -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px;">
     {% for exp in experiments %}
+      {% set exp_info = progress_map.get(exp.slug) %}
       {% set is_done = exp.slug in completed_slugs %}
+      {% set pre_done = exp_info and exp_info.pre_score is not none %}
+      {% set post_done = exp_info and exp_info.post_score is not none %}
+
       <div style="
         padding: 18px 20px;
         border-radius: 10px;
@@ -104,15 +104,56 @@
             </span>
           </div>
           <h3 style="margin: 0; font-size: 1.02rem; color: #18222f;">{{ exp.title }}</h3>
+
+          <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;">
+            <span style="
+              font-size: 0.74rem;
+              font-weight: 700;
+              padding: 3px 8px;
+              border-radius: 6px;
+              background: {{ '#dcfce7' if pre_done else '#f1f5f9' }};
+              color: {{ '#166534' if pre_done else '#64748b' }};
+            ">
+              Pre: {{ exp_info.pre_score ~ '/' ~ exp_info.pre_total if pre_done else 'Pending' }}
+            </span>
+            <span style="
+              font-size: 0.74rem;
+              font-weight: 700;
+              padding: 3px 8px;
+              border-radius: 6px;
+              background: {{ '#dcfce7' if post_done else '#f1f5f9' }};
+              color: {{ '#166534' if post_done else '#64748b' }};
+            ">
+              Post: {{ exp_info.post_score ~ '/' ~ exp_info.post_total if post_done else 'Pending' }}
+            </span>
+          </div>
         </div>
 
-        <div style="display: flex; gap: 8px;">
-          <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="lab-btn primary" style="flex: 1; text-align: center; font-size: 0.82rem; padding: 8px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="lab-btn primary" style="text-align: center; font-size: 0.82rem; padding: 8px;">
             {{ 'Revisit Lab' if is_done else 'Open Lab' }}
           </a>
-          <a href="{{ url_for('experiment_quiz', slug=exp.slug) }}" class="lab-btn" style="font-size: 0.82rem; padding: 8px 10px; border-color: #9a5b13; color: #9a5b13; font-weight: 700;">
-            Viva Quiz
-          </a>
+          <div style="display: flex; gap: 6px;">
+            {% if pre_done %}
+              <span class="lab-btn" style="flex: 1; text-align: center; font-size: 0.76rem; padding: 6px; background: #f1f5f9; color: #64748b; cursor: default;">
+                Pre Done
+              </span>
+            {% else %}
+              <a href="{{ url_for('experiment_quiz', slug=exp.slug, quiz_type='pre') }}" class="lab-btn" style="flex: 1; text-align: center; font-size: 0.76rem; padding: 6px; border-color: #9a5b13; color: #9a5b13; font-weight: 700;">
+                Pre-Test
+              </a>
+            {% endif %}
+
+            {% if post_done %}
+              <span class="lab-btn" style="flex: 1; text-align: center; font-size: 0.76rem; padding: 6px; background: #f1f5f9; color: #64748b; cursor: default;">
+                Post Done
+              </span>
+            {% else %}
+              <a href="{{ url_for('experiment_quiz', slug=exp.slug, quiz_type='post') }}" class="lab-btn" style="flex: 1; text-align: center; font-size: 0.76rem; padding: 6px; border-color: #162a45; color: #162a45; font-weight: 700;">
+                Post-Test
+              </a>
+            {% endif %}
+          </div>
         </div>
       </div>
     {% endfor %}
