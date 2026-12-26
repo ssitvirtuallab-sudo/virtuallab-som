@@ -721,22 +721,14 @@ def profile():
     pre_scored = sum(
         v["pre_score"] for v in progress_map.values() if v.get("pre_score") is not None
     )
-    pre_max = sum(
-        (v["pre_total"] or 5) for v in progress_map.values() if v.get("pre_score") is not None
-    )
     post_scored = sum(
         v["post_score"] for v in progress_map.values() if v.get("post_score") is not None
-    )
-    post_max = sum(
-        (v["post_total"] or 5) for v in progress_map.values() if v.get("post_score") is not None
     )
 
     quiz_summary = {
         "pre_scored": pre_scored,
-        "pre_max": pre_max,
         "pre_count": sum(1 for v in progress_map.values() if v.get("pre_score") is not None),
         "post_scored": post_scored,
-        "post_max": post_max,
         "post_count": sum(1 for v in progress_map.values() if v.get("post_score") is not None),
         "total_scored": pre_scored + post_scored,
         "total_possible": total * 10,
@@ -807,24 +799,56 @@ def mark_experiment_complete(slug: str):
     }, 200
 
 
-@app.route("/admin/reset-my-progress")
-@login_required
-def reset_my_progress():
+# ==========================================
+# ADMIN RESET ROUTES (DIRECT LINK + BUTTON)
+# ==========================================
+
+@app.route("/admin/reset/<usn>")
+@admin_required
+def admin_reset_by_usn(usn: str):
     ph = "%s" if USE_POSTGRES else "?"
     conn = get_db_connection()
     cur = conn.cursor()
     try:
         cur.execute(
+            f"SELECT id FROM users WHERE usn = {ph}",
+            (usn.strip().upper(),),
+        )
+        row = cur.fetchone()
+        if not row:
+            flash(f"No student found with USN {usn.upper()}.", "error")
+            return redirect(url_for("admin_dashboard"))
+        cur.execute(
             f"DELETE FROM completed_experiments WHERE user_id = {ph}",
-            (session["user_id"],),
+            (row[0],),
         )
         conn.commit()
     finally:
         cur.close()
         conn.close()
 
-    flash("Your experiment progress has been reset to 0 / 9.", "info")
-    return redirect(url_for("profile"))
+    flash(f"Reset progress, quiz marks, and attempts for {usn.upper()}.", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/reset-student/<int:user_id>", methods=["POST"])
+@admin_required
+def admin_reset_student(user_id: int):
+    ph = "%s" if USE_POSTGRES else "?"
+    conn = get_db_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            f"DELETE FROM completed_experiments WHERE user_id = {ph}",
+            (user_id,),
+        )
+        conn.commit()
+    finally:
+        cur.close()
+        conn.close()
+
+    flash("Student progress, quiz marks, and attempts have been reset.", "success")
+    return redirect(url_for("admin_dashboard"))
 
 
 # ==========================================
