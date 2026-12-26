@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Viva Quiz: {{ exp.title }} | VirtualLab-SOM{% endblock %}
+{% block title %}{{ label }} Quiz: {{ exp.title }} | VirtualLab-SOM{% endblock %}
 
 {% block content %}
 <div style="max-width: 780px; margin: 24px auto 64px; padding: 0 18px;">
@@ -17,13 +17,18 @@
   ">
     <div>
       <span style="font-size: 0.78rem; font-weight: 700; color: #f6d5a8; letter-spacing: 0.06em;">
-        {{ exp.code }} &bull; VIVA QUIZ
+        {{ exp.code }} &bull; {{ label | upper }} QUIZ (5 QUESTIONS)
       </span>
       <h1 style="margin: 4px 0 0; font-size: 1.4rem;">{{ exp.title }}</h1>
     </div>
-    <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="lab-btn" style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.35);">
-      &larr; Back to Lab
-    </a>
+    <div style="display: flex; gap: 8px;">
+      <a href="{{ url_for('experiments_list') }}" class="lab-btn" style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.35);">
+        All Experiments
+      </a>
+      <a href="{{ url_for('profile') }}" class="lab-btn" style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.35);">
+        Profile
+      </a>
+    </div>
   </div>
 
   {% if submitted %}
@@ -31,8 +36,8 @@
       padding: 18px 22px;
       margin-bottom: 20px;
       border-radius: 10px;
-      background: {{ '#dcfce7' if score >= 2 else '#fef3c7' }};
-      border: 1px solid {{ '#86efac' if score >= 2 else '#fcd34d' }};
+      background: {{ '#dcfce7' if score >= 3 else '#fef3c7' }};
+      border: 1px solid {{ '#86efac' if score >= 3 else '#fcd34d' }};
       color: #0f172a;
       display: flex;
       justify-content: space-between;
@@ -40,65 +45,69 @@
       flex-wrap: wrap;
       gap: 10px;
     ">
-      <strong style="font-size: 1.05rem;">Your Score: {{ score }} / {{ total }}</strong>
-      <div style="display: flex; gap: 8px;">
-        <a href="{{ url_for('experiment_quiz', slug=exp.slug) }}" class="lab-btn">Retake Quiz</a>
-        <a href="{{ url_for('profile') }}" class="lab-btn primary">View Profile</a>
+      <div>
+        <strong style="font-size: 1.05rem;">Final {{ label }} Score: {{ score }} / {{ total }}</strong>
+        <p style="margin: 4px 0 0; font-size: 0.84rem; color: #334155;">
+          Your attempt is permanently recorded and locked (1 attempt only).
+        </p>
       </div>
+      <a href="{{ url_for('profile') }}" class="lab-btn primary">Back to Profile</a>
     </div>
   {% endif %}
 
-  <form method="POST" action="{{ url_for('experiment_quiz', slug=exp.slug) }}" style="display: flex; flex-direction: column; gap: 16px;">
-    {% for item in questions %}
-      {% set q_idx = loop.index0 %}
-      <div style="
-        padding: 20px 22px;
-        border-radius: 12px;
-        background: #ffffff;
-        border: 1px solid #c8bea9;
-        box-shadow: 0 4px 14px rgba(24, 34, 47, 0.05);
-      ">
-        <p style="margin: 0 0 12px; font-weight: 700; color: #162a45; font-size: 0.98rem;">
-          {{ loop.index }}. {{ item.q }}
-        </p>
+  {% if not locked %}
+    <form method="POST" action="{{ url_for('experiment_quiz', slug=exp.slug, quiz_type=quiz_type) }}" style="display: flex; flex-direction: column; gap: 16px;">
+      {% for item in questions %}
+        {% set q_idx = loop.index0 %}
+        <div style="
+          padding: 20px 22px;
+          border-radius: 12px;
+          background: #ffffff;
+          border: 1px solid #c8bea9;
+          box-shadow: 0 4px 14px rgba(24, 34, 47, 0.05);
+        ">
+          <p style="margin: 0 0 12px; font-weight: 700; color: #162a45; font-size: 0.98rem;">
+            {{ loop.index }}. {{ item.q }}
+          </p>
 
-        <div style="display: flex; flex-direction: column; gap: 8px;">
-          {% for opt in item.options %}
-            {% set opt_idx = loop.index0 %}
-            {% set is_correct = submitted and opt_idx == item.answer %}
-            {% set is_wrong = submitted and user_answers[q_idx] == opt_idx and opt_idx != item.answer %}
-            <label style="
-              display: flex;
-              align-items: center;
-              gap: 10px;
-              padding: 10px 12px;
-              border-radius: 8px;
-              cursor: {{ 'default' if submitted else 'pointer' }};
-              border: 1px solid {{ '#15803d' if is_correct else ('#dc2626' if is_wrong else '#cbd5e1') }};
-              background: {{ '#dcfce7' if is_correct else ('#fee2e2' if is_wrong else '#f8fafc') }};
-              font-size: 0.92rem;
-              color: #1e293b;
-            ">
-              <input
-                type="radio"
-                name="q_{{ q_idx }}"
-                value="{{ opt_idx }}"
-                {% if submitted %}disabled{% endif %}
-                {% if submitted and user_answers[q_idx] == opt_idx %}checked{% endif %}
-                required
-              />
-              <span>{{ opt }}</span>
-            </label>
-          {% endfor %}
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            {% for opt in item.options %}
+              {% set opt_idx = loop.index0 %}
+              {% set is_correct = submitted and opt_idx == item.answer %}
+              {% set is_wrong = submitted and user_answers[q_idx] == opt_idx and opt_idx != item.answer %}
+              <label style="
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                cursor: {{ 'default' if submitted else 'pointer' }};
+                border: 1px solid {{ '#15803d' if is_correct else ('#dc2626' if is_wrong else '#cbd5e1') }};
+                background: {{ '#dcfce7' if is_correct else ('#fee2e2' if is_wrong else '#f8fafc') }};
+                font-size: 0.92rem;
+                color: #1e293b;
+              ">
+                <input
+                  type="radio"
+                  name="q_{{ q_idx }}"
+                  value="{{ opt_idx }}"
+                  {% if submitted %}disabled{% endif %}
+                  {% if submitted and user_answers[q_idx] == opt_idx %}checked{% endif %}
+                  required
+                />
+                <span>{{ opt }}</span>
+              </label>
+            {% endfor %}
+          </div>
         </div>
-      </div>
-    {% endfor %}
+      {% endfor %}
 
-    {% if not submitted %}
-      <button type="submit" class="lab-btn primary" style="padding: 12px; font-size: 1rem; font-weight: 700; cursor: pointer;">
-        Submit Viva Quiz
-      </button>
-    {% endif %}
-  </form>
+      {% if not submitted %}
+        <button type="submit" class="lab-btn primary" style="padding: 12px; font-size: 1rem; font-weight: 700; cursor: pointer;">
+          Submit {{ label }} Quiz (Final Attempt)
+        </button>
+      {% endif %}
+    </form>
+  {% endif %}
 </div>
 {% endblock %}
