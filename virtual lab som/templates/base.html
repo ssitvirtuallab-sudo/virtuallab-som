@@ -21,9 +21,7 @@
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -35,7 +33,6 @@
       background-attachment: fixed;
     }
 
-    /* Navbar */
     .lab-navbar {
       position: sticky;
       top: 0;
@@ -142,11 +139,10 @@
       transform: scale(1.05);
     }
 
-    /* Flash Messages */
     .flash-container {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 16px auto 0;
-      padding: 0 18px;
+      padding: 0 20px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -164,28 +160,11 @@
       box-shadow: 0 2px 8px rgba(24, 34, 47, 0.04);
     }
 
-    .flash-msg.success {
-      border-left-color: #16a34a;
-      background: #f0fdf4;
-      color: #166534;
-    }
+    .flash-msg.success { border-left-color: #0d9488; background: #f0fdfa; color: #115e59; }
+    .flash-msg.error { border-left-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .flash-msg.info { border-left-color: var(--brass); background: var(--brass-soft); color: #7c470b; }
 
-    .flash-msg.error {
-      border-left-color: #dc2626;
-      background: #fef2f2;
-      color: #991b1b;
-    }
-
-    .flash-msg.info {
-      border-left-color: var(--brass);
-      background: var(--brass-soft);
-      color: #7c470b;
-    }
-
-    /* Main Content */
-    .lab-main {
-      width: 100%;
-    }
+    .lab-main { width: 100%; }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
@@ -204,16 +183,15 @@
       <a href="{{ url_for('experiments_list') }}" class="lab-btn primary">Experiments</a>
 
       {% if session.get('admin_id') %}
-        <!-- Logged in as Faculty Admin: Student Login button is hidden -->
-        <a href="{{ url_for('admin_dashboard') }}" class="lab-btn admin-pill">Admin Panel</a>
+        {% if request.endpoint != 'admin_dashboard' %}
+          <a href="{{ url_for('admin_dashboard') }}" class="lab-btn admin-pill">Admin Panel</a>
+        {% endif %}
         <a href="{{ url_for('admin_logout') }}" class="lab-btn">Logout</a>
       {% elif current_user %}
-        <!-- Logged in as Student -->
         <a href="{{ url_for('profile') }}" class="nav-avatar" title="{{ current_user.name }} ({{ current_user.usn }})">
           {{ current_user.name[0] | upper }}
         </a>
       {% else %}
-        <!-- Neither logged in -->
         <a href="{{ url_for('admin_login') }}" class="lab-btn admin-pill">Admin Panel</a>
         <a href="{{ url_for('login') }}" class="lab-btn">Login</a>
       {% endif %}
