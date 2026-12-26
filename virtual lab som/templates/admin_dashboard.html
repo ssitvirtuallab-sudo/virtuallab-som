@@ -1,92 +1,90 @@
 {% extends "base.html" %}
-{% block title %}Admin Dashboard | VirtualLab-SOM{% endblock %}
+{% block title %}Faculty Admin Dashboard | VirtualLab-SOM{% endblock %}
 
 {% block content %}
-<div style="max-width: 1120px; margin: 24px auto 64px; padding: 0 18px;">
-  <!-- Top Admin Header -->
+<div style="max-width: 1180px; margin: 24px auto 64px; padding: 0 18px;">
+  <!-- Header -->
   <div style="
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
     gap: 14px;
-    padding: 20px 24px;
-    margin-bottom: 20px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
     border-radius: 12px;
     background: linear-gradient(120deg, #162a45 0%, #1e3a5f 100%);
     color: #ffffff;
-    box-shadow: 0 8px 20px rgba(22, 42, 69, 0.16);
   ">
     <div>
-      <h1 style="margin: 0; font-size: 1.45rem;">Faculty / Admin Dashboard</h1>
-      <p style="margin: 4px 0 0; font-size: 0.9rem; color: #cbd5e1;">
-        Logged in as <strong>{{ session.get('admin_name') }}</strong> ({{ session.get('admin_faculty_id') }})
-      </p>
+      <span style="font-size: 0.75rem; font-weight: 700; color: #f6d5a8; letter-spacing: 0.06em;">
+        FACULTY ADMIN PORTAL &bull; VIRTUALAB-SOM
+      </span>
+      <h1 style="margin: 4px 0 0; font-size: 1.55rem;">Student Progress &amp; Quiz Marks</h1>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-      <a href="{{ url_for('admin_export_csv') }}" class="lab-btn" style="background: #10b981; color: #ffffff; border: none; font-weight: 700;">
-        &#11015; Export CSV Report
+      <a href="{{ url_for('admin_export_csv') }}" class="lab-btn" style="background: #9a5b13; color: #fff; border: 1px solid #d9b88c; font-weight: 700;">
+        Export CSV Report
       </a>
-      <a href="{{ url_for('admin_logout') }}" class="lab-btn" style="background: rgba(255,255,255,0.15); color: #ffffff; border: 1px solid rgba(255,255,255,0.35);">
+      <a href="{{ url_for('admin_logout') }}" class="lab-btn" style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.35);">
         Logout
       </a>
     </div>
   </div>
 
-  <!-- Summary KPI Cards -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px;">
-    <div style="padding: 18px 20px; border-radius: 10px; background: #ffffff; border: 1px solid #c8bea9; border-top: 3px solid #162a45;">
-      <div style="font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Registered Students</div>
-      <div style="font-size: 1.8rem; font-weight: 800; color: #162a45; margin-top: 4px;">{{ total_students }}</div>
+  <!-- Stats Row -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px;">
+    <div style="padding: 18px 20px; border-radius: 10px; background: #fff; border: 1px solid #c8bea9;">
+      <span style="font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Total Students</span>
+      <div style="font-size: 1.65rem; font-weight: 800; color: #162a45; margin-top: 4px;">{{ total_students }}</div>
     </div>
-    <div style="padding: 18px 20px; border-radius: 10px; background: #ffffff; border: 1px solid #c8bea9; border-top: 3px solid #9a5b13;">
-      <div style="font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Avg. Completion</div>
-      <div style="font-size: 1.8rem; font-weight: 800; color: #9a5b13; margin-top: 4px;">{{ avg_completion }}%</div>
+    <div style="padding: 18px 20px; border-radius: 10px; background: #fff; border: 1px solid #c8bea9;">
+      <span style="font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Avg. Completion</span>
+      <div style="font-size: 1.65rem; font-weight: 800; color: #9a5b13; margin-top: 4px;">{{ avg_completion }}%</div>
     </div>
-    <div style="padding: 18px 20px; border-radius: 10px; background: #ffffff; border: 1px solid #c8bea9; border-top: 3px solid #15803d;">
-      <div style="font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Total Experiments</div>
-      <div style="font-size: 1.8rem; font-weight: 800; color: #15803d; margin-top: 4px;">{{ total_exps }}</div>
+    <div style="padding: 18px 20px; border-radius: 10px; background: #fff; border: 1px solid #c8bea9;">
+      <span style="font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Total Experiments</span>
+      <div style="font-size: 1.65rem; font-weight: 800; color: #162a45; margin-top: 4px;">{{ total_exps }}</div>
     </div>
-    <div style="padding: 18px 20px; border-radius: 10px; background: #ffffff; border: 1px solid #c8bea9; border-top: 3px solid #1d4ed8;">
-      <div style="font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Feedback Entries</div>
-      <div style="font-size: 1.8rem; font-weight: 800; color: #1d4ed8; margin-top: 4px;">{{ total_feedbacks }}</div>
+    <div style="padding: 18px 20px; border-radius: 10px; background: #fff; border: 1px solid #c8bea9;">
+      <span style="font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Feedback Entries</span>
+      <div style="font-size: 1.65rem; font-weight: 800; color: #166534; margin-top: 4px;">{{ total_feedbacks }}</div>
     </div>
   </div>
 
-  <!-- Student Progress Table -->
-  <div style="padding: 20px 22px; border-radius: 12px; background: #ffffff; border: 1px solid #c8bea9; margin-bottom: 24px; overflow-x: auto;">
-    <h2 style="margin: 0 0 14px; font-size: 1.15rem; color: #162a45;">Student Lab Progress</h2>
-    <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 680px;">
+  <!-- Students Table with Pre-Test, Post-Test & Total Quiz Marks -->
+  <div style="padding: 20px 22px; border-radius: 12px; background: #fff; border: 1px solid #c8bea9; overflow-x: auto; margin-bottom: 24px;">
+    <h2 style="margin: 0 0 14px; font-size: 1.15rem; color: #162a45;">Enrolled Students</h2>
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
       <thead>
-        <tr style="background: #f1f5f9; color: #0f172a; text-align: left;">
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">USN</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Student Name</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Sem</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Email</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Completed</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Progress</th>
+        <tr style="background: #f6f3ec; text-align: left; border-bottom: 2px solid #c8bea9;">
+          <th style="padding: 10px 12px;">USN</th>
+          <th style="padding: 10px 12px;">Name</th>
+          <th style="padding: 10px 12px;">Sem</th>
+          <th style="padding: 10px 12px;">Completed</th>
+          <th style="padding: 10px 12px;">Progress</th>
+          <th style="padding: 10px 12px;">Pre-Test</th>
+          <th style="padding: 10px 12px;">Post-Test</th>
+          <th style="padding: 10px 12px;">Total Quiz</th>
         </tr>
       </thead>
       <tbody>
-        {% for s in students %}
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 10px; font-weight: 700; color: #162a45;">{{ s.usn }}</td>
-            <td style="padding: 10px; color: #1e293b;">{{ s.name }}</td>
-            <td style="padding: 10px; color: #475569;">{{ s.semester }}</td>
-            <td style="padding: 10px; color: #475569;">{{ s.email }}</td>
-            <td style="padding: 10px; font-weight: 700;">{{ s.completed_count }} / {{ total_exps }}</td>
-            <td style="padding: 10px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <div style="flex: 1; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; min-width: 80px;">
-                  <div style="width: {{ s.progress_percent }}%; height: 100%; background: {{ '#15803d' if s.progress_percent == 100 else '#1d4ed8' }};"></div>
-                </div>
-                <span style="font-weight: 700; font-size: 0.8rem; color: #334155;">{{ s.progress_percent }}%</span>
-              </div>
+        {% for student in students %}
+          <tr style="border-bottom: 1px solid #e5e7eb;">
+            <td style="padding: 10px 12px; font-weight: 700; color: #162a45;">{{ student.usn }}</td>
+            <td style="padding: 10px 12px;">{{ student.name }}</td>
+            <td style="padding: 10px 12px;">{{ student.semester }}</td>
+            <td style="padding: 10px 12px;">{{ student.completed_count }} / {{ total_exps }}</td>
+            <td style="padding: 10px 12px;">{{ student.progress_percent }}%</td>
+            <td style="padding: 10px 12px; color: #9a5b13; font-weight: 700;">{{ student.pre_scored }} / 45</td>
+            <td style="padding: 10px 12px; color: #162a45; font-weight: 700;">{{ student.post_scored }} / 45</td>
+            <td style="padding: 10px 12px;">
+              <strong style="color: #166534;">{{ student.quiz_total_scored }} / {{ student.quiz_max }}</strong>
             </td>
           </tr>
         {% else %}
           <tr>
-            <td colspan="6" style="padding: 18px; text-align: center; color: #64748b;">No students registered yet.</td>
+            <td colspan="8" style="padding: 16px; text-align: center; color: #64748b;">No students registered yet.</td>
           </tr>
         {% endfor %}
       </tbody>
@@ -94,32 +92,30 @@
   </div>
 
   <!-- Feedback Table -->
-  <div style="padding: 20px 22px; border-radius: 12px; background: #ffffff; border: 1px solid #c8bea9; overflow-x: auto;">
+  <div style="padding: 20px 22px; border-radius: 12px; background: #fff; border: 1px solid #c8bea9; overflow-x: auto;">
     <h2 style="margin: 0 0 14px; font-size: 1.15rem; color: #162a45;">Recent Student Feedback</h2>
-    <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 680px;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
       <thead>
-        <tr style="background: #f1f5f9; color: #0f172a; text-align: left;">
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Date</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Student</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Experiment</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Category</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Rating</th>
-          <th style="padding: 10px; border-bottom: 2px solid #cbd5e1;">Message</th>
+        <tr style="background: #f6f3ec; text-align: left; border-bottom: 2px solid #c8bea9;">
+          <th style="padding: 10px 12px;">Date</th>
+          <th style="padding: 10px 12px;">Student</th>
+          <th style="padding: 10px 12px;">Experiment</th>
+          <th style="padding: 10px 12px;">Rating</th>
+          <th style="padding: 10px 12px;">Message</th>
         </tr>
       </thead>
       <tbody>
-        {% for f in feedbacks %}
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 10px; color: #64748b; white-space: nowrap;">{{ f.created_at }}</td>
-            <td style="padding: 10px; font-weight: 600; color: #1e293b;">{{ f.student_name or 'Anonymous' }}</td>
-            <td style="padding: 10px; color: #475569;">{{ f.experiment_ref }}</td>
-            <td style="padding: 10px; color: #475569;">{{ f.category }}</td>
-            <td style="padding: 10px; font-weight: 700; color: #9a5b13;">{{ f.rating }} / 5</td>
-            <td style="padding: 10px; color: #334155;">{{ f.message }}</td>
+        {% for fb in feedbacks %}
+          <tr style="border-bottom: 1px solid #e5e7eb;">
+            <td style="padding: 10px 12px; white-space: nowrap;">{{ fb.created_at }}</td>
+            <td style="padding: 10px 12px;">{{ fb.student_name or 'Anonymous' }}</td>
+            <td style="padding: 10px 12px;">{{ fb.experiment_ref }}</td>
+            <td style="padding: 10px 12px; font-weight: 700;">{{ fb.rating }} / 5</td>
+            <td style="padding: 10px 12px;">{{ fb.message }}</td>
           </tr>
         {% else %}
           <tr>
-            <td colspan="6" style="padding: 18px; text-align: center; color: #64748b;">No feedback submitted yet.</td>
+            <td colspan="5" style="padding: 16px; text-align: center; color: #64748b;">No feedback entries yet.</td>
           </tr>
         {% endfor %}
       </tbody>
