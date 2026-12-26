@@ -152,163 +152,154 @@ EXPERIMENTS_BY_SLUG = {
 
 
 # ==========================================
-# VIVA QUIZ QUESTION BANK (3 MCQs PER EXP)
+# PRE-TEST & POST-TEST QUIZ BANK (5 MCQs EACH)
 # ==========================================
 
 QUIZZES = {
-    "tension": [
-        {
-            "q": "Within the elastic limit, stress is directly proportional to strain. This law is called:",
-            "options": ["Hooke's Law", "Pascal's Law", "Mohr's Law", "Castigliano's Theorem"],
-            "answer": 0,
-        },
-        {
-            "q": "Percentage elongation of a tensile specimen is a measure of its:",
-            "options": ["Hardness", "Ductility", "Brittleness", "Impact strength"],
-            "answer": 1,
-        },
-        {
-            "q": "Young's modulus (E) is defined as the ratio of:",
-            "options": ["Shear stress to shear strain", "Longitudinal stress to longitudinal strain", "Lateral strain to longitudinal strain", "Load to original area"],
-            "answer": 1,
-        },
-    ],
-    "compression": [
-        {
-            "q": "During a compression test, a ductile specimen typically exhibits:",
-            "options": ["Necking", "Barreling", "45° brittle split", "No deformation"],
-            "answer": 1,
-        },
-        {
-            "q": "Which material is stronger in compression than in tension?",
-            "options": ["Mild steel", "Aluminium", "Cast iron", "Copper"],
-            "answer": 2,
-        },
-        {
-            "q": "Compressive stress is calculated as:",
-            "options": ["Load / Original cross-sectional area", "Load × Original length", "Change in length / Original length", "Load / Final length"],
-            "answer": 0,
-        },
-    ],
-    "shear": [
-        {
-            "q": "In a double shear test, the shear resisting area for a circular rod of diameter d is:",
-            "options": ["πd² / 4", "2 × (πd² / 4)", "πd²", "πd"],
-            "answer": 1,
-        },
-        {
-            "q": "Shear stress acts in which direction relative to the cross-sectional plane?",
-            "options": ["Perpendicular (normal)", "Tangential (parallel)", "At 45° only", "Radially outward"],
-            "answer": 1,
-        },
-        {
-            "q": "The ratio of shear stress to shear strain within the elastic limit is:",
-            "options": ["Young's modulus (E)", "Bulk modulus (K)", "Modulus of rigidity (G)", "Poisson's ratio (μ)"],
-            "answer": 2,
-        },
-    ],
-    "izod": [
-        {
-            "q": "In the Izod impact test, how is the specimen held in the vice?",
-            "options": ["Simply supported horizontally", "Clamped vertically as a cantilever", "Clamped at both ends", "Held at 45° angle"],
-            "answer": 1,
-        },
-        {
-            "q": "In the Izod test, the V-notch faces:",
-            "options": ["Away from the pendulum hammer", "Towards the pendulum hammer", "Downward", "Upward"],
-            "answer": 1,
-        },
-        {
-            "q": "Impact energy absorbed by the specimen is expressed in:",
-            "options": ["N/mm²", "Joules (J)", "Pa·s", "Degrees"],
-            "answer": 1,
-        },
-    ],
-    "charpy": [
-        {
-            "q": "In the Charpy impact test, how is the notched specimen positioned?",
-            "options": ["Vertical cantilever", "Horizontal simply supported beam", "Fixed-fixed vertical bar", "Under pure torsion"],
-            "answer": 1,
-        },
-        {
-            "q": "In the Charpy test, the pendulum hammer strikes the specimen:",
-            "options": ["Directly on the notch", "On the face opposite to the notch", "At the clamped end", "Along the longitudinal axis"],
-            "answer": 1,
-        },
-        {
-            "q": "The impact test primarily evaluates a material's:",
-            "options": ["Toughness under sudden load", "Surface hardness", "Creep resistance", "Thermal conductivity"],
-            "answer": 0,
-        },
-    ],
-    "brinell": [
-        {
-            "q": "What type of indentor is used in the standard Brinell Hardness Test?",
-            "options": ["120° diamond cone", "Hardened steel or tungsten carbide ball", "Vickers pyramid", "Cylindrical flat punch"],
-            "answer": 1,
-        },
-        {
-            "q": "For steel and cast iron, the standard P/D² ratio in the Brinell test is:",
-            "options": ["5", "10", "30", "100"],
-            "answer": 2,
-        },
-        {
-            "q": "Brinell Hardness Number (BHN) is calculated from the applied load P and:",
-            "options": ["Depth of indentation", "Surface area of the spherical indentation", "Angle of twist", "Ultimate tensile load"],
-            "answer": 1,
-        },
-    ],
-    "rockwell": [
-        {
-            "q": "Rockwell Hardness Number (RHN) is determined directly by measuring the:",
-            "options": ["Diameter of indentation", "Permanent depth of indentation", "Area of fracture", "Energy absorbed"],
-            "answer": 1,
-        },
-        {
-            "q": "Which indentor is used on the Rockwell C scale (HRC)?",
-            "options": ["1/16 inch steel ball", "120° diamond cone (Brale)", "10 mm steel ball", "Flat chisel"],
-            "answer": 1,
-        },
-        {
-            "q": "What is the standard minor load applied in the regular Rockwell test?",
-            "options": ["10 kgf", "60 kgf", "100 kgf", "150 kgf"],
-            "answer": 0,
-        },
-    ],
-    "bending": [
-        {
-            "q": "For a simply supported beam of span L carrying a central point load W, the maximum deflection δ is:",
-            "options": ["WL³ / (3EI)", "WL³ / (48EI)", "WL² / (16EI)", "WL / (4EI)"],
-            "answer": 1,
-        },
-        {
-            "q": "Where is the bending stress zero across the cross-section of a beam?",
-            "options": ["Top fiber", "Bottom fiber", "Neutral axis", "At the supports only"],
-            "answer": 2,
-        },
-        {
-            "q": "The flexural formula relating bending moment M, moment of inertia I, and stress σ is:",
-            "options": ["M/I = σ/y = E/R", "T/J = τ/R = Gθ/L", "σ = P/A", "τ = VQ/It"],
-            "answer": 0,
-        },
-    ],
-    "torsion": [
-        {
-            "q": "What is the polar moment of inertia (J) for a solid circular shaft of diameter d?",
-            "options": ["πd⁴ / 64", "πd⁴ / 32", "πd³ / 16", "πd² / 4"],
-            "answer": 1,
-        },
-        {
-            "q": "The torsion equation for a circular shaft is:",
-            "options": ["T/J = τ/R = Gθ/L", "M/I = σ/y = E/R", "δ = PL / AE", "BHN = P / (πDt)"],
-            "answer": 0,
-        },
-        {
-            "q": "In a solid circular shaft under torsion, shear stress is maximum at the:",
-            "options": ["Center axis", "Outer surface", "Half-radius only", "Neutral plane"],
-            "answer": 1,
-        },
-    ],
+    "tension": {
+        "pre": [
+            {"q": "Which law states that stress is proportional to strain within the elastic limit?", "options": ["Hooke's Law", "Pascal's Law", "Newton's Law", "Bernoulli's Law"], "answer": 0},
+            {"q": "What is the SI unit of stress?", "options": ["N", "N/m² (Pa)", "J", "N·m"], "answer": 1},
+            {"q": "Which machine is commonly used for conducting a tensile test?", "options": ["Rockwell Tester", "Universal Testing Machine (UTM)", "Pendulum Impact Machine", "Torsion Machine"], "answer": 1},
+            {"q": "Percentage elongation measures a material's:", "options": ["Hardness", "Ductility", "Density", "Toughness"], "answer": 1},
+            {"q": "Strain is defined as the ratio of:", "options": ["Change in length to original length", "Load to area", "Stress to load", "Original length to final length"], "answer": 0},
+        ],
+        "post": [
+            {"q": "In a ductile tensile test, necking begins immediately after the:", "options": ["Proportional limit", "Yield point", "Ultimate tensile stress (UTS)", "Fracture point"], "answer": 2},
+            {"q": "The fracture surface of a ductile mild steel rod under tension typically looks like:", "options": ["Flat 90° plane", "Cup and cone", "45° shear spiral", "Splintered fibers"], "answer": 1},
+            {"q": "Young's Modulus (E) is given by the slope of the stress-strain curve in the:", "options": ["Plastic region", "Strain hardening region", "Linear elastic region", "Necking region"], "answer": 2},
+            {"q": "Reduction in cross-sectional area at fracture is expressed as:", "options": ["(A₀ − A_f) / A₀ × 100%", "A_f / A₀ × 100%", "(L_f − L₀) / L₀ × 100%", "P / A₀"], "answer": 0},
+            {"q": "True stress compared to engineering stress after necking is:", "options": ["Always smaller", "Always larger", "Equal", "Zero"], "answer": 1},
+        ],
+    },
+    "compression": {
+        "pre": [
+            {"q": "Compressive stress is caused by forces acting:", "options": ["Away from each other", "Towards each other", "Perpendicular to axis", "In a twisting couple"], "answer": 1},
+            {"q": "Which material is significantly stronger in compression than in tension?", "options": ["Mild steel", "Cast iron", "Copper", "Aluminium"], "answer": 1},
+            {"q": "Shortening of a specimen under axial compression is denoted as:", "options": ["ΔL (negative)", "θ", "δ", "τ"], "answer": 0},
+            {"q": "Which property opposes shortening under compressive load?", "options": ["Bulk modulus", "Compressive modulus (E)", "Toughness", "Malleability"], "answer": 1},
+            {"q": "What is the formula for axial compressive stress?", "options": ["P / A", "P × A", "A / P", "P × L"], "answer": 0},
+        ],
+        "post": [
+            {"q": "A ductile specimen under compression typically undergoes:", "options": ["Necking", "Barreling", "Sudden shatter", "Twisting"], "answer": 1},
+            {"q": "Barreling occurs primarily due to:", "options": ["Gravity", "Friction between platen and specimen ends", "High temperature", "Lack of load"], "answer": 1},
+            {"q": "Brittle cast iron in compression usually fails along a plane inclined at:", "options": ["0°", "30°", "45° to the axis", "90°"], "answer": 2},
+            {"q": "As load increases in compression, the cross-sectional area of a ductile cylinder:", "options": ["Decreases", "Increases", "Remains constant", "Becomes zero"], "answer": 1},
+            {"q": "Compressive strain is calculated as:", "options": ["(L₀ − L) / L₀", "P / A", "L / ΔL", "ΔL × A"], "answer": 0},
+        ],
+    },
+    "shear": {
+        "pre": [
+            {"q": "Shear stress acts in which direction to the resisting area?", "options": ["Normal", "Tangential (parallel)", "Radial", "Axial"], "answer": 1},
+            {"q": "In single shear, how many cross-sections resist the shearing force?", "options": ["1", "2", "3", "4"], "answer": 0},
+            {"q": "In double shear, how many cross-sections resist the shearing force?", "options": ["1", "2", "3", "4"], "answer": 1},
+            {"q": "The symbol commonly used for shear stress is:", "options": ["σ", "τ", "ε", "δ"], "answer": 1},
+            {"q": "Shear stress in single shear for a rod of area A and load P is:", "options": ["P / A", "P / (2A)", "2P / A", "P × A"], "answer": 0},
+        ],
+        "post": [
+            {"q": "Shear stress in double shear for a circular pin of diameter d is:", "options": ["4P / πd²", "2P / πd²", "P / πd²", "8P / πd²"], "answer": 1},
+            {"q": "The ratio of shear stress to shear strain within the elastic limit is:", "options": ["Young's modulus (E)", "Bulk modulus (K)", "Modulus of rigidity (G)", "Poisson's ratio"], "answer": 2},
+            {"q": "For the same load P, double shear stress is ____ single shear stress.", "options": ["Twice", "Half", "Equal to", "Four times"], "answer": 1},
+            {"q": "Which real-world fastener commonly experiences double shear?", "options": ["Clevis pin in a fork joint", "Hanging cable", "Column base", "Cantilever hook"], "answer": 0},
+            {"q": "Shear strain is measured in:", "options": ["N/mm²", "Radians", "mm", "kg"], "answer": 1},
+        ],
+    },
+    "izod": {
+        "pre": [
+            {"q": "What mechanical property does the Izod test measure?", "options": ["Hardness", "Impact toughness", "Creep", "Fatigue"], "answer": 1},
+            {"q": "In the Izod test, the specimen is clamped as a:", "options": ["Simply supported beam", "Vertical cantilever", "Fixed-fixed bar", "Horizontal shaft"], "answer": 1},
+            {"q": "The V-notch in the Izod specimen faces:", "options": ["Towards the hammer", "Away from the hammer", "Downward", "Sideways"], "answer": 0},
+            {"q": "What is the SI unit of impact energy absorbed?", "options": ["N/mm²", "Joules (J)", "Watts (W)", "MPa"], "answer": 1},
+            {"q": "Which type of load is applied in an impact test?", "options": ["Gradual static load", "Sudden dynamic blow", "Cyclic fatigue load", "Thermal load"], "answer": 1},
+        ],
+        "post": [
+            {"q": "Impact strength is calculated as:", "options": ["Energy absorbed / Cross-sectional area at notch", "Energy × Length", "Force / Area", "Height × Width"], "answer": 0},
+            {"q": "A brittle material in the Izod test absorbs ____ energy than a ductile material.", "options": ["More", "Less", "Equal", "Infinite"], "answer": 1},
+            {"q": "Why is a V-notch machined into the impact specimen?", "options": ["To reduce weight", "To create stress concentration for fracture", "To hold the scale", "To prevent rust"], "answer": 1},
+            {"q": "The standard angle of the V-notch in Izod testing is:", "options": ["30°", "45°", "60°", "90°"], "answer": 1},
+            {"q": "Before testing, the initial friction loss of the pendulum is found by:", "options": ["Running an empty swing", "Heating the hammer", "Changing the notch", "Weighing the base"], "answer": 0},
+        ],
+    },
+    "charpy": {
+        "pre": [
+            {"q": "In the Charpy test, the specimen is supported as a:", "options": ["Vertical cantilever", "Horizontal simply supported beam", "Fixed column", "Rotating shaft"], "answer": 1},
+            {"q": "In the Charpy test, the hammer strikes:", "options": ["On the notch", "Opposite to the notch", "At the support", "Vertically downward"], "answer": 1},
+            {"q": "Impact energy is absorbed from the pendulum's:", "options": ["Kinetic/potential energy", "Electrical energy", "Thermal energy", "Magnetic energy"], "answer": 0},
+            {"q": "What is the SI unit of absorbed impact energy?", "options": ["Pa", "Joules (J)", "N·m/s", "mm"], "answer": 1},
+            {"q": "Standard Charpy specimens are typically tested with a:", "options": ["V-notch or U-notch", "Threaded hole", "Smooth finish only", "Ball indent"], "answer": 0},
+        ],
+        "post": [
+            {"q": "The difference between initial height and final swing height gives:", "options": ["Hardness", "Energy absorbed by fracture", "Yield strength", "Deflection"], "answer": 1},
+            {"q": "Charpy testing is widely used to determine a steel's:", "options": ["Ductile-to-brittle transition temperature", "Melting point", "Conductivity", "Elastic limit"], "answer": 0},
+            {"q": "If the pointer reads high absorbed energy, the material is:", "options": ["Very brittle", "Tough", "Soft", "Weak"], "answer": 1},
+            {"q": "Which test is preferred for low-temperature impact testing?", "options": ["Izod", "Charpy", "Brinell", "Rockwell"], "answer": 1},
+            {"q": "In Charpy impact strength calculation, the area used is the:", "options": ["Gross area", "Net cross-sectional area at the notch", "Surface area", "Side face area"], "answer": 1},
+        ],
+    },
+    "brinell": {
+        "pre": [
+            {"q": "Brinell Hardness Test uses what type of indentor?", "options": ["Diamond cone", "Hardened steel/WC ball", "Flat punch", "Knife edge"], "answer": 1},
+            {"q": "What does BHN stand for?", "options": ["Brinell Hardness Number", "Bending Hardness Node", "Bulk Hardness Norm", "Basic Hardness Number"], "answer": 0},
+            {"q": "For steel and cast iron, the standard P/D² ratio is:", "options": ["5", "10", "30", "100"], "answer": 2},
+            {"q": "Which instrument measures the indentation diameter d?", "options": ["Vernier caliper", "Brinell microscope", "Dial gauge", "Micrometer screw"], "answer": 1},
+            {"q": "Harder materials produce a ____ indentation diameter.", "options": ["Larger", "Smaller", "Same", "Square"], "answer": 1},
+        ],
+        "post": [
+            {"q": "BHN is equal to the load P divided by the:", "options": ["Projected area", "Curved surface area of indentation", "Diameter d", "Depth t"], "answer": 1},
+            {"q": "For non-ferrous soft metals like brass/bronze, P/D² is usually:", "options": ["5 or 10", "30", "50", "100"], "answer": 0},
+            {"q": "Why are two perpendicular diameters (d₁, d₂) measured?", "options": ["To average out non-circularity", "To double the BHN", "To find load", "To check depth"], "answer": 0},
+            {"q": "What is the standard dwell time for steel in Brinell testing?", "options": ["1 sec", "10–15 sec", "2 min", "5 min"], "answer": 1},
+            {"q": "Brinell test is generally not recommended for:", "options": ["Cast iron", "Mild steel", "Very thin sheets or ultra-hard tool steel", "Aluminium blocks"], "answer": 2},
+        ],
+    },
+    "rockwell": {
+        "pre": [
+            {"q": "Rockwell Hardness Number is read directly from:", "options": ["Indentation diameter", "Permanent depth of indentation", "Surface area", "Weight loss"], "answer": 1},
+            {"q": "What is the minor load applied in the regular Rockwell test?", "options": ["5 kgf", "10 kgf", "60 kgf", "100 kgf"], "answer": 1},
+            {"q": "Which indentor is used on the Rockwell C scale (HRC)?", "options": ["1/16\" steel ball", "120° diamond cone (Brale)", "10 mm ball", "Vickers pyramid"], "answer": 1},
+            {"q": "Which indentor is used on the Rockwell B scale (HRB)?", "options": ["1/16\" steel ball", "120° diamond cone", "5 mm ball", "Flat pin"], "answer": 0},
+            {"q": "What is the total major load for Rockwell Scale C?", "options": ["60 kgf", "100 kgf", "150 kgf", "200 kgf"], "answer": 2},
+        ],
+        "post": [
+            {"q": "What is the total major load for Rockwell Scale B?", "options": ["60 kgf", "100 kgf", "150 kgf", "300 kgf"], "answer": 1},
+            {"q": "A major advantage of Rockwell over Brinell is:", "options": ["No optical microscope needed (direct dial reading)", "Requires no load", "Only works on wood", "Always leaves a giant hole"], "answer": 0},
+            {"q": "Which Rockwell scale is suited for hardened tool steels?", "options": ["HRB", "HRC", "HRA only", "HRE"], "answer": 1},
+            {"q": "Why is the minor load applied first?", "options": ["To seat the indentor and eliminate surface irregularities", "To break the specimen", "To heat the ball", "To measure diameter"], "answer": 0},
+            {"q": "The hardness reading is taken after:", "options": ["Removing the major load (leaving minor load)", "Removing both loads completely", "Before applying any load", "During vibration"], "answer": 0},
+        ],
+    },
+    "bending": {
+        "pre": [
+            {"q": "In a simply supported beam with central point load W, max bending moment occurs at:", "options": ["Left support", "Right support", "Mid-span", "Quarter span"], "answer": 2},
+            {"q": "Where is bending stress equal to zero across the cross-section?", "options": ["Top fiber", "Bottom fiber", "Neutral axis", "Supports"], "answer": 2},
+            {"q": "What is the flexural formula?", "options": ["M/I = σ/y = E/R", "T/J = τ/R = Gθ/L", "σ = P/A", "δ = PL/AE"], "answer": 0},
+            {"q": "Deflection of the beam is measured using a:", "options": ["Dial gauge", "Protractor", "Microscope", "Thermometer"], "answer": 0},
+            {"q": "Moment of inertia (I) for a rectangular beam (b × d) is:", "options": ["bd³/12", "bd²/6", "πd⁴/64", "bd/2"], "answer": 0},
+        ],
+        "post": [
+            {"q": "Max deflection δ for a simply supported beam with central load W is:", "options": ["WL³/3EI", "WL³/48EI", "WL²/16EI", "WL/4EI"], "answer": 1},
+            {"q": "The slope of the Load (W) vs Deflection (δ) graph helps calculate:", "options": ["Young's modulus (E)", "Hardness", "Toughness", "Shear modulus"], "answer": 0},
+            {"q": "For a simply supported beam bending downward, the top fibers experience:", "options": ["Tension", "Compression", "Zero stress", "Pure torsion"], "answer": 1},
+            {"q": "The bottom fibers of the same downward-bending beam experience:", "options": ["Tension", "Compression", "Shear only", "No strain"], "answer": 0},
+            {"q": "Modulus of rupture represents the:", "options": ["Flexural strength at failure", "Surface hardness", "Elastic limit in shear", "Density"], "answer": 0},
+        ],
+    },
+    "torsion": {
+        "pre": [
+            {"q": "What is the polar moment of inertia (J) of a solid circular shaft?", "options": ["πd⁴/64", "πd⁴/32", "πd³/16", "πd²/4"], "answer": 1},
+            {"q": "What is the SI unit of twisting moment (Torque T)?", "options": ["N", "N·m", "N/m²", "J/s"], "answer": 1},
+            {"q": "The torsion equation is:", "options": ["T/J = τ/R = Gθ/L", "M/I = σ/y = E/R", "σ = P/A", "BHN = P/A"], "answer": 0},
+            {"q": "Angle of twist (θ) is converted into ____ before using the torsion formula.", "options": ["Degrees", "Radians", "Revolutions", "Minutes"], "answer": 1},
+            {"q": "Torsion test primarily determines:", "options": ["Modulus of rigidity (G)", "Brinell hardness", "Impact energy", "Young's modulus"], "answer": 0},
+        ],
+        "post": [
+            {"q": "In a solid shaft under torsion, shear stress is maximum at the:", "options": ["Center axis", "Outer surface", "Half radius", "Supports only"], "answer": 1},
+            {"q": "At the exact center of a solid shaft under torsion, shear stress is:", "options": ["Maximum", "Zero", "Half max", "Infinite"], "answer": 1},
+            {"q": "The slope of the Torque (T) vs Angle of twist (θ) graph gives:", "options": ["GJ / L (Torsional stiffness)", "EI", "P / A", "BHN"], "answer": 0},
+            {"q": "A brittle cast iron shaft under torsion typically fails along a:", "options": ["90° flat plane", "45° helical plane", "Longitudinal crack", "Cup and cone"], "answer": 1},
+            {"q": "A ductile mild steel shaft under torsion typically fails along a:", "options": ["90° transverse plane", "45° spiral", "30° cone", "Axial split"], "answer": 0},
+        ],
+    },
 }
 
 
@@ -360,8 +351,10 @@ def init_db():
             )
             """
         )
-        cur.execute("ALTER TABLE completed_experiments ADD COLUMN IF NOT EXISTS quiz_score INTEGER DEFAULT NULL")
-        cur.execute("ALTER TABLE completed_experiments ADD COLUMN IF NOT EXISTS quiz_total INTEGER DEFAULT NULL")
+        cur.execute("ALTER TABLE completed_experiments ADD COLUMN IF NOT EXISTS pre_score INTEGER DEFAULT NULL")
+        cur.execute("ALTER TABLE completed_experiments ADD COLUMN IF NOT EXISTS pre_total INTEGER DEFAULT NULL")
+        cur.execute("ALTER TABLE completed_experiments ADD COLUMN IF NOT EXISTS post_score INTEGER DEFAULT NULL")
+        cur.execute("ALTER TABLE completed_experiments ADD COLUMN IF NOT EXISTS post_total INTEGER DEFAULT NULL")
         cur.execute(
             """
             CREATE TABLE IF NOT EXISTS feedback_entries (
@@ -415,8 +408,10 @@ def init_db():
             """
         )
         for col_sql in [
-            "ALTER TABLE completed_experiments ADD COLUMN quiz_score INTEGER DEFAULT NULL",
-            "ALTER TABLE completed_experiments ADD COLUMN quiz_total INTEGER DEFAULT NULL",
+            "ALTER TABLE completed_experiments ADD COLUMN pre_score INTEGER DEFAULT NULL",
+            "ALTER TABLE completed_experiments ADD COLUMN pre_total INTEGER DEFAULT NULL",
+            "ALTER TABLE completed_experiments ADD COLUMN post_score INTEGER DEFAULT NULL",
+            "ALTER TABLE completed_experiments ADD COLUMN post_total INTEGER DEFAULT NULL",
         ]:
             try:
                 cur.execute(col_sql)
@@ -455,7 +450,6 @@ def init_db():
     conn.close()
 
 
-# Create tables automatically when the app starts
 try:
     init_db()
 except Exception as exc:
@@ -474,6 +468,36 @@ def get_completed_slugs(user_id: int) -> set:
             (user_id,),
         )
         return {row[0] for row in cur.fetchall()}
+    finally:
+        cur.close()
+        conn.close()
+
+
+def get_experiment_progress(user_id: int) -> dict:
+    if not user_id:
+        return {}
+    ph = "%s" if USE_POSTGRES else "?"
+    conn = get_db_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            f"""
+            SELECT experiment_slug, completed_at, pre_score, pre_total, post_score, post_total
+            FROM completed_experiments
+            WHERE user_id = {ph}
+            """,
+            (user_id,),
+        )
+        progress = {}
+        for slug, completed_at, pre_score, pre_total, post_score, post_total in cur.fetchall():
+            progress[slug] = {
+                "completed_at": completed_at,
+                "pre_score": pre_score,
+                "pre_total": pre_total,
+                "post_score": post_score,
+                "post_total": post_total,
+            }
+        return progress
     finally:
         cur.close()
         conn.close()
@@ -509,7 +533,6 @@ def admin_required(view):
 
 def send_feedback_via_formspree(entry: dict) -> bool:
     endpoint = (FORMSPREE_URL or "").strip()
-
     if not endpoint:
         return False
 
@@ -529,10 +552,8 @@ def send_feedback_via_formspree(entry: dict) -> bool:
     }
 
     email = entry["sender_email"] or LAB_MAIL_TO
-
     if email:
         payload["email"] = email
-
     if entry.get("sender_email"):
         payload["_replyto"] = entry["sender_email"]
 
@@ -572,7 +593,7 @@ def inject_globals():
 
 
 # ==========================================
-# AUTHENTICATION ROUTES (REGISTER / LOGIN / LOGOUT)
+# AUTHENTICATION ROUTES
 # ==========================================
 
 @app.route("/register", methods=["GET", "POST"])
@@ -603,7 +624,6 @@ def register():
 
         conn = get_db_connection()
         cur = conn.cursor()
-
         try:
             cur.execute(
                 f"SELECT id FROM users WHERE usn = {ph} OR email = {ph}",
@@ -651,7 +671,6 @@ def login():
 
         conn = get_db_connection()
         cur = conn.cursor(cursor_factory=RealDictCursor) if USE_POSTGRES else conn.cursor()
-
         try:
             cur.execute(
                 f"SELECT * FROM users WHERE usn = {ph} OR email = {ph}",
@@ -693,7 +712,8 @@ def logout():
 @app.route("/profile")
 @login_required
 def profile():
-    completed_slugs = get_completed_slugs(session["user_id"])
+    progress_map = get_experiment_progress(session["user_id"])
+    completed_slugs = set(progress_map.keys())
     total = len(EXPERIMENTS)
     done = len(completed_slugs)
     percent = round((done / total) * 100) if total else 0
@@ -702,6 +722,7 @@ def profile():
         "profile.html",
         experiments=EXPERIMENTS,
         completed_slugs=completed_slugs,
+        progress_map=progress_map,
         completed_count=done,
         total_count=total,
         progress_percent=percent,
@@ -719,7 +740,6 @@ def mark_experiment_complete(slug: str):
     unmounted = bool(data.get("unmounted", False))
     machine_off = bool(data.get("machine_off", False))
 
-    # Reject if the student did not actually complete the lab workflow
     if trials < 1 or not unmounted or not machine_off:
         return {
             "ok": False,
@@ -990,37 +1010,22 @@ def admin_export_csv():
 
 
 # ==========================================
-# WELCOME PAGE
+# WELCOME, ABOUT & FEEDBACK PAGES
 # ==========================================
 
 @app.route("/")
 def index():
-    return render_template(
-        "welcome.html",
-        experiments=EXPERIMENTS
-    )
+    return render_template("welcome.html", experiments=EXPERIMENTS)
 
-
-# ==========================================
-# ABOUT PAGE
-# ==========================================
 
 @app.route("/about")
 def about():
-    return render_template(
-        "about.html",
-        experiments=EXPERIMENTS
-    )
+    return render_template("about.html", experiments=EXPERIMENTS)
 
-
-# ==========================================
-# FEEDBACK PAGE
-# ==========================================
 
 @app.route("/feedback", methods=["GET", "POST"])
 def feedback():
     init_db()
-
     prefill_exp = request.args.get("exp", "").strip()
 
     if request.method == "POST":
@@ -1030,18 +1035,11 @@ def feedback():
         category = request.form.get("category", "General Suggestion").strip()
 
         try:
-            rating = max(
-                1,
-                min(5, int(request.form.get("rating", "5") or 5))
-            )
+            rating = max(1, min(5, int(request.form.get("rating", "5") or 5)))
         except ValueError:
             rating = 5
 
-        message = (
-            request.form.get("feedback")
-            or request.form.get("message")
-            or ""
-        ).strip()
+        message = (request.form.get("feedback") or request.form.get("message") or "").strip()
 
         if not message:
             flash("Please enter your feedback before submitting.", "error")
@@ -1072,31 +1070,18 @@ def feedback():
         ph = "%s" if USE_POSTGRES else "?"
         conn = get_db_connection()
         cur = conn.cursor()
-
         try:
             cur.execute(
                 f"""
                 INSERT INTO feedback_entries (
-                    created_at,
-                    student_name,
-                    sender_email,
-                    experiment_ref,
-                    category,
-                    rating,
-                    message,
-                    email_sent
+                    created_at, student_name, sender_email, experiment_ref,
+                    category, rating, message, email_sent
                 )
                 VALUES ({ph}, {ph}, {ph}, {ph}, {ph}, {ph}, {ph}, {ph})
                 """,
                 (
-                    entry["created_at"],
-                    student_name,
-                    sender_email,
-                    experiment_ref,
-                    category,
-                    rating,
-                    message,
-                    1 if sent else 0,
+                    entry["created_at"], student_name, sender_email, experiment_ref,
+                    category, rating, message, 1 if sent else 0,
                 ),
             )
             conn.commit()
@@ -1105,15 +1090,9 @@ def feedback():
             conn.close()
 
         if sent:
-            flash(
-                "Thank you! Your feedback was emailed via Formspree and saved to the lab log.",
-                "success"
-            )
+            flash("Thank you! Your feedback was emailed via Formspree and saved to the lab log.", "success")
         else:
-            flash(
-                "Your feedback was saved to the lab database.",
-                "info"
-            )
+            flash("Your feedback was saved to the lab database.", "info")
 
         return redirect(url_for("feedback", exp=experiment_ref))
 
@@ -1126,69 +1105,94 @@ def feedback():
 
 
 # ==========================================
-# EXPERIMENTS LIST
+# EXPERIMENTS LIST, LAB & GRAPH ROUTES
 # ==========================================
 
 @app.route("/experiments")
 @login_required
 def experiments_list():
+    progress_map = get_experiment_progress(session["user_id"])
     return render_template(
         "experiments_list.html",
-        experiments=EXPERIMENTS
+        experiments=EXPERIMENTS,
+        progress_map=progress_map,
     )
 
-
-# ==========================================
-# INDIVIDUAL EXPERIMENT PAGE
-# ==========================================
 
 @app.route("/experiment/<slug>")
 @login_required
 def open_experiment(slug: str):
     exp = EXPERIMENTS_BY_SLUG.get(slug)
-
     if not exp:
         flash("Experiment not found.", "error")
         return redirect(url_for("experiments_list"))
+    return render_template(exp["template"], exp=exp)
 
-    return render_template(
-        exp["template"],
-        exp=exp
-    )
-
-
-# ==========================================
-# EXPERIMENT GRAPH PAGE
-# ==========================================
 
 @app.route("/experiment/<slug>/graph")
 @login_required
 def open_experiment_graph(slug: str):
     exp = EXPERIMENTS_BY_SLUG.get(slug)
-
     if not exp:
         flash("Experiment not found.", "error")
         return redirect(url_for("experiments_list"))
-
-    return render_template(
-        "experiment_graph.html",
-        exp=exp
-    )
+    return render_template("experiment_graph.html", exp=exp)
 
 
 # ==========================================
-# EXPERIMENT VIVA QUIZ ROUTE
+# PRE-TEST & POST-TEST QUIZ ROUTE (1 ATTEMPT ONLY)
 # ==========================================
 
-@app.route("/experiment/<slug>/quiz", methods=["GET", "POST"])
+@app.route("/experiment/<slug>/quiz/<quiz_type>", methods=["GET", "POST"])
 @login_required
-def experiment_quiz(slug: str):
+def experiment_quiz(slug: str, quiz_type: str):
+    if quiz_type not in ("pre", "post"):
+        flash("Invalid quiz type.", "error")
+        return redirect(url_for("experiments_list"))
+
     exp = EXPERIMENTS_BY_SLUG.get(slug)
-    questions = QUIZZES.get(slug, [])
+    questions = QUIZZES.get(slug, {}).get(quiz_type, [])
 
     if not exp or not questions:
         flash("Quiz not found for this experiment.", "error")
         return redirect(url_for("experiments_list"))
+
+    score_col = "pre_score" if quiz_type == "pre" else "post_score"
+    total_col = "pre_total" if quiz_type == "pre" else "post_total"
+    label = "Pre-Test" if quiz_type == "pre" else "Post-Test"
+
+    ph = "%s" if USE_POSTGRES else "?"
+    conn = get_db_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            f"SELECT {score_col}, {total_col} FROM completed_experiments WHERE user_id = {ph} AND experiment_slug = {ph}",
+            (session["user_id"], slug),
+        )
+        row = cur.fetchone()
+    finally:
+        cur.close()
+        conn.close()
+
+    already_taken = row is not None and row[0] is not None
+    existing_score = row[0] if already_taken else None
+    existing_total = row[1] if already_taken else len(questions)
+
+    if already_taken:
+        if request.method == "POST":
+            flash(f"You have already completed the {label} Quiz. Only 1 attempt is allowed.", "error")
+        return render_template(
+            "quiz.html",
+            exp=exp,
+            quiz_type=quiz_type,
+            label=label,
+            questions=questions,
+            submitted=True,
+            locked=True,
+            score=existing_score,
+            total=existing_total,
+            user_answers=[],
+        )
 
     score = None
     total = len(questions)
@@ -1205,7 +1209,6 @@ def experiment_quiz(slug: str):
             if chosen_int == item["answer"]:
                 score += 1
 
-        ph = "%s" if USE_POSTGRES else "?"
         conn = get_db_connection()
         cur = conn.cursor()
         try:
@@ -1213,20 +1216,24 @@ def experiment_quiz(slug: str):
             if USE_POSTGRES:
                 cur.execute(
                     f"""
-                    INSERT INTO completed_experiments (user_id, experiment_slug, completed_at, quiz_score, quiz_total)
+                    INSERT INTO completed_experiments (user_id, experiment_slug, completed_at, {score_col}, {total_col})
                     VALUES ({ph}, {ph}, {ph}, {ph}, {ph})
                     ON CONFLICT (user_id, experiment_slug)
-                    DO UPDATE SET quiz_score = EXCLUDED.quiz_score, quiz_total = EXCLUDED.quiz_total
+                    DO UPDATE SET
+                        {score_col} = COALESCE(completed_experiments.{score_col}, EXCLUDED.{score_col}),
+                        {total_col} = COALESCE(completed_experiments.{total_col}, EXCLUDED.{total_col})
                     """,
                     (session["user_id"], slug, now_str, score, total),
                 )
             else:
                 cur.execute(
                     f"""
-                    INSERT INTO completed_experiments (user_id, experiment_slug, completed_at, quiz_score, quiz_total)
+                    INSERT INTO completed_experiments (user_id, experiment_slug, completed_at, {score_col}, {total_col})
                     VALUES ({ph}, {ph}, {ph}, {ph}, {ph})
                     ON CONFLICT(user_id, experiment_slug)
-                    DO UPDATE SET quiz_score = excluded.quiz_score, quiz_total = excluded.quiz_total
+                    DO UPDATE SET
+                        {score_col} = COALESCE(completed_experiments.{score_col}, excluded.{score_col}),
+                        {total_col} = COALESCE(completed_experiments.{total_col}, excluded.{total_col})
                     """,
                     (session["user_id"], slug, now_str, score, total),
                 )
@@ -1235,13 +1242,16 @@ def experiment_quiz(slug: str):
             cur.close()
             conn.close()
 
-        flash(f"Quiz submitted! You scored {score} / {total} on {exp['title']}.", "success")
+        flash(f"{label} Quiz submitted and locked! You scored {score} / {total}.", "success")
 
     return render_template(
         "quiz.html",
         exp=exp,
+        quiz_type=quiz_type,
+        label=label,
         questions=questions,
         submitted=submitted,
+        locked=False,
         score=score,
         total=total,
         user_answers=user_answers,
@@ -1249,70 +1259,28 @@ def experiment_quiz(slug: str):
 
 
 # ==========================================
-# GOOGLE SEARCH CONSOLE VERIFICATION
+# SEO, SITEMAP & HEALTH CHECK
 # ==========================================
 
 @app.route("/googlea03ee0e6436cdf02.html")
 def google_verification():
-    return Response(
-        "google-site-verification: googlea03ee0e6436cdf02.html",
-        mimetype="text/plain"
-    )
+    return Response("google-site-verification: googlea03ee0e6436cdf02.html", mimetype="text/plain")
 
-
-# ==========================================
-# GOOGLE XML SITEMAP
-# ==========================================
 
 @app.route("/sitemap.xml")
 def sitemap():
-    pages = [
-        "/",
-        "/about",
-        "/login",
-        "/register",
-    ]
-
-    xml = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-    ]
-
+    pages = ["/", "/about", "/login", "/register"]
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for page in pages:
-        xml.append("    <url>")
-        xml.append(f"        <loc>{SITE_URL}{page}</loc>")
-        xml.append("    </url>")
-
+        xml.append(f"    <url><loc>{SITE_URL}{page}</loc></url>")
     xml.append("</urlset>")
+    return Response("\n".join(xml), mimetype="application/xml")
 
-    return Response(
-        "\n".join(xml),
-        mimetype="application/xml"
-    )
-
-
-# ==========================================
-# ROBOTS.TXT
-# ==========================================
 
 @app.route("/robots.txt")
 def robots():
-    content = (
-        "User-agent: *\n"
-        "Allow: /\n"
-        "\n"
-        f"Sitemap: {SITE_URL}/sitemap.xml\n"
-    )
+    return Response(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", mimetype="text/plain")
 
-    return Response(
-        content,
-        mimetype="text/plain"
-    )
-
-
-# ==========================================
-# RENDER HEALTH CHECK
-# ==========================================
 
 @app.route("/health")
 def health():
@@ -1323,14 +1291,6 @@ def health():
     }, 200
 
 
-# ==========================================
-# START APPLICATION
-# ==========================================
-
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5000"))
-    app.run(
-        host="0.0.0.0",
-        port=port,
-        debug=False
-    )
+    app.run(host="0.0.0.0", port=port, debug=False)
