@@ -170,6 +170,17 @@
     color: var(--cl-navy) !important;
   }
 
+  .exp-status-pill {
+    font-family: var(--cl-font-mono) !important;
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
   .exp-item-card h2 {
     font-family: var(--cl-font-sans) !important;
     font-size: 1.14rem !important;
@@ -188,11 +199,18 @@
     margin: 0 0 18px !important;
   }
 
+  .exp-item-card .btn-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
   .exp-item-card .lab-btn.primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    width: 100%;
     padding: 9px 16px;
     border-radius: 6px;
     font-family: var(--cl-font-sans) !important;
@@ -205,12 +223,62 @@
     border: 1px solid var(--cl-navy-hover) !important;
     box-shadow: 0 2px 6px rgba(22, 42, 69, 0.16);
     transition: background 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+    box-sizing: border-box;
   }
 
   .exp-item-card .lab-btn.primary:hover {
     background: linear-gradient(180deg, var(--cl-navy) 0%, var(--cl-navy-hover) 100%) !important;
     transform: translateX(2px);
     box-shadow: 0 4px 10px rgba(22, 42, 69, 0.22);
+  }
+
+  .quiz-btn-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .quiz-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-family: var(--cl-font-sans) !important;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.14s ease, transform 0.14s ease;
+    box-sizing: border-box;
+  }
+
+  .quiz-btn.pre {
+    color: var(--cl-brass);
+    background: var(--cl-brass-soft);
+    border: 1px solid #d9b88c;
+  }
+
+  .quiz-btn.pre:hover {
+    background: #efe2cf;
+    transform: translateY(-1px);
+  }
+
+  .quiz-btn.post {
+    color: var(--cl-navy);
+    background: #eef2f7;
+    border: 1px solid #b8c7db;
+  }
+
+  .quiz-btn.post:hover {
+    background: #e1e9f3;
+    transform: translateY(-1px);
+  }
+
+  .quiz-btn.done {
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    cursor: default;
   }
 
   @media (max-width: 980px) {
@@ -245,15 +313,21 @@
 <div class="exp-header">
   <span class="exp-badge">SSIT STRENGTH OF MATERIALS LAB &bull; 9 EXPERIMENTS</span>
   <h1>Select an Experiment</h1>
-  <p>Choose any of the nine Strength of Materials experiments to open its testing rig, live graph plot, and observation sheet.</p>
+  <p>Choose any of the nine Strength of Materials experiments to take the Pre-Test quiz, open the testing rig &amp; live graph plot, and lock in your Post-Test marks.</p>
 </div>
 
 <div class="exp-cards-grid">
   {% for exp in experiments %}
+  {% set exp_info = progress_map.get(exp.slug) if progress_map is defined else none %}
+  {% set pre_done = exp_info and exp_info.pre_score is not none %}
+  {% set post_done = exp_info and exp_info.post_score is not none %}
   <div class="exp-item-card">
     <div>
       <div class="exp-item-top">
         <span class="exp-num-tag">EXPERIMENT {{ exp.exp_no }}</span>
+        {% if exp_info %}
+          <span class="exp-status-pill">&#10003; Recorded</span>
+        {% endif %}
       </div>
       <h2>{{ exp.title }}</h2>
       <p>{{ exp.description }}</p>
@@ -263,6 +337,24 @@
       <a href="{{ url_for('open_experiment', slug=exp.slug) }}" class="lab-btn primary">
         Start Experiment {{ exp.exp_no }} &rarr;
       </a>
+
+      <div class="quiz-btn-row">
+        {% if pre_done %}
+          <span class="quiz-btn done">Pre: {{ exp_info.pre_score }}/{{ exp_info.pre_total }}</span>
+        {% else %}
+          <a href="{{ url_for('experiment_quiz', slug=exp.slug, quiz_type='pre') }}" class="quiz-btn pre">
+            Pre-Test (5 Qs)
+          </a>
+        {% endif %}
+
+        {% if post_done %}
+          <span class="quiz-btn done">Post: {{ exp_info.post_score }}/{{ exp_info.post_total }}</span>
+        {% else %}
+          <a href="{{ url_for('experiment_quiz', slug=exp.slug, quiz_type='post') }}" class="quiz-btn post">
+            Post-Test (5 Qs)
+          </a>
+        {% endif %}
+      </div>
     </div>
   </div>
   {% endfor %}
