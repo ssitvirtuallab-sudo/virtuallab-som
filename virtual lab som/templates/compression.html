@@ -157,6 +157,79 @@
     font-family: var(--lab-font-sans) !important;
   }
 
+  /* Controls & range sliders (fixed progress readout alignment) */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .control-group label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+  }
+
+  .control-group label .slider-readout {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .control-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+  }
+
+  .control-group input[type="range"] {
+    width: 100%;
+    accent-color: var(--lab-accent);
+    cursor: pointer;
+    margin: 2px 0;
+  }
+
+  .formula-box {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    margin-bottom: 14px;
+    overflow-x: auto;
+  }
+
+  .result-banner {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .readout-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+  }
+
+  .readout-bar span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
   .btn-row {
     display: flex !important;
     flex-wrap: wrap;
@@ -401,7 +474,7 @@
   .power-pill.is-on {
     background: #ecfdf5;
     color: #047857;
-    border-color: #a7f3d0;
+    border: 1px solid #a7f3d0;
   }
 
   .stage-btn-grid {
@@ -456,6 +529,18 @@
     color: #991b1b;
   }
 
+  .table-box {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+  }
+
+  .obs-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+  }
+
   .obs-table th,
   .obs-table th * {
     background: var(--lab-subtle) !important;
@@ -463,10 +548,24 @@
     border-color: var(--lab-border) !important;
   }
 
+  .obs-table th {
+    padding: 9px 10px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--lab-border-strong) !important;
+  }
+
   .obs-table td,
   .obs-table td * {
     color: var(--lab-ink-secondary) !important;
     border-color: var(--lab-border) !important;
+  }
+
+  .obs-table td {
+    padding: 9px 10px;
+    font-size: 0.84rem;
+    border-bottom: 1px solid var(--lab-border) !important;
+    vertical-align: middle;
   }
 
   .rig-locked-overlay {
@@ -718,15 +817,24 @@
       </select>
     </div>
     <div class="control-group">
-      <label for="d0Slider">Diameter d&#8320; (mm): <span id="d0Val">20.0</span></label>
+      <label for="d0Slider">
+        <span>Diameter d&#8320; (mm):</span>
+        <span class="slider-readout"><span id="d0Val">20.0</span></span>
+      </label>
       <input type="range" id="d0Slider" min="14" max="28" step="0.5" value="20.0" />
     </div>
     <div class="control-group">
-      <label for="h0Slider">Initial Height h&#8320; (mm): <span id="h0Val">30</span></label>
+      <label for="h0Slider">
+        <span>Initial Height h&#8320; (mm):</span>
+        <span class="slider-readout"><span id="h0Val">30</span></span>
+      </label>
       <input type="range" id="h0Slider" min="20" max="50" step="2" value="30" />
     </div>
     <div class="control-group">
-      <label for="progSlider">Test Progress (%): <span id="progVal">100</span>%</label>
+      <label for="progSlider">
+        <span>Test Progress (%):</span>
+        <span class="slider-readout"><span id="progVal">100</span>%</span>
+      </label>
       <input type="range" id="progSlider" min="10" max="100" step="5" value="100" />
     </div>
 
@@ -1464,34 +1572,31 @@
       runBtn.textContent = `Run Trial ${completedTrials + 1} of ${MAX_TRIALS}`;
     }
   }
-let expMarkedCompleteOnServer = false;
 
-function notifyServerExperimentComplete() {
-  if (expMarkedCompleteOnServer) return;
-  expMarkedCompleteOnServer = true;
+  let expMarkedCompleteOnServer = false;
 
-  fetch("/api/experiment/{{ exp.slug }}/complete", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      trials: completedTrials,
-      unmounted: !specimenMounted,
-      machine_off: !machineOn
+  function notifyServerExperimentComplete() {
+    if (expMarkedCompleteOnServer) return;
+    expMarkedCompleteOnServer = true;
+
+    fetch("/api/experiment/{{ exp.slug }}/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        trials: completedTrials,
+        unmounted: !specimenMounted,
+        machine_off: !machineOn
+      })
     })
-  })
-  .then((res) => res.json())
-  .then((data) => {
-    if (!data.ok) expMarkedCompleteOnServer = false;
-  })
-  .catch(() => {
-    expMarkedCompleteOnServer = false;
-  });
-}
+    .then((res) => res.json())
+    .then((data) => {
+      if (!data.ok) expMarkedCompleteOnServer = false;
+    })
+    .catch(() => {
+      expMarkedCompleteOnServer = false;
+    });
+  }
 
-
-
-
-  
   function applyWorkflowUI() {
     powerBadge.textContent = machineOn
       ? (specimenMounted ? "● Machine ON • Fitted on Platen" : "● Machine ON • Platen Empty")
@@ -1518,8 +1623,7 @@ function notifyServerExperimentComplete() {
     turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
     rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
 
-    // Enable Download PDF only after at least 1 trial is recorded, specimen is unmounted, and machine is turned OFF
-  const canDownloadPdf =
+    const canDownloadPdf =
       completedTrials >= 1 &&
       !specimenMounted &&
       !machineOn &&
@@ -1579,7 +1683,15 @@ function notifyServerExperimentComplete() {
 
     document.getElementById("d0Val").textContent = d0.toFixed(1);
     document.getElementById("h0Val").textContent = h0.toFixed(0);
-    document.getElementById("progVal").textContent = Math.round((specimenMounted && hasStarted) ? prog * 100 : sliderPct);
+
+    const displayPct = (specimenMounted && hasStarted)
+      ? Math.round(prog * 100)
+      : Math.round(sliderPct);
+    document.getElementById("progVal").textContent = displayPct;
+    if (specimenMounted && isRunning) {
+      const snapped = Math.min(100, Math.max(10, Math.round(displayPct / 5) * 5));
+      progSlider.value = String(snapped);
+    }
 
     const a0 = (Math.PI * d0 * d0) / 4;
     updateButtonLabel();
@@ -1794,7 +1906,7 @@ function notifyServerExperimentComplete() {
     machineOn = false;
     specimenMounted = false;
     lastValidGraphDataURL = "";
-    progSlider.value = 100;
+    progSlider.value = "100";
     renderTable();
     bannerEl.innerHTML = "Reset complete. Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong> before running a trial.";
     applyWorkflowUI();
