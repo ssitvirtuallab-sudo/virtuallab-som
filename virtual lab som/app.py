@@ -718,6 +718,30 @@ def profile():
     done = len(completed_slugs)
     percent = round((done / total) * 100) if total else 0
 
+    pre_scored = sum(
+        v["pre_score"] for v in progress_map.values() if v.get("pre_score") is not None
+    )
+    pre_max = sum(
+        (v["pre_total"] or 5) for v in progress_map.values() if v.get("pre_score") is not None
+    )
+    post_scored = sum(
+        v["post_score"] for v in progress_map.values() if v.get("post_score") is not None
+    )
+    post_max = sum(
+        (v["post_total"] or 5) for v in progress_map.values() if v.get("post_score") is not None
+    )
+
+    quiz_summary = {
+        "pre_scored": pre_scored,
+        "pre_max": pre_max,
+        "pre_count": sum(1 for v in progress_map.values() if v.get("pre_score") is not None),
+        "post_scored": post_scored,
+        "post_max": post_max,
+        "post_count": sum(1 for v in progress_map.values() if v.get("post_score") is not None),
+        "total_scored": pre_scored + post_scored,
+        "total_possible": total * 10,
+    }
+
     return render_template(
         "profile.html",
         experiments=EXPERIMENTS,
@@ -726,6 +750,7 @@ def profile():
         completed_count=done,
         total_count=total,
         progress_percent=percent,
+        quiz_summary=quiz_summary,
     )
 
 
@@ -917,10 +942,17 @@ def admin_dashboard():
     conn = get_db_connection()
     cur = conn.cursor(cursor_factory=RealDictCursor) if USE_POSTGRES else conn.cursor()
     try:
-        cur.execute("SELECT id, name, usn, semester, email, created_at FROM users ORDER BY created_at DESC")
+        cur.execute(
+            "SELECT id, name, usn, semester, email, created_at FROM users ORDER BY created_at DESC"
+        )
         raw_students = cur.fetchall()
 
-        cur.execute("SELECT user_id, experiment_slug, completed_at FROM completed_experiments")
+        cur.execute(
+            """
+            SELECT user_id, experiment_slug, completed_at, pre_score, pre_total, post_score, post_total
+            FROM completed_experiments
+            """
+        )
         comp_rows = cur.fetchall()
 
         cur.execute(
@@ -935,14 +967,28 @@ def admin_dashboard():
     comp_map = {}
     for r in comp_rows:
         uid = r["user_id"]
-        comp_map.setdefault(uid, []).append(r["experiment_slug"])
+        comp_map.setdefault(uid, {})[r["experiment_slug"]] = {
+            "pre_score": r["pre_score"],
+            "pre_total": r["pre_total"],
+            "post_score": r["post_score"],
+            "post_total": r["post_total"],
+        }
 
     total_exps = len(EXPERIMENTS)
     students = []
     for s in raw_students:
-        slugs = comp_map.get(s["id"], [])
+        exp_map = comp_map.get(s["id"], {})
+        slugs = list(exp_map.keys())
         done = len(slugs)
         pct = round((done / total_exps) * 100) if total_exps else 0
+
+        pre_scored = sum(
+            v["pre_score"] for v in exp_map.values() if v.get("pre_score") is not None
+        )
+        post_scored = sum(
+            v["post_score"] for v in exp_map.values() if v.get("post_score") is not None
+        )
+
         students.append({
             "id": s["id"],
             "name": s["name"],
@@ -953,6 +999,11 @@ def admin_dashboard():
             "completed_count": done,
             "progress_percent": pct,
             "completed_slugs": slugs,
+            "pre_scored": pre_scored,
+            "post_scored": post_scored,
+            "quiz_total_scored": pre_scored + post_scored,
+            "quiz_max": total_exps * 10,
+            "exp_quiz_map": exp_map,
         })
 
     return render_template(
@@ -976,7 +1027,12 @@ def admin_export_csv():
     try:
         cur.execute("SELECT id, name, usn, semester, email, created_at FROM users ORDER BY usn ASC")
         students = cur.fetchall()
-        cur.execute("SELECT user_id, experiment_slug FROM completed_experiments")
+        cur.execute(
+            """
+            SELECT user_id, experiment_slug, pre_score, pre_total, post_score, post_total
+            FROM completed_experiments
+            """
+        )
         comp_rows = cur.fetchall()
     finally:
         cur.close()
@@ -984,28 +1040,60 @@ def admin_export_csv():
 
     comp_map = {}
     for r in comp_rows:
-        comp_map.setdefault(r["user_id"], set()).add(r["experiment_slug"])
+        comp_map.setdefault(r["user_id"], {})[r["experiment_slug"]] = {
+            "pre_score": r["pre_score"],
+            "pre_total": r["pre_total"],
+            "post_score": r["post_score"],
+            "post_total": r["post_total"],
+        }
 
     output = io.StringIO()
     writer = csv.writer(output)
-    headers = ["USN", "Name", "Semester", "Email", "Completed (out of 9)", "Progress %"] + [
-        e["code"] for e in EXPERIMENTS
+    headers = [
+        "USN",
+        "Name",
+        "Semester",
+        "Email",
+        "Completed (out of 9)",
+        "Progress %",
+        "Pre-Test Total (out of 45)",
+        "Post-Test Total (out of 45)",
+        "Grand Quiz Marks (out of 90)",
     ]
+    for e in EXPERIMENTS:
+        headers.append(f"{e['code']} Pre")
+        headers.append(f"{e['code']} Post")
     writer.writerow(headers)
 
     for s in students:
-        done_set = comp_map.get(s["id"], set())
-        done_count = len(done_set)
+        exp_map = comp_map.get(s["id"], {})
+        done_count = len(exp_map)
         pct = round((done_count / len(EXPERIMENTS)) * 100) if EXPERIMENTS else 0
-        row = [s["usn"], s["name"], s["semester"], s["email"], done_count, f"{pct}%"] + [
-            "Done" if e["slug"] in done_set else "Pending" for e in EXPERIMENTS
+        pre_total = sum(v["pre_score"] for v in exp_map.values() if v.get("pre_score") is not None)
+        post_total = sum(v["post_score"] for v in exp_map.values() if v.get("post_score") is not None)
+
+        row = [
+            s["usn"],
+            s["name"],
+            s["semester"],
+            s["email"],
+            done_count,
+            f"{pct}%",
+            pre_total,
+            post_total,
+            pre_total + post_total,
         ]
+        for e in EXPERIMENTS:
+            info = exp_map.get(e["slug"])
+            pre_val = f"{info['pre_score']}/{info['pre_total']}" if info and info.get("pre_score") is not None else "Pending"
+            post_val = f"{info['post_score']}/{info['post_total']}" if info and info.get("post_score") is not None else "Pending"
+            row.extend([pre_val, post_val])
         writer.writerow(row)
 
     return Response(
         output.getvalue(),
         mimetype="text/csv",
-        headers={"Content-Disposition": "attachment; filename=VirtualLab_SOM_Student_Progress.csv"},
+        headers={"Content-Disposition": "attachment; filename=VirtualLab_SOM_Student_Progress_And_Quiz_Marks.csv"},
     )
 
 
