@@ -12,28 +12,10 @@
     --cl-font-serif: "Instrument Serif", Georgia, serif;
     --cl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --cl-bg-gradient: linear-gradient(
-      145deg,
-      #fcfbf8 0%,
-      #f6f3ec 50%,
-      #ece7dc 100%
-    );
-    --cl-header-gradient: linear-gradient(
-      120deg,
-      #ffffff 0%,
-      #faf7f2 65%,
-      #f2ece1 100%
-    );
-    --cl-card-gradient: linear-gradient(
-      180deg,
-      #ffffff 0%,
-      #fbf9f5 100%
-    );
-    --cl-card-hover: linear-gradient(
-      180deg,
-      #ffffff 0%,
-      #f5f1e8 100%
-    );
+    --cl-bg-gradient: linear-gradient(145deg, #fcfbf8 0%, #f6f3ec 50%, #ece7dc 100%);
+    --cl-header-gradient: linear-gradient(120deg, #ffffff 0%, #faf7f2 65%, #f2ece1 100%);
+    --cl-card-gradient: linear-gradient(180deg, #ffffff 0%, #fbf9f5 100%);
+    --cl-card-hover: linear-gradient(180deg, #ffffff 0%, #f5f1e8 100%);
 
     --cl-ink: #18222f;
     --cl-ink-body: #3d4856;
@@ -48,37 +30,12 @@
     --cl-shadow-hover: 0 12px 26px rgba(22, 42, 69, 0.1), 0 2px 6px rgba(154, 91, 19, 0.08);
   }
 
-  html,
-  body {
+  html, body {
     min-height: 100vh;
     background: var(--cl-bg-gradient) !important;
     background-attachment: fixed !important;
     color: var(--cl-ink) !important;
     font-family: var(--cl-font-sans) !important;
-  }
-
-  body::before,
-  body::after,
-  .bg-overlay,
-  .page-overlay,
-  .main-bg {
-    background: var(--cl-bg-gradient) !important;
-    opacity: 1 !important;
-  }
-
-  svg[class*="wave"],
-  svg[id*="wave"],
-  .waves,
-  .wave-bg,
-  .bottom-wave,
-  .footer-wave,
-  .bg-wave,
-  [class*="bottom-wave"],
-  [class*="wave-divider"] {
-    display: none !important;
-    visibility: hidden !important;
-    height: 0 !important;
-    overflow: hidden !important;
   }
 
   .exp-header {
@@ -118,7 +75,6 @@
   .exp-header p {
     font-family: var(--cl-font-sans) !important;
     font-size: 0.96rem !important;
-    font-weight: 400 !important;
     color: var(--cl-ink-body) !important;
     margin: 0 !important;
     line-height: 1.55;
@@ -187,13 +143,10 @@
     font-weight: 700 !important;
     color: var(--cl-ink) !important;
     margin: 0 0 8px !important;
-    letter-spacing: -0.01em;
   }
 
   .exp-item-card p {
-    font-family: var(--cl-font-sans) !important;
     font-size: 0.89rem !important;
-    font-weight: 400 !important;
     color: var(--cl-ink-body) !important;
     line-height: 1.55;
     margin: 0 0 18px !important;
@@ -213,23 +166,14 @@
     width: 100%;
     padding: 9px 16px;
     border-radius: 6px;
-    font-family: var(--cl-font-sans) !important;
     font-size: 0.83rem;
     font-weight: 700;
-    letter-spacing: 0.01em;
     text-decoration: none;
     color: #ffffff !important;
     background: linear-gradient(180deg, #1d3557 0%, var(--cl-navy) 100%) !important;
     border: 1px solid var(--cl-navy-hover) !important;
     box-shadow: 0 2px 6px rgba(22, 42, 69, 0.16);
-    transition: background 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
     box-sizing: border-box;
-  }
-
-  .exp-item-card .lab-btn.primary:hover {
-    background: linear-gradient(180deg, var(--cl-navy) 0%, var(--cl-navy-hover) 100%) !important;
-    transform: translateX(2px);
-    box-shadow: 0 4px 10px rgba(22, 42, 69, 0.22);
   }
 
   .quiz-btn-row {
@@ -244,11 +188,9 @@
     justify-content: center;
     padding: 6px 10px;
     border-radius: 6px;
-    font-family: var(--cl-font-sans) !important;
     font-size: 0.76rem;
     font-weight: 700;
     text-decoration: none;
-    transition: background 0.14s ease, transform 0.14s ease;
     box-sizing: border-box;
   }
 
@@ -258,20 +200,10 @@
     border: 1px solid #d9b88c;
   }
 
-  .quiz-btn.pre:hover {
-    background: #efe2cf;
-    transform: translateY(-1px);
-  }
-
   .quiz-btn.post {
     color: var(--cl-navy);
     background: #eef2f7;
     border: 1px solid #b8c7db;
-  }
-
-  .quiz-btn.post:hover {
-    background: #e1e9f3;
-    transform: translateY(-1px);
   }
 
   .quiz-btn.done {
@@ -282,33 +214,14 @@
   }
 
   @media (max-width: 980px) {
-    .exp-cards-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .exp-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   @media (max-width: 640px) {
-    .exp-cards-grid {
-      grid-template-columns: 1fr;
-    }
-    .exp-header {
-      padding: 20px;
-    }
+    .exp-cards-grid { grid-template-columns: 1fr; }
+    .exp-header { padding: 20px; }
   }
 </style>
-
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("svg").forEach((svg) => {
-      const rect = svg.getBoundingClientRect();
-      const isWideBottomGraphic = rect.width > window.innerWidth * 0.6 && rect.height <= 220;
-      const isBottomPositioned = rect.bottom >= window.innerHeight - 240 || svg.closest("footer");
-      if (isWideBottomGraphic && isBottomPositioned) {
-        svg.remove();
-      }
-    });
-  });
-</script>
 
 <div class="exp-header">
   <span class="exp-badge">SSIT STRENGTH OF MATERIALS LAB &bull; 9 EXPERIMENTS</span>
