@@ -1609,7 +1609,31 @@
       runBtn.textContent = `Run Trial ${completedTrials + 1} of ${MAX_TRIALS}`;
     }
   }
+let expMarkedCompleteOnServer = false;
 
+function notifyServerExperimentComplete() {
+  if (expMarkedCompleteOnServer) return;
+  expMarkedCompleteOnServer = true;
+
+  fetch("/api/experiment/{{ exp.slug }}/complete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      trials: completedTrials,
+      unmounted: !specimenMounted,
+      machine_off: !machineOn
+    })
+  })
+  .then((res) => res.json())
+  .then((data) => {
+    if (!data.ok) expMarkedCompleteOnServer = false;
+  })
+  .catch(() => {
+    expMarkedCompleteOnServer = false;
+  });
+}
+
+ 
   function applyWorkflowUI() {
     powerBadge.textContent = machineOn
       ? (specimenMounted ? "● Machine ON • Mounted" : "● Machine ON • Supports Clear")
@@ -1637,12 +1661,22 @@
     rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
 
     // Enable Download PDF only after at least 1 trial is recorded, beam is unmounted, and machine is turned OFF
-    const canDownloadPdf = completedTrials >= 1 && !specimenMounted && !machineOn && !isAnimatingMount && !isRunning;
+  const canDownloadPdf =
+      completedTrials >= 1 &&
+      !specimenMounted &&
+      !machineOn &&
+      !isAnimatingMount &&
+      !isRunning;
+
     if (downloadPdfBtn) {
       downloadPdfBtn.disabled = !canDownloadPdf;
       downloadPdfBtn.title = canDownloadPdf
-        ? "Download complete Bending Test PDF report"
-        : "Complete at least 1 trial, unmount beam, and turn off the machine first.";
+        ? "Download complete PDF report"
+        : "Complete at least 1 trial, unmount specimen, and turn off the machine first.";
+    }
+
+    if (canDownloadPdf) {
+      notifyServerExperimentComplete();
     }
 
     updateButtonLabel();
