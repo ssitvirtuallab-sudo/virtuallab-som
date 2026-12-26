@@ -800,7 +800,7 @@ def mark_experiment_complete(slug: str):
 
 
 # ==========================================
-# ADMIN RESET ROUTES (DIRECT LINK + BUTTON)
+# ADMIN RESET & DELETE STUDENT ROUTES
 # ==========================================
 
 @app.route("/admin/reset/<usn>")
@@ -848,6 +848,59 @@ def admin_reset_student(user_id: int):
         conn.close()
 
     flash("Student progress, quiz marks, and attempts have been reset.", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/delete/<usn>")
+@admin_required
+def admin_delete_by_usn(usn: str):
+    ph = "%s" if USE_POSTGRES else "?"
+    conn = get_db_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            f"SELECT id, name FROM users WHERE usn = {ph}",
+            (usn.strip().upper(),),
+        )
+        row = cur.fetchone()
+        if not row:
+            flash(f"No student found with USN {usn.upper()}.", "error")
+            return redirect(url_for("admin_dashboard"))
+
+        user_id, name = row[0], row[1]
+        cur.execute(f"DELETE FROM completed_experiments WHERE user_id = {ph}", (user_id,))
+        cur.execute(f"DELETE FROM users WHERE id = {ph}", (user_id,))
+        conn.commit()
+    finally:
+        cur.close()
+        conn.close()
+
+    flash(f"Deleted student login for {name} ({usn.upper()}) and all their records.", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/delete-student/<int:user_id>", methods=["POST"])
+@admin_required
+def admin_delete_student(user_id: int):
+    ph = "%s" if USE_POSTGRES else "?"
+    conn = get_db_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(f"SELECT name, usn FROM users WHERE id = {ph}", (user_id,))
+        row = cur.fetchone()
+        if not row:
+            flash("Student account not found.", "error")
+            return redirect(url_for("admin_dashboard"))
+
+        name, usn = row[0], row[1]
+        cur.execute(f"DELETE FROM completed_experiments WHERE user_id = {ph}", (user_id,))
+        cur.execute(f"DELETE FROM users WHERE id = {ph}", (user_id,))
+        conn.commit()
+    finally:
+        cur.close()
+        conn.close()
+
+    flash(f"Deleted student login for {name} ({usn}) and all their records.", "success")
     return redirect(url_for("admin_dashboard"))
 
 
