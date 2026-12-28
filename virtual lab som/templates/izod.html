@@ -296,6 +296,7 @@
     box-shadow: none;
   }
 
+  /* Video Modal Overlay */
   .video-modal-backdrop {
     display: none;
     position: fixed;
@@ -559,6 +560,9 @@
     line-height: 1.25;
   }
 
+  /* =======================================
+     DEDICATED IZOD TEST PDF PRINT STYLES
+     ======================================= */
   #izodPrintOnly,
   #printGraphBox,
   #printCalcSection {
@@ -877,11 +881,7 @@
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-  // Stop any base-template UTM overlay timer/loop from clobbering #machineCanvas
-  window.__somActiveExpSlug = "{{ exp.slug }}";
-  if (window.__somBaseRigTimer) { clearInterval(window.__somBaseRigTimer); window.__somBaseRigTimer = null; }
-  if (window.__somBaseRigRaf) { cancelAnimationFrame(window.__somBaseRigRaf); window.__somBaseRigRaf = null; }
-
+(function () {
   const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
   const RIG_BG = "#e2e8f0";
   const MAX_TRIALS = 3;
@@ -925,7 +925,8 @@
   const angleSlider = document.getElementById("angleSlider");
   const progSlider = document.getElementById("progSlider");
   const mCanvas = document.getElementById("machineCanvas");
-  const mCtx = mCanvas.getContext("2d");
+  const mCtx = mCanvas ? mCanvas.getContext("2d") : null;
+  if (!mCanvas || !mCtx) return;
 
   let machineOn = false;
   let specimenMounted = false;
@@ -941,6 +942,7 @@
   let timer = null;
   let rows = [];
   let lastValidGraphDataURL = "";
+  let expMarkedCompleteOnServer = false;
 
   openVideoBtn.addEventListener("click", () => {
     videoModal.classList.add("is-open");
@@ -970,6 +972,44 @@
       expDemoVideo.style.display = "none";
       videoPlaceholderNote.style.display = "block";
     });
+  }
+
+  let chart = null;
+  try {
+    const expChartEl = document.getElementById("expChart");
+    if (typeof Chart !== "undefined" && expChartEl) {
+      chart = new Chart(expChartEl.getContext("2d"), {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Absorbed Energy E (J)",
+              data: [],
+              borderColor: "#1d4ed8",
+              backgroundColor: "rgba(29,78,216,0.14)",
+              pointBackgroundColor: "#ea580c",
+              pointBorderColor: "#ffffff",
+              pointRadius: [],
+              borderWidth: 3,
+              fill: true,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: {
+            x: { title: { display: true, text: "Swing phase (%)" } },
+            y: { beginAtZero: true, suggestedMax: 80, title: { display: true, text: "Energy absorbed E (J)" } }
+          }
+        }
+      });
+    }
+  } catch (e) {
+    chart = null;
   }
 
   function syncGraphPayloadToStorage(chartInstance) {
@@ -1039,37 +1079,8 @@
     return spec.totalEnergy * smooth;
   }
 
-  const chart = new Chart(document.getElementById("expChart").getContext("2d"), {
-    type: "line",
-    data: {
-      labels: [],
-      datasets: [
-        {
-          label: "Absorbed Energy E (J)",
-          data: [],
-          borderColor: "#1d4ed8",
-          backgroundColor: "rgba(29,78,216,0.14)",
-          pointBackgroundColor: "#ea580c",
-          pointBorderColor: "#ffffff",
-          pointRadius: [],
-          borderWidth: 3,
-          fill: true,
-          tension: 0.3
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      scales: {
-        x: { title: { display: true, text: "Swing phase (%)" } },
-        y: { beginAtZero: true, suggestedMax: 80, title: { display: true, text: "Energy absorbed E (J)" } }
-      }
-    }
-  });
-
   function captureGraphSnapshot() {
+    if (!chart) return;
     const graphCanvas = document.getElementById("expChart");
     if (!graphCanvas) return;
     try {
@@ -1202,8 +1213,8 @@
   function drawRig(energyJ, betaDeg, relProg, isFractured, spec, alphaDeg) {
     const dpr = window.devicePixelRatio || 1;
     const rect = mCanvas.getBoundingClientRect();
-    const w = Math.max(320, rect.width || rigWrapper.clientWidth || 600);
-    const h = Math.max(240, rect.height || rigWrapper.clientHeight || 430);
+    const w = Math.max(320, rect.width || (rigWrapper ? rigWrapper.clientWidth : 600) || 600);
+    const h = Math.max(240, rect.height || (rigWrapper ? rigWrapper.clientHeight : 430) || 430);
     mCanvas.width = Math.round(w * dpr);
     mCanvas.height = Math.round(h * dpr);
     mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1573,6 +1584,7 @@
   }
 
   function clearGraph() {
+    if (!chart) return;
     chart.data.labels = [];
     chart.data.datasets[0].data = [];
     chart.data.datasets[0].pointRadius = [];
@@ -1600,8 +1612,6 @@
       runBtn.textContent = `Run Trial ${completedTrials + 1} of ${MAX_TRIALS}`;
     }
   }
-
-  let expMarkedCompleteOnServer = false;
 
   function notifyServerExperimentComplete() {
     if (expMarkedCompleteOnServer) return;
@@ -1649,7 +1659,7 @@
     mountBtn.classList.toggle("active", machineOn && specimenMounted && !isAnimatingMount);
     unmountBtn.disabled = !machineOn || !specimenMounted || isAnimatingMount || isRunning;
     turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
-    rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
+    if (rigWrapper) rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
 
     const canDownloadPdf =
       completedTrials >= 1 &&
@@ -1706,7 +1716,7 @@
     const alphaDeg = parseFloat(angleSlider.value);
     const sliderPct = parseFloat(progSlider.value);
     const targetRatio = Math.max(0.05, sliderPct / 100);
-    const spec = getIzodSpec(MATS[matSelect.value], activeTrial, widthMM, alphaDeg);
+    const spec = getIzodSpec(MATS[matSelect.value] || MATS.ms, activeTrial, widthMM, alphaDeg);
 
     document.getElementById("thickVal").textContent = widthMM.toFixed(1);
     document.getElementById("angleVal").textContent = alphaDeg.toFixed(0);
@@ -1730,20 +1740,22 @@
     document.getElementById("expReadout").innerHTML =
       `<span><strong>Trial:</strong> ${activeTrial}/${MAX_TRIALS}</span><span><strong>Energy E:</strong> ${energyJ.toFixed(1)} J</span><span><strong>&beta;:</strong> ${currentBeta.toFixed(1)}&deg;</span><span><strong>State:</strong> ${isFractured ? "Fractured" : "Swinging"}</span>`;
 
-    const pointsCount = 24;
-    const dotCheckpoints = new Set([0, 6, 12, 18, pointsCount]);
-    const labels = [], vals = [], radii = [];
-    for (let i = 0; i <= pointsCount; i++) {
-      const rStep = (relProg * i) / pointsCount;
-      labels.push(`${(rStep * targetRatio * 100).toFixed(0)}%`);
-      vals.push(Number(energyAtRel(rStep, spec).toFixed(2)));
-      radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
-    }
+    if (chart) {
+      const pointsCount = 24;
+      const dotCheckpoints = new Set([0, 6, 12, 18, pointsCount]);
+      const labels = [], vals = [], radii = [];
+      for (let i = 0; i <= pointsCount; i++) {
+        const rStep = (relProg * i) / pointsCount;
+        labels.push(`${(rStep * targetRatio * 100).toFixed(0)}%`);
+        vals.push(Number(energyAtRel(rStep, spec).toFixed(2)));
+        radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
+      }
 
-    chart.data.labels = labels;
-    chart.data.datasets[0].data = vals;
-    chart.data.datasets[0].pointRadius = radii;
-    chart.update();
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = vals;
+      chart.data.datasets[0].pointRadius = radii;
+      chart.update();
+    }
     syncGraphPayloadToStorage(chart);
     captureGraphSnapshot();
     drawRig(energyJ, currentBeta, relProg, isFractured, spec, alphaDeg);
@@ -1867,6 +1879,16 @@
   });
 
   [matSelect, thickSlider, angleSlider].forEach((el) => el.addEventListener("change", () => refresh(false)));
+
+  let resizeTimer = null;
+  if (typeof ResizeObserver !== "undefined" && rigWrapper) {
+    const resizeObs = new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => requestAnimationFrame(() => refresh(false)), 60);
+    });
+    resizeObs.observe(rigWrapper);
+  }
+
   window.addEventListener("resize", () => requestAnimationFrame(() => refresh(false)));
   window.addEventListener("DOMContentLoaded", () => {
     applyWorkflowUI();
@@ -1875,5 +1897,6 @@
   });
   applyWorkflowUI();
   requestAnimationFrame(() => refresh(false));
+})();
 </script>
 {% endblock %}
