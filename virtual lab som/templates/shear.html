@@ -71,7 +71,7 @@
     color: var(--lab-ink-label) !important;
     border: 1px solid var(--lab-border-strong) !important;
     font-weight: 600;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     padding: 6px 12px;
     border-radius: 8px;
     text-decoration: none;
@@ -84,7 +84,7 @@
 
   .exp-header h1 {
     color: var(--lab-ink) !important;
-    font-size: clamp(1.45rem, 2.4vw, 1.95rem) !important;
+    font-size: clamp(1.4rem, 2.3vw, 1.9rem) !important;
     font-weight: 800 !important;
     letter-spacing: -0.02em;
     margin: 2px 0 6px !important;
@@ -92,7 +92,7 @@
 
   .exp-header p {
     color: var(--lab-ink-secondary) !important;
-    font-size: 0.94rem !important;
+    font-size: 0.9rem !important;
     font-weight: 500 !important;
     line-height: 1.5 !important;
     margin: 0 !important;
@@ -111,7 +111,13 @@
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
   }
 
-  .glass-card h2,
+  .glass-card h2 {
+    color: var(--lab-ink) !important;
+    font-weight: 700 !important;
+    font-size: 1.05rem !important;
+    margin-bottom: 10px !important;
+  }
+
   .manual-card h2,
   .manual-box h3,
   .readout-bar strong {
@@ -124,13 +130,14 @@
   .readout-bar span {
     color: var(--lab-ink-label) !important;
     font-weight: 600 !important;
+    font-size: 0.82rem !important;
   }
 
   .control-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-bottom: 12px;
+    gap: 5px;
+    margin-bottom: 10px;
   }
 
   .control-group select,
@@ -138,20 +145,26 @@
     width: 100%;
   }
 
+  .control-group select {
+    font-size: 0.8rem;
+    padding: 7px 9px;
+    border-radius: 7px;
+  }
+
   .formula-box {
-    padding: 10px 12px;
+    padding: 8px 10px;
     border-radius: 8px;
-    font-size: 0.78rem;
-    line-height: 1.55;
-    margin-bottom: 14px;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    margin-bottom: 12px;
   }
 
   .result-banner {
-    margin-top: 12px;
-    padding: 10px 12px;
+    margin-top: 10px;
+    padding: 9px 11px;
     border-radius: 8px;
-    font-size: 0.84rem;
-    line-height: 1.5;
+    font-size: 0.76rem;
+    line-height: 1.45;
   }
 
   .readout-bar {
@@ -159,17 +172,22 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
-    padding: 10px 14px;
+    gap: 8px 14px;
+    padding: 9px 12px;
     border-radius: 8px;
-    font-size: 0.82rem;
+    font-size: 0.76rem;
   }
 
   .btn-row {
     display: flex !important;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
+  }
+
+  .btn-row .lab-btn {
+    font-size: 0.78rem;
+    padding: 7px 12px;
   }
 
   #resetExpBtn {
@@ -209,11 +227,11 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 14px;
+    padding: 7px 12px;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 0.84rem;
+    font-size: 0.78rem;
     cursor: pointer;
   }
 
@@ -301,7 +319,7 @@
     display: none;
     padding: 36px 20px;
     color: #e2e8f0;
-    font-size: 0.94rem;
+    font-size: 0.9rem;
   }
 
   .exp-rig-panel .rig-box {
@@ -333,8 +351,8 @@
   }
 
   .machine-step-panel {
-    margin: 14px 0 12px;
-    padding: 12px;
+    margin: 12px 0 10px;
+    padding: 10px;
     border-radius: 10px;
     background: var(--lab-subtle);
     border: 1px solid var(--lab-border);
@@ -346,19 +364,19 @@
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: 700;
     color: var(--lab-ink);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .power-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 10px;
+    gap: 5px;
+    padding: 2px 8px;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 0.68rem;
     background: #fef2f2;
     color: #b91c1c;
     border: 1px solid #fecaca;
@@ -373,16 +391,16 @@
   .stage-btn-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 7px;
   }
 
   .stage-btn {
-    padding: 8px 10px;
+    padding: 7px 8px;
     border-radius: 8px;
     border: 1px solid var(--lab-border-strong);
     background: #ffffff;
     color: var(--lab-ink);
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     font-weight: 700;
     cursor: pointer;
   }
