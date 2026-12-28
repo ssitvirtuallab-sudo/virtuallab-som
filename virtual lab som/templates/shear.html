@@ -259,7 +259,6 @@
     box-shadow: none;
   }
 
-  /* Video Modal Overlay */
   .video-modal-backdrop {
     display: none;
     position: fixed;
@@ -490,9 +489,6 @@
     line-height: 1.3;
   }
 
-  /* =====================================
-     DEDICATED SHEAR TEST PDF PRINT STYLES
-     ===================================== */
   #shearPrintOnly,
   #printGraphBox,
   #printCalcSection {
@@ -653,7 +649,6 @@
     </div>
     <div class="video-modal-body">
       <video id="expDemoVideo" controls playsinline preload="metadata">
-        <!-- Upload your video file to static/videos/shear_demo.mp4 -->
         <source src="{{ url_for('static', filename='videos/shear_demo.mp4') }}" type="video/mp4" />
         Your browser does not support HTML5 video playback.
       </video>
@@ -779,12 +774,10 @@
     </div>
     <div class="readout-bar" id="expReadout"></div>
 
-    <!-- Off-screen chart used for storage + PDF snapshot -->
     <div class="graph-box" aria-hidden="true">
       <canvas id="expChart"></canvas>
     </div>
 
-    <!-- Shown only inside exported PDF -->
     <div id="printGraphBox">
       <h3 style="margin: 0 0 6px; font-size: 0.95rem; color: #162a45;">Shear Stress (&tau;) vs. Shear Displacement (&delta;<sub>s</sub>) Graph</h3>
       <img id="printGraphImg" src="" alt="Shear Test Graph" />
@@ -806,7 +799,6 @@
       </table>
     </div>
 
-    <!-- Deep Step-by-Step Calculations (auto-populated for PDF) -->
     <div id="printCalcSection">
       <h3>Detailed Step-by-Step Calculations</h3>
       <div id="printCalcContent"></div>
@@ -821,8 +813,7 @@
   const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
   const RIG_BG = "#e2e8f0";
   const MAX_TRIALS = 3;
-  const FULL_RUN_STEPS = 280;
-  const STEP_MS = 110;
+  const TRIAL_DURATION_MS = 65000;
 
   const TRIAL_VARIATIONS = [
     { stressScale: 0.985, slipScale: 0.980 },
@@ -869,15 +860,15 @@
   let mountAnimFrame = null;
 
   let prog = 0;
+  let runTargetRatio = 1.0;
   let activeTrial = 1;
   let completedTrials = 0;
   let hasStarted = false;
   let isRunning = false;
-  let timer = null;
+  let trialRafId = null;
   let rows = [];
   let lastValidGraphDataURL = "";
 
-  // Video modal handlers
   openVideoBtn.addEventListener("click", () => {
     videoModal.classList.add("is-open");
     expDemoVideo.style.display = "block";
@@ -1391,7 +1382,7 @@
     }
   }
 
-let expMarkedCompleteOnServer = false;
+  let expMarkedCompleteOnServer = false;
 
   function notifyServerExperimentComplete() {
     if (expMarkedCompleteOnServer) return;
@@ -1414,6 +1405,7 @@ let expMarkedCompleteOnServer = false;
       expMarkedCompleteOnServer = false;
     });
   }
+
   function applyWorkflowUI() {
     powerBadge.textContent = machineOn
       ? (specimenMounted ? "● Machine ON • Fitted in Jig" : "● Machine ON • Jig Empty")
@@ -1440,8 +1432,7 @@ let expMarkedCompleteOnServer = false;
     turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
     rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
 
-    // Enable Download PDF only after at least 1 trial is recorded, specimen is unmounted, and machine is turned OFF
-const canDownloadPdf =
+    const canDownloadPdf =
       completedTrials >= 1 &&
       !specimenMounted &&
       !machineOn &&
@@ -1461,6 +1452,7 @@ const canDownloadPdf =
 
     updateButtonLabel();
   }
+
   function animateMountProgress(targetProgress, finalMountedState, msgAfter) {
     if (mountAnimFrame) cancelAnimationFrame(mountAnimFrame);
     isAnimatingMount = true;
@@ -1492,14 +1484,17 @@ const canDownloadPdf =
 
   function refresh(record) {
     const dia = parseFloat(diaSlider.value);
-    const sliderPct = parseFloat(progSlider.value);
-    const targetRatio = Math.max(0.05, sliderPct / 100);
+    const sliderRatio = Math.max(0.10, (parseFloat(progSlider.value) || 100) / 100);
+    const effectiveRatio = isRunning ? runTargetRatio : sliderRatio;
     const isDouble = shearModeSelect.value === "double";
     const nPlanes = isDouble ? 2 : 1;
     const m = getShearSpec(MATS[matSelect.value], activeTrial, dia);
 
     document.getElementById("diaVal").textContent = dia.toFixed(1);
-    document.getElementById("progVal").textContent = Math.round((specimenMounted && hasStarted) ? prog * 100 : sliderPct);
+    const displayPct = (specimenMounted && hasStarted)
+      ? Math.min(100, Math.round(prog * 100))
+      : Math.round(sliderRatio * 100);
+    document.getElementById("progVal").textContent = displayPct;
 
     const area = (Math.PI * dia * dia) / 4;
     updateButtonLabel();
@@ -1512,9 +1507,9 @@ const canDownloadPdf =
       return;
     }
 
-    const relProg = Math.max(0, Math.min(1, prog / targetRatio));
+    const relProg = Math.max(0, Math.min(1, prog / Math.max(0.05, effectiveRatio)));
     const slipMM = m.maxSlip * prog;
-    const isSheared = relProg >= 0.996;
+    const isSheared = (!isRunning && record) || (prog >= effectiveRatio * 0.995 && effectiveRatio >= 0.95);
     const tauMPa = shearStressAtRel(relProg, m);
     const loadKN = (tauMPa * nPlanes * area) / 1000;
     const slipPx = relProg * 14;
@@ -1527,7 +1522,7 @@ const canDownloadPdf =
     const labels = [], vals = [], radii = [];
     for (let i = 0; i <= pointsCount; i++) {
       const rStep = (relProg * i) / pointsCount;
-      labels.push((m.maxSlip * targetRatio * rStep).toFixed(2));
+      labels.push((m.maxSlip * effectiveRatio * rStep).toFixed(2));
       vals.push(Number(shearStressAtRel(rStep, m).toFixed(1)));
       radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
     }
@@ -1543,7 +1538,7 @@ const canDownloadPdf =
     if (record) {
       const finalTau = shearStressAtRel(1.0, m);
       const finalLoadKN = (finalTau * nPlanes * area) / 1000;
-      const finalSlipMM = m.maxSlip * targetRatio;
+      const finalSlipMM = m.maxSlip * effectiveRatio;
       completedTrials = activeTrial;
       rows.push({
         trial: activeTrial,
@@ -1570,7 +1565,6 @@ const canDownloadPdf =
     }
   }
 
-  // Dedicated Download PDF Handler for Shear Test
   downloadPdfBtn.addEventListener("click", () => {
     if (downloadPdfBtn.disabled) return;
     buildStepByStepCalculations();
@@ -1609,7 +1603,7 @@ const canDownloadPdf =
   });
 
   turnOffBtn.addEventListener("click", () => {
-    if (timer) { clearInterval(timer); timer = null; }
+    if (trialRafId) { cancelAnimationFrame(trialRafId); trialRafId = null; }
     isRunning = false; machineOn = false; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0;
     bannerEl.innerHTML = completedTrials >= 1
       ? "Machine powered <strong>OFF</strong>. You can now click <strong>Download PDF Report</strong>."
@@ -1619,46 +1613,55 @@ const canDownloadPdf =
 
   runBtn.addEventListener("click", () => {
     if (!machineOn || !specimenMounted || isAnimatingMount || isRunning || completedTrials >= MAX_TRIALS) return;
-    if (timer) clearInterval(timer);
+    if (trialRafId) cancelAnimationFrame(trialRafId);
+
     activeTrial = completedTrials + 1;
     hasStarted = true;
     isRunning = true;
-    applyWorkflowUI();
+    runTargetRatio = Math.max(0.10, (parseFloat(progSlider.value) || 100) / 100);
+    const durationMs = TRIAL_DURATION_MS * runTargetRatio;
+    const startTime = performance.now();
 
-    const target = parseFloat(progSlider.value) / 100;
-    const start = Math.min(0.04, target * 0.05);
-    const totalSteps = Math.max(45, Math.round(FULL_RUN_STEPS * target));
-    let step = 0;
-    prog = start;
+    prog = 0;
     clearGraph();
+    applyWorkflowUI();
     refresh(false);
 
-    timer = setInterval(() => {
-      step++;
-      const rawT = Math.min(1, step / totalSteps);
-      const easedT = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
-      prog = start + (target - start) * easedT;
-      const done = step >= totalSteps;
-      if (done) { prog = target; isRunning = false; }
+    function tick(now) {
+      const rawT = Math.min(1, (now - startTime) / durationMs);
+      prog = rawT * runTargetRatio;
+      const done = rawT >= 1;
+      if (done) {
+        prog = runTargetRatio;
+        isRunning = false;
+        trialRafId = null;
+      }
       refresh(done);
-      if (done) { clearInterval(timer); timer = null; applyWorkflowUI(); }
-    }, STEP_MS);
+      if (!done && isRunning) {
+        trialRafId = requestAnimationFrame(tick);
+      } else {
+        applyWorkflowUI();
+      }
+    }
+    trialRafId = requestAnimationFrame(tick);
   });
 
   resetBtn.addEventListener("click", () => {
-    if (timer) { clearInterval(timer); timer = null; }
+    if (trialRafId) { cancelAnimationFrame(trialRafId); trialRafId = null; }
     if (mountAnimFrame) { cancelAnimationFrame(mountAnimFrame); mountAnimFrame = null; }
-    rows = []; prog = 0; mountProgress = 0; activeTrial = 1; completedTrials = 0;
+    rows = []; prog = 0; runTargetRatio = 1.0; mountProgress = 0; activeTrial = 1; completedTrials = 0;
     hasStarted = false; isRunning = false; isAnimatingMount = false; machineOn = false; specimenMounted = false;
     lastValidGraphDataURL = "";
-    progSlider.value = 100;
+    progSlider.value = "100";
     renderTable();
     bannerEl.innerHTML = "Reset complete. Click <strong>1. Turn On Machine</strong>, then <strong>2. Mount Specimen</strong>.";
     applyWorkflowUI(); refresh(false);
   });
 
   progSlider.addEventListener("input", () => {
-    if (specimenMounted && hasStarted && !isRunning) prog = parseFloat(progSlider.value) / 100;
+    if (specimenMounted && hasStarted && !isRunning) {
+      prog = Math.min(prog, parseFloat(progSlider.value) / 100);
+    }
     refresh(false);
   });
 
