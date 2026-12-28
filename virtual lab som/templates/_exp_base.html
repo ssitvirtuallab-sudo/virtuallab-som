@@ -738,7 +738,11 @@
   })();
 
   (function setupMachineWorkflow() {
-    if ("{{ exp.slug }}" === "shear") return;
+    // Only run the shared hydraulic UTM rig overlay for the first 3 experiments:
+    // Tension, Torsion, and Compression. All other experiments (Shear, Izod,
+    // Charpy, Rockwell, Brinell, Bending) draw their own machines.
+    const allowedBaseRigSlugs = ["tension", "torsion", "compression"];
+    if (!allowedBaseRigSlugs.includes("{{ exp.slug }}")) return;
 
     const RIG_BG = "#e2e8f0";
     let machineOn = false;
@@ -810,8 +814,6 @@
       const slug = "{{ exp.slug }}";
       const isCompression =
         slug === "compression" ||
-        slug === "brinell" ||
-        slug === "rockwell" ||
         readoutText.includes("barreling") ||
         readoutText.includes("shortening");
 
@@ -1185,5 +1187,6 @@
   src="https://cdn.jsdelivr.net/npm/chart.js"
   onload="installChartSyncHook(); if (typeof refresh === 'function') refresh(false);">
 </script>
+{% block scripts %}{% endblock %}
 {% block exp_script %}{% endblock %}
 {% endblock %}
