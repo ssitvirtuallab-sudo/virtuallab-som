@@ -28,7 +28,6 @@
   .torsion-page .glass-card,
   .torsion-page .manual-card,
   .torsion-page .manual-box,
-  .torsion-page .result-banner,
   .torsion-page .table-box,
   .torsion-page .machine-step-panel,
   .torsion-page .stage-btn,
@@ -41,7 +40,8 @@
 
   .torsion-page .formula-box,
   .torsion-page .readout-bar,
-  .torsion-page .power-pill {
+  .torsion-page .power-pill,
+  .torsion-page .obs-mini-val {
     font-family: var(--lab-font-mono) !important;
   }
 
@@ -51,10 +51,76 @@
     border: 1px solid #cbd5e1 !important;
     border-radius: 8px;
     padding: 10px 12px;
-    font-size: 0.8rem;
-    line-height: 1.55;
+    font-size: 0.78rem;
+    line-height: 1.65;
     margin-bottom: 14px;
-    overflow-x: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .torsion-page .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .torsion-page .control-group label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #1e3a8a;
+    font-weight: 700;
+    font-size: 0.84rem;
+  }
+
+  .torsion-page .control-group select,
+  .torsion-page .control-group input[type="range"] {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .torsion-page .obs-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+
+  .torsion-page .obs-mini-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .torsion-page .obs-mini-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .torsion-page .obs-mini-val {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .torsion-page .result-banner {
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+    border: 1px solid #bfdbfe !important;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 0.82rem;
+    line-height: 1.5;
   }
 
   .torsion-page .readout-bar,
@@ -340,10 +406,14 @@
   <div class="lab-grid">
     <div class="glass-card">
       <h2>1. Controls &amp; Observations</h2>
-      <div class="formula-box">J = &pi;d<sup>4</sup>/32 &nbsp;|&nbsp; G = (T&middot;L)/(J&middot;&theta;) &nbsp;|&nbsp; &tau;<sub>max</sub> = 16T/(&pi;d<sup>3</sup>)</div>
+      <div class="formula-box">
+        <span>J = &pi;d<sup>4</sup> / 32 &nbsp;[mm<sup>4</sup>]</span>
+        <span>G = (T &middot; L) / (J &middot; &theta;) &nbsp;[GPa]</span>
+        <span>&tau;<sub>max</sub> = 16T / (&pi;d<sup>3</sup>) &nbsp;[MPa]</span>
+      </div>
 
       <div class="control-group">
-        <label for="matSelect">Shaft Material</label>
+        <label for="matSelect"><span>Shaft Material</span></label>
         <select id="matSelect">
           <option value="ms">Mild Steel (G &approx; 78&ndash;82 GPa)</option>
           <option value="al">Aluminum Alloy (G &approx; 25&ndash;28 GPa)</option>
@@ -352,16 +422,35 @@
         </select>
       </div>
       <div class="control-group">
-        <label for="diaSlider">Shaft Diameter d (mm): <span id="diaVal">20.0</span> mm</label>
+        <label for="diaSlider"><span>Shaft Diameter d</span><span id="diaVal">20.0 mm</span></label>
         <input type="range" id="diaSlider" min="14" max="26" step="2" value="20.0" />
       </div>
       <div class="control-group">
-        <label for="lenSlider">Gauge Length L (mm): <span id="lenVal">250</span> mm</label>
+        <label for="lenSlider"><span>Gauge Length L</span><span id="lenVal">250 mm</span></label>
         <input type="range" id="lenSlider" min="150" max="400" step="25" value="250" />
       </div>
       <div class="control-group">
-        <label for="progSlider">Test Progress Target (%): <span id="progVal">100</span>%</label>
+        <label for="progSlider"><span>Test Progress Target</span><span id="progVal">100%</span></label>
         <input type="range" id="progSlider" min="10" max="100" step="5" value="100" />
+      </div>
+
+      <div class="obs-mini-grid" aria-label="Live Observations">
+        <div class="obs-mini-card">
+          <span class="obs-mini-label">Polar Inertia J</span>
+          <span class="obs-mini-val" id="obsJVal">15708 mm&sup4;</span>
+        </div>
+        <div class="obs-mini-card">
+          <span class="obs-mini-label">Rigidity G</span>
+          <span class="obs-mini-val" id="obsGVal">80.0 GPa</span>
+        </div>
+        <div class="obs-mini-card">
+          <span class="obs-mini-label">Peak Torque T</span>
+          <span class="obs-mini-val" id="obsTVal">0.0 N&middot;m</span>
+        </div>
+        <div class="obs-mini-card">
+          <span class="obs-mini-label">Max Shear &tau;</span>
+          <span class="obs-mini-val" id="obsTauVal">0.0 MPa</span>
+        </div>
       </div>
 
       <div class="machine-step-panel">
@@ -607,7 +696,6 @@
 
     const axisY = bedTopY - 46, leftHeadX = baseX + 14, rightHeadX = baseX + baseW - 44, headH = 68, headY = axisY - headH / 2;
 
-    // Dial box
     const dialBoxX = leftHeadX + 10, dialBoxW = 76, dialBoxH = 82, dialBoxY = headY - dialBoxH - 8;
     mCtx.fillStyle = "#f8fafc"; mCtx.fillRect(dialBoxX, dialBoxY, dialBoxW, dialBoxH); mCtx.strokeRect(dialBoxX, dialBoxY, dialBoxW, dialBoxH);
     mCtx.fillStyle = "#1e293b"; mCtx.fillRect(dialBoxX + 4, dialBoxY + 4, dialBoxW - 8, 14);
@@ -628,7 +716,6 @@
     const g0 = closedLeft + chuckW + jawLen + 6, g1 = closedRight - jawLen - 6;
     const twistRad = twistNorm * Math.PI * 1.45;
 
-    // Single tray on left
     if (!specimenMounted || isAnimatingMount) {
       const trayX = baseX - 28, trayY = baseY - 8;
       mCtx.fillStyle = "#cbd5e1"; mCtx.fillRect(trayX, trayY, 28, 8); mCtx.strokeRect(trayX, trayY, 28, 8);
@@ -648,7 +735,6 @@
       mCtx.fillStyle = "#475569"; mCtx.fillRect(hx + 3, headY + headH, 24, bedTopY - (headY + headH)); mCtx.strokeRect(hx + 3, headY + headH, 24, bedTopY - (headY + headH));
     });
 
-    // Magnifier
     const magR = Math.min(74, Math.max(56, Math.round(h * 0.17)));
     const magX = Math.min(w - magR - 22, Math.max(rightHeadX + magR + 46, w * 0.79));
     const magY = Math.max(magR + 38, Math.min(h - magR - 58, axisY));
@@ -714,12 +800,17 @@
     const diaMM = parseFloat(diaSlider.value), lenMM = parseFloat(lenSlider.value), sliderPct = parseFloat(progSlider.value);
     const targetRatio = Math.max(0.05, sliderPct / 100);
     const spec = getTorsionSpec(MATS[matSelect.value] || MATS.ms, activeTrial, diaMM, lenMM);
-    document.getElementById("diaVal").textContent = diaMM.toFixed(1);
-    document.getElementById("lenVal").textContent = lenMM.toFixed(0);
     const displayPct = (specimenMounted && hasStarted) ? Math.round(prog * 100) : Math.round(sliderPct);
-    document.getElementById("progVal").textContent = displayPct;
+
+    document.getElementById("diaVal").textContent = `${diaMM.toFixed(1)} mm`;
+    document.getElementById("lenVal").textContent = `${lenMM.toFixed(0)} mm`;
+    document.getElementById("progVal").textContent = `${displayPct}%`;
+    document.getElementById("obsJVal").innerHTML = `${Math.round(spec.jMM4)} mm&sup4;`;
+    document.getElementById("obsGVal").textContent = `${spec.gGPa.toFixed(1)} GPa`;
 
     if (!specimenMounted || !hasStarted) {
+      document.getElementById("obsTVal").innerHTML = "0.0 N&middot;m";
+      document.getElementById("obsTauVal").textContent = "0.0 MPa";
       document.getElementById("expReadout").innerHTML = `<span><strong>Trial:</strong> ${completedTrials}/${MAX_TRIALS}</span><span><strong>Progress:</strong> 0%</span><span><strong>Torque T:</strong> 0.0 N&middot;m</span><span><strong>Twist &theta;:</strong> 0.00&deg;</span><span><strong>State:</strong> ${!machineOn ? "Off" : "Unchucked"}</span>`;
       if (!hasStarted && !completedTrials) clearGraph();
       drawRig(0, 0, 0, false, spec, 0);
@@ -729,6 +820,10 @@
     const relProg = Math.max(0, Math.min(1, prog / targetRatio));
     const tFactor = smoothstep(relProg);
     const curT = spec.peakTorqueNm * tFactor, curTheta = spec.thetaDeg * tFactor;
+    const curTau = spec.peakShearMPa * tFactor;
+
+    document.getElementById("obsTVal").innerHTML = `${curT.toFixed(1)} N&middot;m`;
+    document.getElementById("obsTauVal").textContent = `${curTau.toFixed(1)} MPa`;
     document.getElementById("expReadout").innerHTML = `<span><strong>Trial:</strong> ${activeTrial}/${MAX_TRIALS}</span><span><strong>Progress:</strong> ${displayPct}%</span><span><strong>Torque T:</strong> ${curT.toFixed(1)} N&middot;m</span><span><strong>Twist &theta;:</strong> ${curTheta.toFixed(2)}&deg;</span><span><strong>G:</strong> ${spec.gGPa.toFixed(1)} GPa</span>`;
 
     tickCount++;
@@ -798,7 +893,7 @@
 
   window.addEventListener("resize", () => requestAnimationFrame(() => refresh(false)));
   applyWorkflowUI();
-  refresh(false);
+  requestAnimationFrame(() => refresh(false));
 })();
 </script>
 {% endblock %}
