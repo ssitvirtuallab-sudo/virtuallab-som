@@ -738,6 +738,8 @@
   })();
 
   (function setupMachineWorkflow() {
+    if ("{{ exp.slug }}" === "shear") return;
+
     const RIG_BG = "#e2e8f0";
     let machineOn = false;
     let specimenMounted = false;
