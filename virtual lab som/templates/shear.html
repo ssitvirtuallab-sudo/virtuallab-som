@@ -367,7 +367,7 @@
   .power-pill.is-on {
     background: #ecfdf5;
     color: #047857;
-    border-color: #a7f3d0;
+    border: 1px solid #a7f3d0;
   }
 
   .stage-btn-grid {
@@ -655,7 +655,7 @@
 </div>
 {% endblock %}
 
-{% block scripts %}
+{% block exp_script %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 (function () {
@@ -854,14 +854,12 @@
     const colHalfSpan = 112;
     const colW = 14;
 
-    // Base platen
     mCtx.fillStyle = "#172033";
     mCtx.fillRect(cx - 144, frameBotY - 12, 288, 12);
     mCtx.fillStyle = "#334155";
     mCtx.fillRect(cx - 130, frameBotY - 26, 260, 14);
     mCtx.strokeRect(cx - 130, frameBotY - 26, 260, 14);
 
-    // Twin columns
     [-colHalfSpan, colHalfSpan].forEach((offsetX) => {
       const xLeft = cx + offsetX - colW / 2;
       const colH = frameBotY - frameTopY - 44;
@@ -879,7 +877,6 @@
       mCtx.strokeRect(xLeft - 1, frameTopY - 6, colW + 2, 8);
     });
 
-    // Top crosshead & LCD readout
     mCtx.fillStyle = "#334155";
     mCtx.fillRect(cx - 128, frameTopY, 256, 20);
     mCtx.strokeRect(cx - 128, frameTopY, 256, 20);
@@ -902,7 +899,6 @@
     const rodY = cy - rodThick / 2;
     const hasSpec = specimenMounted || (isAnimatingMount && mountProgress >= 0.96);
 
-    // Lower shear bed
     const bedW = 192, bedH = 18, bedX = cx - bedW / 2;
     mCtx.fillStyle = drawSteelBlockGrad(mCtx, bedX, bedX + bedW, true);
     mCtx.fillRect(bedX, bedY, bedW, bedH);
@@ -910,7 +906,6 @@
     drawBolt(mCtx, bedX + 16, bedY + 9);
     drawBolt(mCtx, bedX + bedW - 16, bedY + 9);
 
-    // Upper punch
     const punchW = 34, punchX = cx - punchW / 2, punchTop = frameTopY + 20;
     const punchBot = rodY + slipPx * 0.55;
     mCtx.fillStyle = drawSteelBlockGrad(mCtx, punchX, punchX + punchW, false);
