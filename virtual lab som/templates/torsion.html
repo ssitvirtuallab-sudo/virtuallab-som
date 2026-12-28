@@ -366,16 +366,16 @@
   .th-name {
     display: block;
     font-weight: 700;
-    color: #fb923c;
-    font-size: 0.86rem;
+    color: #0f172a;
+    font-size: 0.84rem;
   }
 
   .th-formula {
     display: block;
-    margin-top: 3px;
+    margin-top: 2px;
     font-size: 0.72rem;
     font-weight: 500;
-    color: #fde68a;
+    color: #475569;
     line-height: 1.3;
   }
 
@@ -697,11 +697,12 @@
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+(function () {
   const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
   const RIG_BG = "#e2e8f0";
   const MAX_TRIALS = 3;
-  const FULL_RUN_STEPS = 200;
-  const STEP_MS = 100;
+  const FULL_RUN_STEPS = 48;
+  const STEP_MS = 45;
 
   const TRIAL_VARIATIONS = [
     { gScale: 0.985 },
@@ -756,6 +757,7 @@
   let rows = [];
   let lastValidGraphDataURL = "";
   let expMarkedCompleteOnServer = false;
+  let tickCount = 0;
 
   openVideoBtn.addEventListener("click", () => {
     videoModal.classList.add("is-open");
@@ -1419,7 +1421,7 @@
     chart.data.labels = [];
     chart.data.datasets[0].data = [];
     chart.data.datasets[0].pointRadius = [];
-    chart.update();
+    chart.update("none");
     syncGraphPayloadToStorage(chart);
   }
 
@@ -1518,13 +1520,13 @@
     isAnimatingMount = true;
     if (!finalMountedState) specimenMounted = false;
     const startVal = mountProgress;
-    const duration = 1500;
+    const duration = 550;
     const startTime = performance.now();
     applyWorkflowUI();
 
     function step(now) {
       const t = Math.min(1, (now - startTime) / duration);
-      mountProgress = startVal + (targetProgress - startVal) * t;
+      mountProgress = startVal + (targetProgress - startVal) * smoothstep(t);
       refresh(false);
       if (t < 1) {
         mountAnimFrame = requestAnimationFrame(step);
@@ -1572,26 +1574,30 @@
     document.getElementById("expReadout").innerHTML =
       `<span><strong>Trial:</strong> ${activeTrial}/${MAX_TRIALS}</span><span><strong>Progress:</strong> ${displayPct}%</span><span><strong>Torque T:</strong> ${curTorqueNm.toFixed(1)} N·m</span><span><strong>Twist θ:</strong> ${curTwistDeg.toFixed(2)}°</span><span><strong>G:</strong> ${spec.gGPa.toFixed(1)} GPa</span><span><strong>State:</strong> ${stateText}</span>`;
 
-    const pointsCount = 24;
-    const dotCheckpoints = new Set([0, 6, 12, 17, pointsCount]);
-    const labels = [], vals = [], radii = [];
-    for (let i = 0; i <= pointsCount; i++) {
-      const rStep = (relProg * i) / pointsCount;
-      labels.push(`${twistDegAtRel(rStep, spec).toFixed(2)}°`);
-      vals.push(Number(torqueAtRel(rStep, spec).toFixed(2)));
-      radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
+    tickCount++;
+    if (record || tickCount % 6 === 0) {
+      const pointsCount = 24;
+      const dotCheckpoints = new Set([0, 6, 12, 17, pointsCount]);
+      const labels = [], vals = [], radii = [];
+      for (let i = 0; i <= pointsCount; i++) {
+        const rStep = (relProg * i) / pointsCount;
+        labels.push(`${twistDegAtRel(rStep, spec).toFixed(2)}°`);
+        vals.push(Number(torqueAtRel(rStep, spec).toFixed(2)));
+        radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
+      }
+
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = vals;
+      chart.data.datasets[0].pointRadius = radii;
+      chart.options.scales.y.suggestedMax = Math.max(100, Math.ceil((spec.peakTorqueNm * 1.15) / 25) * 25);
+      chart.update("none");
+      syncGraphPayloadToStorage(chart);
     }
 
-    chart.data.labels = labels;
-    chart.data.datasets[0].data = vals;
-    chart.data.datasets[0].pointRadius = radii;
-    chart.options.scales.y.suggestedMax = Math.max(100, Math.ceil((spec.peakTorqueNm * 1.15) / 25) * 25);
-    chart.update();
-    syncGraphPayloadToStorage(chart);
-    captureGraphSnapshot();
     drawRig(curTorqueNm, curTwistDeg, relProg, isDone, spec, displayPct);
 
     if (record) {
+      captureGraphSnapshot();
       completedTrials = activeTrial;
       rows.push({
         trial: activeTrial,
@@ -1671,10 +1677,11 @@
     activeTrial = completedTrials + 1;
     hasStarted = true;
     isRunning = true;
+    tickCount = 0;
     applyWorkflowUI();
 
     const target = parseFloat(progSlider.value) / 100;
-    const totalSteps = Math.max(40, Math.round(FULL_RUN_STEPS * target));
+    const totalSteps = Math.max(20, Math.round(FULL_RUN_STEPS * target));
     let step = 0;
     prog = 0;
     clearGraph();
@@ -1683,7 +1690,7 @@
     timer = setInterval(() => {
       step++;
       const frac = Math.min(1, step / totalSteps);
-      prog = target * frac;
+      prog = target * smoothstep(frac);
       const done = step >= totalSteps;
       if (done) { prog = target; isRunning = false; }
       refresh(done);
@@ -1703,16 +1710,16 @@
     applyWorkflowUI(); refresh(false);
   });
 
-  progSlider.addEventListener("input", () => {
-    if (specimenMounted && hasStarted && !isRunning) {
+  [matSelect, diaSlider, lenSlider, progSlider].forEach((el) => el.addEventListener("input", () => {
+    if (el === progSlider && specimenMounted && hasStarted && !isRunning) {
       prog = parseFloat(progSlider.value) / 100;
     }
     refresh(false);
-  });
+  }));
 
-  [matSelect, diaSlider, lenSlider].forEach((el) => el.addEventListener("change", () => refresh(false)));
-  window.addEventListener("resize", () => refresh(false));
+  window.addEventListener("resize", () => requestAnimationFrame(() => refresh(false)));
   applyWorkflowUI();
   refresh(false);
+})();
 </script>
 {% endblock %}
