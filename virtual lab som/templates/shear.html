@@ -307,8 +307,8 @@
   .exp-rig-panel .rig-box {
     position: relative;
     width: 100%;
-    min-height: 430px;
-    height: 430px;
+    min-height: 440px;
+    height: 440px;
     border-radius: 10px;
     border: 1px solid var(--lab-border-strong);
     background: var(--lab-rig-bg);
@@ -460,7 +460,7 @@
   }
 
   .rig-locked-overlay {
-    filter: saturate(0.75) brightness(0.96);
+    filter: saturate(0.8) brightness(0.97);
     transition: filter 0.2s ease;
   }
 
@@ -707,6 +707,7 @@
   let machineOn = false, specimenMounted = false, mountProgress = 0, isAnimatingMount = false, mountAnimFrame = null;
   let prog = 0, runTargetRatio = 1.0, activeTrial = 1, completedTrials = 0, hasStarted = false, isRunning = false, trialRafId = null;
   let rows = [], lastValidGraphDataURL = "", expMarkedCompleteOnServer = false;
+  let lastBackingW = 0, lastBackingH = 0;
 
   let chart = null;
   try {
@@ -819,36 +820,48 @@
     ctx.fillStyle = "#94a3b8"; ctx.fillRect(bx - 3, by - 2, 6, 2);
   }
 
-  function drawRig(loadKN, tauMPa, slipPx, isSheared, isDouble, m, dia) {
+  function syncCanvasSize() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const rect = mCanvas.getBoundingClientRect();
     const w = Math.max(360, Math.round(rect.width || rigWrapper.clientWidth || 640));
-    const h = Math.max(340, Math.round(rect.height || rigWrapper.clientHeight || 430));
-
-    mCanvas.width = w * dpr;
-    mCanvas.height = h * dpr;
+    const h = Math.max(340, Math.round(rect.height || rigWrapper.clientHeight || 440));
+    const bw = Math.round(w * dpr);
+    const bh = Math.round(h * dpr);
+    if (bw !== lastBackingW || bh !== lastBackingH) {
+      mCanvas.width = bw;
+      mCanvas.height = bh;
+      lastBackingW = bw;
+      lastBackingH = bh;
+    }
     mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w, h };
+  }
 
-    mCtx.save();
-    mCtx.setLineDash([]);
-    mCtx.lineWidth = 1.2;
-    mCtx.strokeStyle = "#0f172a";
+  function drawRig(loadKN, tauMPa, slipPx, isSheared, isDouble, m, dia) {
+    const { w, h } = syncCanvasSize();
+    mCtx.clearRect(0, 0, w, h);
     mCtx.fillStyle = RIG_BG;
     mCtx.fillRect(0, 0, w, h);
 
-    const cx = Math.max(170, Math.min(w - 150, w / 2 + 20));
-    const cy = h / 2 + 6;
+    mCtx.setLineDash([]);
+    mCtx.lineWidth = 1.2;
+    mCtx.strokeStyle = "#0f172a";
+
+    const cx = Math.max(175, Math.min(w - 155, w / 2 + 24));
+    const cy = h / 2 + 8;
     const frameTopY = 18;
     const frameBotY = h - 18;
     const colHalfSpan = 112;
     const colW = 14;
 
+    // Base platen
     mCtx.fillStyle = "#172033";
     mCtx.fillRect(cx - 144, frameBotY - 12, 288, 12);
     mCtx.fillStyle = "#334155";
     mCtx.fillRect(cx - 130, frameBotY - 26, 260, 14);
     mCtx.strokeRect(cx - 130, frameBotY - 26, 260, 14);
 
+    // Twin columns
     [-colHalfSpan, colHalfSpan].forEach((offsetX) => {
       const xLeft = cx + offsetX - colW / 2;
       const colH = frameBotY - frameTopY - 44;
@@ -856,11 +869,17 @@
       mCtx.fillRect(xLeft, frameTopY + 18, colW, colH);
       mCtx.strokeRect(xLeft, frameTopY + 18, colW, colH);
 
+      mCtx.fillStyle = "rgba(15, 23, 42, 0.25)";
+      for (let y = frameTopY + 24; y < frameBotY - 30; y += 8) {
+        mCtx.fillRect(xLeft + 1, y, colW - 2, 2);
+      }
+
       mCtx.fillStyle = "#475569";
       mCtx.fillRect(xLeft - 1, frameTopY - 6, colW + 2, 8);
       mCtx.strokeRect(xLeft - 1, frameTopY - 6, colW + 2, 8);
     });
 
+    // Top crosshead & LCD readout
     mCtx.fillStyle = "#334155";
     mCtx.fillRect(cx - 128, frameTopY, 256, 20);
     mCtx.strokeRect(cx - 128, frameTopY, 256, 20);
@@ -883,28 +902,27 @@
     const rodY = cy - rodThick / 2;
     const hasSpec = specimenMounted || (isAnimatingMount && mountProgress >= 0.96);
 
-    const bedW = 192;
-    const bedH = 18;
-    const bedX = cx - bedW / 2;
+    // Lower shear bed
+    const bedW = 192, bedH = 18, bedX = cx - bedW / 2;
     mCtx.fillStyle = drawSteelBlockGrad(mCtx, bedX, bedX + bedW, true);
     mCtx.fillRect(bedX, bedY, bedW, bedH);
     mCtx.strokeRect(bedX, bedY, bedW, bedH);
     drawBolt(mCtx, bedX + 16, bedY + 9);
     drawBolt(mCtx, bedX + bedW - 16, bedY + 9);
 
-    const punchW = 34;
-    const punchX = cx - punchW / 2;
-    const punchTop = frameTopY + 20;
+    // Upper punch
+    const punchW = 34, punchX = cx - punchW / 2, punchTop = frameTopY + 20;
     const punchBot = rodY + slipPx * 0.55;
     mCtx.fillStyle = drawSteelBlockGrad(mCtx, punchX, punchX + punchW, false);
     mCtx.fillRect(punchX, punchTop, punchW, Math.max(18, punchBot - punchTop));
     mCtx.strokeRect(punchX, punchTop, punchW, Math.max(18, punchBot - punchTop));
+    mCtx.fillStyle = "#475569";
+    mCtx.fillRect(punchX - 6, punchBot - 8, punchW + 12, 8);
+    mCtx.strokeRect(punchX - 6, punchBot - 8, punchW + 12, 8);
 
     const bladeThick = 6;
     if (!isDouble) {
-      const leftBlockX = cx - 84;
-      const leftBlockW = 46;
-      const leftSuppTop = rodY + rodThick;
+      const leftBlockX = cx - 84, leftBlockW = 46, leftSuppTop = rodY + rodThick;
       mCtx.fillStyle = drawSteelBlockGrad(mCtx, leftBlockX, leftBlockX + leftBlockW, false);
       mCtx.fillRect(leftBlockX, leftSuppTop, leftBlockW, Math.max(18, bedY - leftSuppTop));
       mCtx.strokeRect(leftBlockX, leftSuppTop, leftBlockW, Math.max(18, bedY - leftSuppTop));
@@ -922,9 +940,7 @@
       mCtx.fillRect(moveX, moveY - 6, bladeThick, rodThick + 4);
       mCtx.strokeRect(moveX, moveY - 6, bladeThick, rodThick + 4);
 
-      const rightSuppX = cx + 28;
-      const rightSuppW = 46;
-      const rightSuppTop = rodY + rodThick + 4;
+      const rightSuppX = cx + 28, rightSuppW = 46, rightSuppTop = rodY + rodThick + 4;
       mCtx.fillStyle = drawSteelBlockGrad(mCtx, rightSuppX, rightSuppX + rightSuppW, true);
       mCtx.fillRect(rightSuppX, rightSuppTop, rightSuppW, Math.max(16, bedY - rightSuppTop));
       mCtx.strokeRect(rightSuppX, rightSuppTop, rightSuppW, Math.max(16, bedY - rightSuppTop));
@@ -942,10 +958,7 @@
         mCtx.strokeRect(rightRodStart, rodY + dropOffset, Math.max(12, (rightSuppX + rightSuppW + 6) - rightRodStart), rodThick);
       }
     } else {
-      const leftBlockX = cx - 94;
-      const rightBlockX = cx + 48;
-      const outerW = 46;
-      const outerSuppTop = rodY + rodThick;
+      const leftBlockX = cx - 94, rightBlockX = cx + 48, outerW = 46, outerSuppTop = rodY + rodThick;
       [leftBlockX, rightBlockX].forEach((bx) => {
         mCtx.fillStyle = drawSteelBlockGrad(mCtx, bx, bx + outerW, false);
         mCtx.fillRect(bx, outerSuppTop, outerW, Math.max(18, bedY - outerSuppTop));
@@ -954,9 +967,7 @@
         drawBolt(mCtx, bx + outerW - 11, outerSuppTop + 10);
       });
 
-      const leftPlaneX = cx - 24;
-      const rightPlaneX = cx + 24;
-      const centerDrop = slipPx * 0.55;
+      const leftPlaneX = cx - 24, rightPlaneX = cx + 24, centerDrop = slipPx * 0.55;
       mCtx.fillStyle = drawSteelBlockGrad(mCtx, leftPlaneX, rightPlaneX, true);
       mCtx.fillRect(leftPlaneX, punchBot - 6, rightPlaneX - leftPlaneX, Math.max(12, (rodY - 2 + centerDrop) - (punchBot - 6)));
       mCtx.strokeRect(leftPlaneX, punchBot - 6, rightPlaneX - leftPlaneX, Math.max(12, (rodY - 2 + centerDrop) - (punchBot - 6)));
@@ -978,9 +989,16 @@
       }
     }
 
+    if (hasSpec) {
+      mCtx.fillStyle = isSheared ? "#be123c" : "#b45309";
+      mCtx.font = "bold 10px sans-serif";
+      mCtx.textAlign = "left";
+      if (isSheared) mCtx.fillText(isDouble ? "Double Sheared" : "Single Sheared", cx + 82, rodY + rodThick / 2 + 4);
+      else if (slipPx > 0.4) mCtx.fillText(isDouble ? "2-Plane Shear" : "1-Plane Shear", cx + 82, rodY + rodThick / 2 + 4);
+    }
+
     if (mountProgress < 0.999) {
-      const trayX = Math.max(46, cx - 166);
-      const trayY = cy + 68;
+      const trayX = Math.max(46, cx - 166), trayY = cy + 68;
       mCtx.fillStyle = "#cbd5e1";
       mCtx.fillRect(trayX - 24, trayY, 48, 8);
       mCtx.strokeRect(trayX - 24, trayY, 48, 8);
@@ -997,7 +1015,6 @@
         mCtx.strokeRect(curX - 18, curY - 5, 36, 10);
       }
     }
-    mCtx.restore();
   }
 
   function clearGraph() {
@@ -1147,7 +1164,11 @@
   [matSelect, shearModeSelect, diaSlider].forEach((el) => el.addEventListener("change", () => refresh(false)));
   downloadPdfBtn.addEventListener("click", () => { if (downloadPdfBtn.disabled) return; buildStepByStepCalculations(); captureGraphSnapshot(); const img = document.getElementById("printGraphImg"); if (img && lastValidGraphDataURL) img.src = lastValidGraphDataURL; window.print(); });
 
-  const resizeObs = new ResizeObserver(() => requestAnimationFrame(() => refresh(false)));
+  let resizeTimer = null;
+  const resizeObs = new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => requestAnimationFrame(() => refresh(false)), 60);
+  });
   resizeObs.observe(rigWrapper);
   window.addEventListener("resize", () => requestAnimationFrame(() => refresh(false)));
   window.addEventListener("DOMContentLoaded", () => { applyWorkflowUI(); requestAnimationFrame(() => refresh(false)); });
