@@ -273,8 +273,22 @@
     overflow: hidden;
   }
 
-  .torsion-page #machineCanvas { width: 100%; height: 100%; display: block; background: #e2e8f0; }
-  .torsion-page .graph-box { position: fixed; left: -9999px; top: -9999px; width: 900px; height: 460px; opacity: 0; pointer-events: none; }
+  .torsion-page #torsionMachineCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #e2e8f0;
+  }
+
+  .torsion-page .graph-box {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 900px;
+    height: 460px;
+    opacity: 0;
+    pointer-events: none;
+  }
 
   .machine-step-panel { margin: 14px 0 12px; padding: 12px; border-radius: 10px; background: #f1f5f9; border: 1px solid #cbd5e1; }
   .machine-step-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
@@ -483,7 +497,7 @@
         </div>
       </div>
 
-      <div class="rig-box" id="rigBoxWrapper"><canvas id="machineCanvas"></canvas></div>
+      <div class="rig-box" id="rigBoxWrapper"><canvas id="torsionMachineCanvas"></canvas></div>
       <div class="readout-bar" id="expReadout"></div>
       <div class="graph-box" aria-hidden="true"><canvas id="expChart"></canvas></div>
 
@@ -557,12 +571,12 @@
   const diaSlider = document.getElementById("diaSlider");
   const lenSlider = document.getElementById("lenSlider");
   const progSlider = document.getElementById("progSlider");
-  const mCanvas = document.getElementById("machineCanvas");
+  const mCanvas = document.getElementById("torsionMachineCanvas");
   const mCtx = mCanvas.getContext("2d");
 
   let machineOn = false, specimenMounted = false, mountProgress = 0, isAnimatingMount = false, mountAnimFrame = null;
   let prog = 0, activeTrial = 1, completedTrials = 0, hasStarted = false, isRunning = false, timer = null;
-  let rows = [], lastValidGraphDataURL = "", expMarkedCompleteOnServer = false, tickCount = 0;
+  let rows = [], lastValidGraphDataURL = "", tickCount = 0;
 
   openVideoBtn.addEventListener("click", () => {
     videoModal.classList.add("is-open");
@@ -672,9 +686,12 @@
     const rect = mCanvas.getBoundingClientRect();
     const w = Math.max(320, rect.width || 600);
     const h = Math.max(240, rect.height || 430);
-    mCanvas.width = Math.round(w * dpr); mCanvas.height = Math.round(h * dpr);
+    mCanvas.width = Math.round(w * dpr);
+    mCanvas.height = Math.round(h * dpr);
     mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    mCtx.fillStyle = RIG_BG; mCtx.fillRect(0, 0, w, h);
+    mCtx.clearRect(0, 0, w, h);
+    mCtx.fillStyle = RIG_BG;
+    mCtx.fillRect(0, 0, w, h);
 
     const baseBottomY = h - 42, cx = Math.min(w * 0.43, w / 2 - 40);
     const twistNorm = (specimenMounted && hasStarted && spec.thetaDeg > 0) ? Math.max(0, Math.min(1, curTwistDeg / spec.thetaDeg)) : 0;
@@ -749,6 +766,7 @@
       drawSpecimen(mCtx, closedLeft + chuckW, g0, g1, closedRight, axisY, rPx, twistRad, spec, twistNorm);
     }
     mCtx.restore();
+
     mCtx.strokeStyle = "#0f172a"; mCtx.lineWidth = 3.2; mCtx.beginPath(); mCtx.arc(magX, magY, magR, 0, Math.PI * 2); mCtx.stroke();
     mCtx.fillStyle = "#0f172a"; mCtx.font = "bold 9px monospace"; mCtx.fillText("ZOOM • 3D TORSION", magX, magY + magR + 14);
   }
@@ -891,7 +909,17 @@
     refresh(false);
   }));
 
-  window.addEventListener("resize", () => requestAnimationFrame(() => refresh(false)));
+  if (typeof ResizeObserver !== "undefined") {
+    let resizeRaf = null;
+    const ro = new ResizeObserver(() => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => refresh(false));
+    });
+    ro.observe(rigWrapper);
+  } else {
+    window.addEventListener("resize", () => requestAnimationFrame(() => refresh(false)));
+  }
+
   applyWorkflowUI();
   requestAnimationFrame(() => refresh(false));
 })();
