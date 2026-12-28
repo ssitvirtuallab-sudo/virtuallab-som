@@ -71,7 +71,7 @@
     color: var(--lab-ink-label) !important;
     border: 1px solid var(--lab-border-strong) !important;
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     padding: 6px 12px;
     border-radius: 8px;
     text-decoration: none;
@@ -103,9 +103,9 @@
 
   .exp-header p {
     color: var(--lab-ink-secondary) !important;
-    font-size: 0.9rem !important;
+    font-size: 0.92rem !important;
     font-weight: 500 !important;
-    line-height: 1.5 !important;
+    line-height: 1.55 !important;
     margin: 0 !important;
   }
 
@@ -125,8 +125,8 @@
   .glass-card h2 {
     color: var(--lab-ink) !important;
     font-weight: 700 !important;
-    font-size: 1.05rem !important;
-    margin-bottom: 10px !important;
+    font-size: 1.08rem !important;
+    margin: 0 0 12px !important;
   }
 
   .manual-card h2,
@@ -136,14 +136,22 @@
     font-weight: 700 !important;
   }
 
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px !important;
+  }
+
   .glass-card label,
   .glass-card .control-label,
   .glass-card .field-label,
-  .manual-card-sub,
-  .readout-bar span {
+  .manual-card-sub {
+    display: block;
     color: var(--lab-ink-label) !important;
     font-weight: 600 !important;
-    font-size: 0.8rem !important;
+    font-size: 0.84rem !important;
+    line-height: 1.35;
   }
 
   .manual-box p,
@@ -158,47 +166,78 @@
   .glass-card select,
   .glass-card input[type="number"],
   .glass-card input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
     background: #ffffff !important;
     color: var(--lab-ink) !important;
-    border-color: var(--lab-border-strong) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    border-radius: 8px;
     font-family: var(--lab-font-sans) !important;
-    font-size: 0.78rem !important;
-    padding: 6px 8px !important;
+    font-size: 0.84rem !important;
+    padding: 8px 10px !important;
+  }
+
+  .glass-card input[type="range"] {
+    width: 100%;
+    margin: 2px 0 0;
+    cursor: pointer;
   }
 
   .formula-box {
-    font-size: 0.7rem !important;
-    line-height: 1.45 !important;
-    padding: 8px 10px !important;
-    margin-bottom: 10px !important;
-  }
-
-  .control-group {
-    margin-bottom: 9px !important;
+    font-size: 0.78rem !important;
+    line-height: 1.55 !important;
+    padding: 10px 12px !important;
+    margin-bottom: 14px !important;
+    border-radius: 8px;
   }
 
   .result-banner {
-    font-size: 0.75rem !important;
-    line-height: 1.45 !important;
-    padding: 8px 10px !important;
-    margin-top: 10px !important;
+    font-size: 0.82rem !important;
+    line-height: 1.5 !important;
+    padding: 10px 12px !important;
+    margin-top: 12px !important;
+    border-radius: 8px;
   }
 
-  .readout-bar {
-    font-size: 0.76rem !important;
-    padding: 8px 12px !important;
+  /* Fixed spacing & dividers inside #expReadout */
+  .readout-bar,
+  #expReadout.readout-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px 16px !important;
+    font-size: 0.82rem !important;
+    line-height: 1.4 !important;
+    padding: 10px 14px !important;
+    border-radius: 8px;
+  }
+
+  #expReadout.readout-bar > span {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    color: var(--lab-ink-secondary) !important;
+    white-space: nowrap;
+  }
+
+  #expReadout.readout-bar > span:not(:last-child)::after {
+    content: "|";
+    margin-left: 12px;
+    color: #94a3b8;
+    font-weight: 400;
   }
 
   .btn-row {
     display: flex !important;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     align-items: center;
   }
 
   .btn-row .lab-btn {
-    font-size: 0.78rem !important;
-    padding: 7px 12px !important;
+    font-size: 0.84rem !important;
+    padding: 8px 14px !important;
+    border-radius: 8px;
   }
 
   #resetExpBtn {
@@ -248,7 +287,7 @@
     border-radius: 8px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     cursor: pointer;
     transition: transform 0.15s ease, background 0.15s ease;
   }
@@ -404,8 +443,8 @@
   }
 
   .machine-step-panel {
-    margin: 12px 0 10px;
-    padding: 10px;
+    margin: 14px 0 12px;
+    padding: 12px;
     border-radius: 10px;
     background: var(--lab-subtle);
     border: 1px solid var(--lab-border);
@@ -417,19 +456,19 @@
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
-    font-size: 0.74rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--lab-ink);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .power-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 2px 8px;
+    gap: 6px;
+    padding: 3px 10px;
     border-radius: 999px;
-    font-size: 0.68rem;
+    font-size: 0.74rem;
     background: #fef2f2;
     color: #b91c1c;
     border: 1px solid #fecaca;
@@ -444,16 +483,16 @@
   .stage-btn-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
+    gap: 8px;
   }
 
   .stage-btn {
-    padding: 7px 8px;
+    padding: 8px 10px;
     border-radius: 8px;
     border: 1px solid var(--lab-border-strong);
     background: #ffffff;
     color: var(--lab-ink);
-    font-size: 0.73rem;
+    font-size: 0.79rem;
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
@@ -505,7 +544,7 @@
     min-width: 100%;
     border-collapse: collapse;
     table-layout: auto;
-    font-size: 0.76rem;
+    font-size: 0.82rem;
   }
 
   .obs-table th,
@@ -517,7 +556,7 @@
 
   .obs-table th,
   .obs-table td {
-    padding: 6px 8px;
+    padding: 8px 10px;
     text-align: left;
     border-bottom: 1px solid var(--lab-border) !important;
     vertical-align: middle;
@@ -527,7 +566,7 @@
   .obs-table td * {
     color: var(--lab-ink-secondary) !important;
     border-color: var(--lab-border) !important;
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
   .obs-table td:first-child,
@@ -547,17 +586,17 @@
     display: block;
     font-weight: 700;
     color: #0f172a !important;
-    font-size: 0.74rem;
-    line-height: 1.25;
+    font-size: 0.8rem;
+    line-height: 1.3;
   }
 
   .th-formula {
     display: block;
     margin-top: 2px;
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     font-weight: 500;
     color: #475569 !important;
-    line-height: 1.25;
+    line-height: 1.3;
   }
 
   /* =======================================
