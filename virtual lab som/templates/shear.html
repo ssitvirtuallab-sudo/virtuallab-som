@@ -428,6 +428,7 @@
     min-width: 100%;
     border-collapse: collapse;
     table-layout: auto;
+    font-size: 0.78rem;
   }
 
   .obs-table th,
@@ -439,24 +440,40 @@
 
   .obs-table th,
   .obs-table td {
-    padding: 9px 10px;
+    padding: 7px 8px;
     text-align: left;
     border-bottom: 1px solid var(--lab-border) !important;
+    vertical-align: middle;
+  }
+
+  .obs-table td {
+    color: var(--lab-ink-secondary);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .obs-table td:first-child,
+  .obs-table td:nth-child(4),
+  .obs-table td:nth-child(5),
+  .obs-table td:nth-child(6) {
+    white-space: nowrap;
   }
 
   .th-name {
     display: block;
     font-weight: 700;
     color: #0f172a;
-    font-size: 0.84rem;
+    font-size: 0.76rem;
+    line-height: 1.25;
   }
 
   .th-formula {
     display: block;
     margin-top: 2px;
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     font-weight: 500;
     color: #475569;
+    line-height: 1.25;
   }
 
   .rig-locked-overlay {
@@ -1020,7 +1037,7 @@
 
   function renderTable() {
     document.getElementById("expTbody").innerHTML = rows.map((r) =>
-      `<tr><td>Trial ${r.trial}</td><td>${r.name} (${r.modeLabel})</td><td>${r.dia.toFixed(1)} mm (${r.area.toFixed(1)} mm&sup2;)</td><td>${r.loadKN.toFixed(2)}</td><td>${r.tauMPa.toFixed(1)}</td><td>${r.slipMM.toFixed(2)} mm</td></tr>`
+      `<tr><td>Trial ${r.trial}</td><td>${r.name} (${r.modeLabel})</td><td>${r.dia.toFixed(1)} (${r.area.toFixed(0)} mm&sup2;)</td><td>${r.loadKN.toFixed(2)}</td><td>${r.tauMPa.toFixed(1)}</td><td>${r.slipMM.toFixed(2)} mm</td></tr>`
     ).join("");
     syncGraphPayloadToStorage();
   }
