@@ -95,7 +95,7 @@
 
   .exp-header h1 {
     color: var(--lab-ink) !important;
-    font-size: clamp(1.45rem, 2.4vw, 1.95rem) !important;
+    font-size: clamp(1.4rem, 2.3vw, 1.9rem) !important;
     font-weight: 800 !important;
     letter-spacing: -0.02em;
     margin: 2px 0 6px !important;
@@ -103,9 +103,9 @@
 
   .exp-header p {
     color: var(--lab-ink-secondary) !important;
-    font-size: 0.94rem !important;
+    font-size: 0.92rem !important;
     font-weight: 500 !important;
-    line-height: 1.5 !important;
+    line-height: 1.55 !important;
     margin: 0 !important;
   }
 
@@ -122,7 +122,13 @@
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
   }
 
-  .glass-card h2,
+  .glass-card h2 {
+    color: var(--lab-ink) !important;
+    font-weight: 700 !important;
+    font-size: 1.08rem !important;
+    margin: 0 0 12px !important;
+  }
+
   .manual-card h2,
   .manual-box h3,
   .readout-bar strong {
@@ -130,13 +136,22 @@
     font-weight: 700 !important;
   }
 
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px !important;
+  }
+
   .glass-card label,
   .glass-card .control-label,
   .glass-card .field-label,
-  .manual-card-sub,
-  .readout-bar span {
+  .manual-card-sub {
+    display: block;
     color: var(--lab-ink-label) !important;
     font-weight: 600 !important;
+    font-size: 0.84rem !important;
+    line-height: 1.35;
   }
 
   .manual-box p,
@@ -151,10 +166,64 @@
   .glass-card select,
   .glass-card input[type="number"],
   .glass-card input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
     background: #ffffff !important;
     color: var(--lab-ink) !important;
-    border-color: var(--lab-border-strong) !important;
+    border: 1px solid var(--lab-border-strong) !important;
+    border-radius: 8px;
     font-family: var(--lab-font-sans) !important;
+    font-size: 0.84rem !important;
+    padding: 8px 10px !important;
+  }
+
+  .glass-card input[type="range"] {
+    width: 100%;
+    margin: 2px 0 0;
+    cursor: pointer;
+  }
+
+  .formula-box {
+    font-size: 0.78rem !important;
+    line-height: 1.55 !important;
+    padding: 10px 12px !important;
+    margin-bottom: 14px !important;
+    border-radius: 8px;
+  }
+
+  .result-banner {
+    font-size: 0.82rem !important;
+    line-height: 1.5 !important;
+    padding: 10px 12px !important;
+    margin-top: 12px !important;
+    border-radius: 8px;
+  }
+
+  .readout-bar,
+  #expReadout.readout-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px 16px !important;
+    font-size: 0.82rem !important;
+    line-height: 1.4 !important;
+    padding: 10px 14px !important;
+    border-radius: 8px;
+  }
+
+  #expReadout.readout-bar > span {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    color: var(--lab-ink-secondary) !important;
+    white-space: nowrap;
+  }
+
+  #expReadout.readout-bar > span:not(:last-child)::after {
+    content: "|";
+    margin-left: 12px;
+    color: #94a3b8;
+    font-weight: 400;
   }
 
   .btn-row {
@@ -162,6 +231,12 @@
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
+  }
+
+  .btn-row .lab-btn {
+    font-size: 0.84rem !important;
+    padding: 8px 14px !important;
+    border-radius: 8px;
   }
 
   #resetExpBtn {
@@ -207,11 +282,11 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 14px;
+    padding: 7px 12px;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     cursor: pointer;
     transition: transform 0.15s ease, background 0.15s ease;
   }
@@ -380,7 +455,7 @@
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--lab-ink);
     margin-bottom: 10px;
@@ -416,7 +491,7 @@
     border: 1px solid var(--lab-border-strong);
     background: #ffffff;
     color: var(--lab-ink);
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
@@ -456,6 +531,21 @@
     color: #991b1b;
   }
 
+  .table-box {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid var(--lab-border);
+  }
+
+  .obs-table {
+    width: 100%;
+    min-width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    font-size: 0.82rem;
+  }
+
   .obs-table th,
   .obs-table th * {
     background: var(--lab-subtle) !important;
@@ -463,10 +553,27 @@
     border-color: var(--lab-border) !important;
   }
 
+  .obs-table th,
+  .obs-table td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--lab-border) !important;
+    vertical-align: middle;
+  }
+
   .obs-table td,
   .obs-table td * {
     color: var(--lab-ink-secondary) !important;
     border-color: var(--lab-border) !important;
+    line-height: 1.4;
+  }
+
+  .obs-table td:first-child,
+  .obs-table td:nth-child(3),
+  .obs-table td:nth-child(4),
+  .obs-table td:nth-child(5),
+  .obs-table td:nth-child(6) {
+    white-space: nowrap;
   }
 
   .rig-locked-overlay {
@@ -477,16 +584,17 @@
   .th-name {
     display: block;
     font-weight: 700;
-    color: #fb923c;
-    font-size: 0.86rem;
+    color: #0f172a !important;
+    font-size: 0.8rem;
+    line-height: 1.3;
   }
 
   .th-formula {
     display: block;
-    margin-top: 3px;
-    font-size: 0.72rem;
+    margin-top: 2px;
+    font-size: 0.7rem;
     font-weight: 500;
-    color: #fde68a;
+    color: #475569 !important;
     line-height: 1.3;
   }
 
@@ -653,7 +761,6 @@
     </div>
     <div class="video-modal-body">
       <video id="expDemoVideo" controls playsinline preload="metadata">
-        <!-- Upload your video file to static/videos/charpy_demo.mp4 -->
         <source src="{{ url_for('static', filename='videos/charpy_demo.mp4') }}" type="video/mp4" />
         Your browser does not support HTML5 video playback.
       </video>
@@ -776,12 +883,10 @@
     </div>
     <div class="readout-bar" id="expReadout"></div>
 
-    <!-- Off-screen chart used for storage + PDF snapshot -->
     <div class="graph-box" aria-hidden="true">
       <canvas id="expChart"></canvas>
     </div>
 
-    <!-- Shown only inside exported PDF -->
     <div id="printGraphBox">
       <h3 style="margin: 0 0 6px; font-size: 0.95rem; color: #162a45;">Absorbed Energy (E) vs. Swing Phase (%) Graph</h3>
       <img id="printGraphImg" src="" alt="Charpy Test Graph" />
@@ -803,7 +908,6 @@
       </table>
     </div>
 
-    <!-- Deep Step-by-Step Calculations (auto-populated for PDF) -->
     <div id="printCalcSection">
       <h3>Detailed Step-by-Step Calculations</h3>
       <div id="printCalcContent"></div>
@@ -815,6 +919,7 @@
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+(function () {
   const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
   const RIG_BG = "#e2e8f0";
   const MAX_TRIALS = 3;
@@ -858,7 +963,8 @@
   const angleSlider = document.getElementById("angleSlider");
   const progSlider = document.getElementById("progSlider");
   const mCanvas = document.getElementById("machineCanvas");
-  const mCtx = mCanvas.getContext("2d");
+  const mCtx = mCanvas ? mCanvas.getContext("2d") : null;
+  if (!mCanvas || !mCtx) return;
 
   let machineOn = false;
   let specimenMounted = false;
@@ -874,6 +980,7 @@
   let timer = null;
   let rows = [];
   let lastValidGraphDataURL = "";
+  let expMarkedCompleteOnServer = false;
 
   // Video modal handlers
   openVideoBtn.addEventListener("click", () => {
@@ -914,6 +1021,44 @@
   function postImpactFactor(relProg) {
     if (relProg <= 0.5) return 0;
     return smoothstep((relProg - 0.5) / 0.5);
+  }
+
+  let chart = null;
+  try {
+    const expChartEl = document.getElementById("expChart");
+    if (typeof Chart !== "undefined" && expChartEl) {
+      chart = new Chart(expChartEl.getContext("2d"), {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Absorbed Energy E (J)",
+              data: [],
+              borderColor: "#1d4ed8",
+              backgroundColor: "rgba(29,78,216,0.14)",
+              pointBackgroundColor: "#ea580c",
+              pointBorderColor: "#ffffff",
+              pointRadius: [],
+              borderWidth: 3,
+              fill: true,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: {
+            x: { title: { display: true, text: "Swing phase (%)" } },
+            y: { beginAtZero: true, suggestedMax: 85, title: { display: true, text: "Energy absorbed E (J)" } }
+          }
+        }
+      });
+    }
+  } catch (e) {
+    chart = null;
   }
 
   function syncGraphPayloadToStorage(chartInstance) {
@@ -983,37 +1128,8 @@
     return spec.betaDeg * postImpactFactor(relProg);
   }
 
-  const chart = new Chart(document.getElementById("expChart").getContext("2d"), {
-    type: "line",
-    data: {
-      labels: [],
-      datasets: [
-        {
-          label: "Absorbed Energy E (J)",
-          data: [],
-          borderColor: "#1d4ed8",
-          backgroundColor: "rgba(29,78,216,0.14)",
-          pointBackgroundColor: "#ea580c",
-          pointBorderColor: "#ffffff",
-          pointRadius: [],
-          borderWidth: 3,
-          fill: true,
-          tension: 0.3
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      scales: {
-        x: { title: { display: true, text: "Swing phase (%)" } },
-        y: { beginAtZero: true, suggestedMax: 85, title: { display: true, text: "Energy absorbed E (J)" } }
-      }
-    }
-  });
-
   function captureGraphSnapshot() {
+    if (!chart) return;
     const graphCanvas = document.getElementById("expChart");
     if (!graphCanvas) return;
     try {
@@ -1169,10 +1285,10 @@
   function drawRig(energyJ, betaDeg, relProg, isFractured, spec, alphaDeg) {
     const dpr = window.devicePixelRatio || 1;
     const rect = mCanvas.getBoundingClientRect();
-    const w = Math.max(320, rect.width || 600);
-    const h = Math.max(240, rect.height || 430);
-    mCanvas.width = w * dpr;
-    mCanvas.height = h * dpr;
+    const w = Math.max(320, rect.width || (rigWrapper ? rigWrapper.clientWidth : 600) || 600);
+    const h = Math.max(240, rect.height || (rigWrapper ? rigWrapper.clientHeight : 430) || 430);
+    mCanvas.width = Math.round(w * dpr);
+    mCanvas.height = Math.round(h * dpr);
     mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     mCtx.fillStyle = RIG_BG;
     mCtx.fillRect(0, 0, w, h);
@@ -1520,6 +1636,7 @@
   }
 
   function clearGraph() {
+    if (!chart) return;
     chart.data.labels = [];
     chart.data.datasets[0].data = [];
     chart.data.datasets[0].pointRadius = [];
@@ -1547,36 +1664,29 @@
       runBtn.textContent = `Run Trial ${completedTrials + 1} of ${MAX_TRIALS}`;
     }
   }
-let expMarkedCompleteOnServer = false;
 
-function notifyServerExperimentComplete() {
-  if (expMarkedCompleteOnServer) return;
-  expMarkedCompleteOnServer = true;
+  function notifyServerExperimentComplete() {
+    if (expMarkedCompleteOnServer) return;
+    expMarkedCompleteOnServer = true;
 
-  fetch("/api/experiment/{{ exp.slug }}/complete", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      trials: completedTrials,
-      unmounted: !specimenMounted,
-      machine_off: !machineOn
+    fetch("/api/experiment/{{ exp.slug }}/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        trials: completedTrials,
+        unmounted: !specimenMounted,
+        machine_off: !machineOn
+      })
     })
-  })
-  .then((res) => res.json())
-  .then((data) => {
-    if (!data.ok) expMarkedCompleteOnServer = false;
-  })
-  .catch(() => {
-    expMarkedCompleteOnServer = false;
-  });
-}
+    .then((res) => res.json())
+    .then((data) => {
+      if (!data.ok) expMarkedCompleteOnServer = false;
+    })
+    .catch(() => {
+      expMarkedCompleteOnServer = false;
+    });
+  }
 
-
-
-
-
-
-  
   function applyWorkflowUI() {
     powerBadge.textContent = machineOn
       ? (specimenMounted ? "● Machine ON • Seated" : "● Machine ON • Anvils Clear")
@@ -1601,10 +1711,9 @@ function notifyServerExperimentComplete() {
     mountBtn.classList.toggle("active", machineOn && specimenMounted && !isAnimatingMount);
     unmountBtn.disabled = !machineOn || !specimenMounted || isAnimatingMount || isRunning;
     turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
-    rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
+    if (rigWrapper) rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
 
-    // Enable Download PDF only after at least 1 trial is recorded, specimen is unmounted, and machine is turned OFF
-   const canDownloadPdf =
+    const canDownloadPdf =
       completedTrials >= 1 &&
       !specimenMounted &&
       !machineOn &&
@@ -1659,7 +1768,7 @@ function notifyServerExperimentComplete() {
     const alphaDeg = parseFloat(angleSlider.value);
     const sliderPct = parseFloat(progSlider.value);
     const targetRatio = Math.max(0.05, sliderPct / 100);
-    const spec = getCharpySpec(MATS[matSelect.value], activeTrial, widthMM, alphaDeg);
+    const spec = getCharpySpec(MATS[matSelect.value] || MATS.ms, activeTrial, widthMM, alphaDeg);
 
     document.getElementById("thickVal").textContent = widthMM.toFixed(1);
     document.getElementById("angleVal").textContent = alphaDeg.toFixed(0);
@@ -1685,20 +1794,22 @@ function notifyServerExperimentComplete() {
     document.getElementById("expReadout").innerHTML =
       `<span><strong>Trial:</strong> ${activeTrial}/${MAX_TRIALS}</span><span><strong>Energy E:</strong> ${energyJ.toFixed(1)} J</span><span><strong>&beta;:</strong> ${currentBeta.toFixed(1)}&deg;</span><span><strong>State:</strong> ${stateText}</span>`;
 
-    const pointsCount = 24;
-    const dotCheckpoints = new Set([0, 6, 12, 18, pointsCount]);
-    const labels = [], vals = [], radii = [];
-    for (let i = 0; i <= pointsCount; i++) {
-      const rStep = (relProg * i) / pointsCount;
-      labels.push(`${(rStep * targetRatio * 100).toFixed(0)}%`);
-      vals.push(Number(energyAtRel(rStep, spec).toFixed(2)));
-      radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
-    }
+    if (chart) {
+      const pointsCount = 24;
+      const dotCheckpoints = new Set([0, 6, 12, 18, pointsCount]);
+      const labels = [], vals = [], radii = [];
+      for (let i = 0; i <= pointsCount; i++) {
+        const rStep = (relProg * i) / pointsCount;
+        labels.push(`${(rStep * targetRatio * 100).toFixed(0)}%`);
+        vals.push(Number(energyAtRel(rStep, spec).toFixed(2)));
+        radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
+      }
 
-    chart.data.labels = labels;
-    chart.data.datasets[0].data = vals;
-    chart.data.datasets[0].pointRadius = radii;
-    chart.update();
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = vals;
+      chart.data.datasets[0].pointRadius = radii;
+      chart.update();
+    }
     syncGraphPayloadToStorage(chart);
     captureGraphSnapshot();
     drawRig(energyJ, currentBeta, relProg, isFractured, spec, alphaDeg);
@@ -1730,7 +1841,6 @@ function notifyServerExperimentComplete() {
     }
   }
 
-  // Dedicated Download PDF Handler for Charpy Impact Test
   downloadPdfBtn.addEventListener("click", () => {
     if (downloadPdfBtn.disabled) return;
     buildStepByStepCalculations();
@@ -1823,8 +1933,24 @@ function notifyServerExperimentComplete() {
   });
 
   [matSelect, thickSlider, angleSlider].forEach((el) => el.addEventListener("change", () => refresh(false)));
-  window.addEventListener("resize", () => refresh(false));
+
+  let resizeTimer = null;
+  if (typeof ResizeObserver !== "undefined" && rigWrapper) {
+    const resizeObs = new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => requestAnimationFrame(() => refresh(false)), 60);
+    });
+    resizeObs.observe(rigWrapper);
+  }
+
+  window.addEventListener("resize", () => requestAnimationFrame(() => refresh(false)));
+  window.addEventListener("DOMContentLoaded", () => {
+    applyWorkflowUI();
+    requestAnimationFrame(() => refresh(false));
+    setTimeout(() => refresh(false), 120);
+  });
   applyWorkflowUI();
-  refresh(false);
+  requestAnimationFrame(() => refresh(false));
+})();
 </script>
 {% endblock %}
