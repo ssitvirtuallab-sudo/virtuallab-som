@@ -220,28 +220,10 @@
     transition: transform 0.15s ease, background 0.15s ease;
   }
 
-  .graph-link-btn {
-    color: #ffffff;
-    background: #1d4ed8;
-    border: 1px solid #1e40af;
-  }
-
-  .video-btn {
-    color: #ffffff;
-    background: #b45309;
-    border: 1px solid #92400e;
-  }
-
-  .pdf-btn {
-    color: #ffffff;
-    background: #162a45;
-    border: 1px solid #0f1d31;
-  }
-
-  .pdf-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
+  .graph-link-btn { color: #ffffff; background: #1d4ed8; border: 1px solid #1e40af; }
+  .video-btn { color: #ffffff; background: #b45309; border: 1px solid #92400e; }
+  .pdf-btn { color: #ffffff; background: #162a45; border: 1px solid #0f1d31; }
+  .pdf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .video-modal-backdrop {
     display: none;
@@ -253,7 +235,6 @@
     justify-content: center;
     padding: 18px;
   }
-
   .video-modal-backdrop.is-open { display: flex; }
   .video-modal-card { width: 100%; max-width: 780px; background: #ffffff; border-radius: 14px; overflow: hidden; }
   .video-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #162a45; color: #ffffff; }
@@ -274,6 +255,8 @@
   }
 
   .torsion-page #torsionMachineCanvas {
+    position: relative;
+    z-index: 2;
     width: 100%;
     height: 100%;
     display: block;
@@ -304,63 +287,19 @@
   .stage-btn.power-off:not(:disabled) { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
   .rig-locked-overlay { filter: saturate(0.75) brightness(0.96); }
 
-  .torsion-page .table-box {
-    width: 100%;
-    overflow-x: auto;
-    border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-  }
-
-  .torsion-page .obs-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.82rem;
-  }
-
-  .torsion-page .obs-table th,
-  .torsion-page .obs-table thead th {
-    background: #f1f5f9 !important;
-    color: #0f172a !important;
-    border-bottom: 1.5px solid #94a3b8 !important;
-    padding: 9px 10px;
-    text-align: left;
-    vertical-align: top;
-  }
-
-  .torsion-page .obs-table td {
-    background: #ffffff !important;
-    color: #334155 !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    padding: 8px 10px;
-    vertical-align: middle;
-  }
-
-  .torsion-page .th-name {
-    display: block;
-    font-weight: 700;
-    color: #0f172a !important;
-    font-size: 0.82rem;
-    white-space: nowrap;
-  }
-
-  .torsion-page .th-formula {
-    display: block;
-    margin-top: 2px;
-    font-size: 0.7rem;
-    font-weight: 500;
-    color: #475569 !important;
-    line-height: 1.25;
-  }
+  .torsion-page .table-box { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; }
+  .torsion-page .obs-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .torsion-page .obs-table th, .torsion-page .obs-table thead th { background: #f1f5f9 !important; color: #0f172a !important; border-bottom: 1.5px solid #94a3b8 !important; padding: 9px 10px; text-align: left; vertical-align: top; }
+  .torsion-page .obs-table td { background: #ffffff !important; color: #334155 !important; border-bottom: 1px solid #cbd5e1 !important; padding: 8px 10px; vertical-align: middle; }
+  .torsion-page .th-name { display: block; font-weight: 700; color: #0f172a !important; font-size: 0.82rem; white-space: nowrap; }
+  .torsion-page .th-formula { display: block; margin-top: 2px; font-size: 0.7rem; font-weight: 500; color: #475569 !important; line-height: 1.25; }
 
   #torsionPrintOnly, #printGraphBox, #printCalcSection { display: none; }
-
   @media print {
     .lab-navbar, .top-bar, .machine-step-panel, .btn-row, .panel-head-actions, .control-group, .rig-box, .graph-box, .video-modal-backdrop { display: none !important; }
     #torsionPrintOnly, #printGraphBox, #printCalcSection { display: block !important; }
     #printGraphImg { max-width: 100%; max-height: 300px; }
   }
-
   @media (max-width: 768px) {
     .torsion-page .rig-box { min-height: 320px; height: 320px; }
     .stage-btn-grid { grid-template-columns: 1fr; }
@@ -449,22 +388,10 @@
       </div>
 
       <div class="obs-mini-grid" aria-label="Live Observations">
-        <div class="obs-mini-card">
-          <span class="obs-mini-label">Polar Inertia J</span>
-          <span class="obs-mini-val" id="obsJVal">15708 mm&sup4;</span>
-        </div>
-        <div class="obs-mini-card">
-          <span class="obs-mini-label">Rigidity G</span>
-          <span class="obs-mini-val" id="obsGVal">80.0 GPa</span>
-        </div>
-        <div class="obs-mini-card">
-          <span class="obs-mini-label">Peak Torque T</span>
-          <span class="obs-mini-val" id="obsTVal">0.0 N&middot;m</span>
-        </div>
-        <div class="obs-mini-card">
-          <span class="obs-mini-label">Max Shear &tau;</span>
-          <span class="obs-mini-val" id="obsTauVal">0.0 MPa</span>
-        </div>
+        <div class="obs-mini-card"><span class="obs-mini-label">Polar Inertia J</span><span class="obs-mini-val" id="obsJVal">15708 mm&sup4;</span></div>
+        <div class="obs-mini-card"><span class="obs-mini-label">Rigidity G</span><span class="obs-mini-val" id="obsGVal">80.0 GPa</span></div>
+        <div class="obs-mini-card"><span class="obs-mini-label">Peak Torque T</span><span class="obs-mini-val" id="obsTVal">0.0 N&middot;m</span></div>
+        <div class="obs-mini-card"><span class="obs-mini-label">Max Shear &tau;</span><span class="obs-mini-val" id="obsTauVal">0.0 MPa</span></div>
       </div>
 
       <div class="machine-step-panel">
@@ -497,7 +424,9 @@
         </div>
       </div>
 
-      <div class="rig-box" id="rigBoxWrapper"><canvas id="torsionMachineCanvas"></canvas></div>
+      <div class="rig-box" id="rigBoxWrapper" data-custom-rig="torsion">
+        <canvas id="torsionMachineCanvas" data-rig="torsion"></canvas>
+      </div>
       <div class="readout-bar" id="expReadout"></div>
       <div class="graph-box" aria-hidden="true"><canvas id="expChart"></canvas></div>
 
@@ -532,6 +461,11 @@
 {% endblock %}
 
 {% block scripts %}
+<script>
+  window.__SOM_CUSTOM_RIG__ = "torsion";
+  window.drawMachineRig = function () {};
+  window.renderExperimentRig = function () {};
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 (function () {
@@ -688,8 +622,9 @@
     const h = Math.max(240, rect.height || 430);
     mCanvas.width = Math.round(w * dpr);
     mCanvas.height = Math.round(h * dpr);
+    mCtx.setTransform(1, 0, 0, 1, 0, 0);
+    mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
     mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    mCtx.clearRect(0, 0, w, h);
     mCtx.fillStyle = RIG_BG;
     mCtx.fillRect(0, 0, w, h);
 
