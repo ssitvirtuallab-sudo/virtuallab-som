@@ -689,9 +689,40 @@
     const twistRad = twistNorm * Math.PI * 2.6;
 
     if (!specimenMounted || isAnimatingMount) {
-      const trayX = baseX - 28, trayY = baseY - 8;
-      mCtx.fillStyle = "#cbd5e1"; mCtx.fillRect(trayX, trayY, 28, 8); mCtx.strokeRect(trayX, trayY, 28, 8);
-      mCtx.fillStyle = "#0f172a"; mCtx.font = "bold 8px sans-serif"; mCtx.fillText("TRAY", trayX + 14, trayY + 18);
+      const trayW = 54;
+      const trayX = baseX - trayW - 10;
+      const trayY = baseY - 8;
+
+      mCtx.fillStyle = "#cbd5e1";
+      mCtx.strokeStyle = "#dc2626";
+      mCtx.lineWidth = 1.6;
+      mCtx.fillRect(trayX, trayY, trayW, 8);
+      mCtx.strokeRect(trayX, trayY, trayW, 8);
+
+      mCtx.fillStyle = "#0f172a";
+      mCtx.font = "bold 8px sans-serif";
+      mCtx.textAlign = "center";
+      mCtx.fillText("TRAY", trayX + trayW / 2, trayY + 18);
+
+      const trayProg = isAnimatingMount ? mountProgress : 0;
+      const traySpecX0 = trayX + 6 + trayProg * ((closedLeft + chuckW) - (trayX + 6));
+      const traySpecX1 = traySpecX0 + (trayW - 12) + trayProg * ((closedRight - traySpecX0) - (trayW - 12));
+      const traySpecY = trayY - rPx + trayProg * (axisY - (trayY - rPx));
+
+      if (trayProg < 0.98) {
+        drawSpecimen(
+          mCtx,
+          traySpecX0,
+          traySpecX0 + 8,
+          traySpecX1 - 8,
+          traySpecX1,
+          traySpecY,
+          Math.max(4, rPx * 0.85),
+          0,
+          spec,
+          0
+        );
+      }
     }
 
     if (specimenMounted && !isAnimatingMount) {
@@ -701,15 +732,17 @@
     drawSlidingChuck(mCtx, leftChuckX, axisY, chuckH, gR, jawOpenPx, false, 0, leftHeadX + 26);
     drawSlidingChuck(mCtx, rightChuckX, axisY, chuckH, gR, jawOpenPx, true, twistRad, rightHeadX + 4);
 
-    mCtx.save();
-    mCtx.strokeStyle = "#ea580c";
-    mCtx.lineWidth = 2.4;
-    const markOffset = Math.sin(twistRad * 0.5) * 10;
-    mCtx.beginPath();
-    mCtx.moveTo(rightChuckX + 11, axisY - 15 + markOffset * 0.35);
-    mCtx.lineTo(rightChuckX + 11, axisY + 15 - markOffset * 0.35);
-    mCtx.stroke();
-    mCtx.restore();
+    if (specimenMounted) {
+      mCtx.save();
+      mCtx.strokeStyle = "#ea580c";
+      mCtx.lineWidth = 2.4;
+      const markOffset = Math.sin(twistRad * 0.5) * 10;
+      mCtx.beginPath();
+      mCtx.moveTo(rightChuckX + 11, axisY - 15 + markOffset * 0.35);
+      mCtx.lineTo(rightChuckX + 11, axisY + 15 - markOffset * 0.35);
+      mCtx.stroke();
+      mCtx.restore();
+    }
 
     [leftHeadX, rightHeadX].forEach((hx) => {
       mCtx.fillStyle = "#cbd5e1"; mCtx.strokeStyle = "#0f172a"; mCtx.lineWidth = 1.5;
