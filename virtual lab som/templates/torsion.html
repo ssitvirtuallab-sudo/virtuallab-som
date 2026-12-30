@@ -472,8 +472,7 @@
   const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
   const RIG_BG = "#e2e8f0";
   const MAX_TRIALS = 3;
-  const FULL_RUN_STEPS = 48;
-  const STEP_MS = 45;
+  const TRIAL_DURATION_MS = 4200;
 
   const TRIAL_VARIATIONS = [{ gScale: 0.985 }, { gScale: 1.000 }, { gScale: 1.015 }];
   const MATS = {
@@ -509,8 +508,8 @@
   const mCtx = mCanvas.getContext("2d");
 
   let machineOn = false, specimenMounted = false, mountProgress = 0, isAnimatingMount = false, mountAnimFrame = null;
-  let prog = 0, activeTrial = 1, completedTrials = 0, hasStarted = false, isRunning = false, timer = null;
-  let rows = [], lastValidGraphDataURL = "", tickCount = 0;
+  let prog = 0, activeTrial = 1, completedTrials = 0, hasStarted = false, isRunning = false, runRafId = null;
+  let rows = [], lastValidGraphDataURL = "";
 
   openVideoBtn.addEventListener("click", () => {
     videoModal.classList.add("is-open");
@@ -524,6 +523,11 @@
   expDemoVideo.addEventListener("error", () => { expDemoVideo.style.display = "none"; videoPlaceholderNote.style.display = "block"; });
 
   function smoothstep(x) { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); }
+
+  function stopRunningTrial() {
+    if (runRafId) { cancelAnimationFrame(runRafId); runRafId = null; }
+    isRunning = false;
+  }
 
   let chart = null;
   try {
@@ -549,6 +553,22 @@
         theadHTML: theadEl ? theadEl.innerHTML : "", tbodyHTML: tbodyEl ? tbodyEl.innerHTML : ""
       }));
     } catch (err) {}
+  }
+
+  function updateChartSeries(spec, relProg) {
+    if (!chart) return;
+    const labels = [], vals = [], radii = [];
+    for (let i = 0; i <= 16; i++) {
+      const tf = smoothstep((relProg * i) / 16);
+      labels.push(`${(spec.thetaDeg * tf).toFixed(2)}°`);
+      vals.push(Number((spec.peakTorqueNm * tf).toFixed(2)));
+      radii.push(i % 4 === 0 ? 4 : 0);
+    }
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = vals;
+    chart.data.datasets[0].pointRadius = radii;
+    chart.update("none");
+    syncGraphPayloadToStorage();
   }
 
   function getTorsionSpec(baseMat, trialNum, diaMM, lenMM) {
@@ -666,7 +686,7 @@
     const leftChuckX = closedLeft - retractFactor * 14, rightChuckX = closedRight + retractFactor * 14;
 
     const g0 = closedLeft + chuckW + jawLen + 6, g1 = closedRight - jawLen - 6;
-    const twistRad = twistNorm * Math.PI * 1.45;
+    const twistRad = twistNorm * Math.PI * 2.6;
 
     if (!specimenMounted || isAnimatingMount) {
       const trayX = baseX - 28, trayY = baseY - 8;
@@ -680,6 +700,16 @@
 
     drawSlidingChuck(mCtx, leftChuckX, axisY, chuckH, gR, jawOpenPx, false, 0, leftHeadX + 26);
     drawSlidingChuck(mCtx, rightChuckX, axisY, chuckH, gR, jawOpenPx, true, twistRad, rightHeadX + 4);
+
+    mCtx.save();
+    mCtx.strokeStyle = "#ea580c";
+    mCtx.lineWidth = 2.4;
+    const markOffset = Math.sin(twistRad * 0.5) * 10;
+    mCtx.beginPath();
+    mCtx.moveTo(rightChuckX + 11, axisY - 15 + markOffset * 0.35);
+    mCtx.lineTo(rightChuckX + 11, axisY + 15 - markOffset * 0.35);
+    mCtx.stroke();
+    mCtx.restore();
 
     [leftHeadX, rightHeadX].forEach((hx) => {
       mCtx.fillStyle = "#cbd5e1"; mCtx.strokeStyle = "#0f172a"; mCtx.lineWidth = 1.5;
@@ -749,7 +779,7 @@
     mountAnimFrame = requestAnimationFrame(step);
   }
 
-  function refresh(record) {
+  function refresh(record, syncChart = false) {
     const diaMM = parseFloat(diaSlider.value), lenMM = parseFloat(lenSlider.value), sliderPct = parseFloat(progSlider.value);
     const targetRatio = Math.max(0.05, sliderPct / 100);
     const spec = getTorsionSpec(MATS[matSelect.value] || MATS.ms, activeTrial, diaMM, lenMM);
@@ -779,18 +809,7 @@
     document.getElementById("obsTauVal").textContent = `${curTau.toFixed(1)} MPa`;
     document.getElementById("expReadout").innerHTML = `<span><strong>Trial:</strong> ${activeTrial}/${MAX_TRIALS}</span><span><strong>Progress:</strong> ${displayPct}%</span><span><strong>Torque T:</strong> ${curT.toFixed(1)} N&middot;m</span><span><strong>Twist &theta;:</strong> ${curTheta.toFixed(2)}&deg;</span><span><strong>G:</strong> ${spec.gGPa.toFixed(1)} GPa</span>`;
 
-    tickCount++;
-    if (chart && (record || tickCount % 6 === 0)) {
-      const labels = [], vals = [], radii = [];
-      for (let i = 0; i <= 16; i++) {
-        const tf = smoothstep((relProg * i) / 16);
-        labels.push(`${(spec.thetaDeg * tf).toFixed(2)}°`);
-        vals.push(Number((spec.peakTorqueNm * tf).toFixed(2)));
-        radii.push(i % 4 === 0 ? 4 : 0);
-      }
-      chart.data.labels = labels; chart.data.datasets[0].data = vals; chart.data.datasets[0].pointRadius = radii;
-      chart.update("none"); syncGraphPayloadToStorage();
-    }
+    if (record || syncChart) updateChartSeries(spec, relProg);
     drawRig(curT, curTheta, relProg, relProg >= 0.996, spec, displayPct);
 
     if (record) {
@@ -814,34 +833,53 @@
   turnOnBtn.addEventListener("click", () => { machineOn = true; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0; applyWorkflowUI(); refresh(false); });
   mountBtn.addEventListener("click", () => { if (machineOn && !specimenMounted && !isAnimatingMount) animateMountProgress(1, true, "Shaft <strong>clamped</strong>. Click <strong>Run Trial</strong>."); });
   unmountBtn.addEventListener("click", () => { if (machineOn && specimenMounted && !isAnimatingMount) animateMountProgress(0, false, "Shaft <strong>released</strong>. Turn off machine to unlock PDF."); });
-  turnOffBtn.addEventListener("click", () => { if (timer) clearInterval(timer); isRunning = false; machineOn = false; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0; applyWorkflowUI(); refresh(false); });
+  turnOffBtn.addEventListener("click", () => { stopRunningTrial(); machineOn = false; specimenMounted = false; mountProgress = 0; hasStarted = false; prog = 0; applyWorkflowUI(); refresh(false); });
 
   runBtn.addEventListener("click", () => {
     if (!machineOn || !specimenMounted || isAnimatingMount || isRunning || completedTrials >= MAX_TRIALS) return;
-    activeTrial = completedTrials + 1; hasStarted = true; isRunning = true; prog = 0; tickCount = 0;
+    stopRunningTrial();
+    activeTrial = completedTrials + 1; hasStarted = true; isRunning = true; prog = 0;
     applyWorkflowUI(); clearGraph(); refresh(false);
-    const target = parseFloat(progSlider.value) / 100, totalSteps = Math.max(20, Math.round(FULL_RUN_STEPS * target));
-    let step = 0;
-    timer = setInterval(() => {
-      step++;
-      prog = target * smoothstep(Math.min(1, step / totalSteps));
-      const done = step >= totalSteps;
-      if (done) { prog = target; isRunning = false; clearInterval(timer); timer = null; }
-      refresh(done);
-      if (done) applyWorkflowUI();
-    }, STEP_MS);
+
+    const target = Math.max(0.05, parseFloat(progSlider.value) / 100);
+    const duration = Math.max(1200, TRIAL_DURATION_MS * target);
+    const startTime = performance.now();
+    let lastChartBucket = -1;
+
+    function tick(now) {
+      const linear = Math.min(1, (now - startTime) / duration);
+      prog = target * smoothstep(linear);
+      const bucket = Math.floor(linear * 10);
+      const done = linear >= 1;
+
+      if (done) {
+        prog = target;
+        runRafId = null;
+        isRunning = false;
+        refresh(true, true);
+        applyWorkflowUI();
+        return;
+      }
+
+      const syncChart = bucket !== lastChartBucket;
+      if (syncChart) lastChartBucket = bucket;
+      refresh(false, syncChart);
+      runRafId = requestAnimationFrame(tick);
+    }
+    runRafId = requestAnimationFrame(tick);
   });
 
   resetBtn.addEventListener("click", () => {
-    if (timer) clearInterval(timer); if (mountAnimFrame) cancelAnimationFrame(mountAnimFrame);
+    stopRunningTrial();
+    if (mountAnimFrame) cancelAnimationFrame(mountAnimFrame);
     rows = []; prog = 0; mountProgress = 0; activeTrial = 1; completedTrials = 0;
-    hasStarted = false; isRunning = false; isAnimatingMount = false; machineOn = false; specimenMounted = false;
+    hasStarted = false; isAnimatingMount = false; machineOn = false; specimenMounted = false;
     renderTable(); applyWorkflowUI(); refresh(false);
   });
 
   [matSelect, diaSlider, lenSlider, progSlider].forEach((el) => el.addEventListener("input", () => {
     if (el === progSlider && specimenMounted && hasStarted && !isRunning) prog = parseFloat(progSlider.value) / 100;
-    refresh(false);
+    refresh(false, true);
   }));
 
   if (typeof ResizeObserver !== "undefined") {
