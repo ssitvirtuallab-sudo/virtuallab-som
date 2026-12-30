@@ -472,7 +472,8 @@
   const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
   const RIG_BG = "#e2e8f0";
   const MAX_TRIALS = 3;
-  const TRIAL_DURATION_MS = 4200;
+  const TRIAL_DURATION_MS = 8400; // 0.5x speed (2x duration)
+  const MOUNT_DURATION_MS = 1000; // 0.5x clamping/release speed
 
   const TRIAL_VARIATIONS = [{ gScale: 0.985 }, { gScale: 1.000 }, { gScale: 1.015 }];
   const MATS = {
@@ -629,7 +630,7 @@
     ctx.fillRect(chuckX, y, chuckW, chuckH); ctx.strokeRect(chuckX, y, chuckW, chuckH);
     const jawX = isRight ? chuckX - jawLen : chuckX + chuckW;
     const jawH = Math.max(4, chuckH / 2 - gR - 1);
-    const wobble = isRight ? Math.sin(twistRad) * 1.2 : 0;
+    const wobble = isRight ? Math.sin(twistRad * 0.5) * 1.0 : 0;
     ctx.fillStyle = "#334155";
     ctx.fillRect(jawX, cy - gR - jawH - jawOpenPx + wobble, jawLen, jawH); ctx.strokeRect(jawX, cy - gR - jawH - jawOpenPx + wobble, jawLen, jawH);
     ctx.fillRect(jawX, cy + gR + jawOpenPx + wobble, jawLen, jawH); ctx.strokeRect(jawX, cy + gR + jawOpenPx + wobble, jawLen, jawH);
@@ -736,7 +737,7 @@
       mCtx.save();
       mCtx.strokeStyle = "#ea580c";
       mCtx.lineWidth = 2.4;
-      const markOffset = Math.sin(twistRad * 0.5) * 10;
+      const markOffset = Math.sin(twistRad * 0.25) * 10;
       mCtx.beginPath();
       mCtx.moveTo(rightChuckX + 11, axisY - 15 + markOffset * 0.35);
       mCtx.lineTo(rightChuckX + 11, axisY + 15 - markOffset * 0.35);
@@ -800,7 +801,7 @@
   function animateMountProgress(target, mountedState, msg) {
     if (mountAnimFrame) cancelAnimationFrame(mountAnimFrame);
     isAnimatingMount = true; if (!mountedState) specimenMounted = false;
-    const startVal = mountProgress, startTime = performance.now(), duration = 500;
+    const startVal = mountProgress, startTime = performance.now(), duration = MOUNT_DURATION_MS;
     applyWorkflowUI();
     function step(now) {
       const t = Math.min(1, (now - startTime) / duration);
@@ -875,7 +876,7 @@
     applyWorkflowUI(); clearGraph(); refresh(false);
 
     const target = Math.max(0.05, parseFloat(progSlider.value) / 100);
-    const duration = Math.max(1200, TRIAL_DURATION_MS * target);
+    const duration = Math.max(2400, TRIAL_DURATION_MS * target);
     const startTime = performance.now();
     let lastChartBucket = -1;
 
