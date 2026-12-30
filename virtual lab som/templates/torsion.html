@@ -596,29 +596,112 @@
   }
 
   function drawSpecimen(ctx, x0, g0, g1, x1, cy, rPx, twistRad, spec, twistNorm) {
-    const gR = rPx + 1.5;
-    function seg(a, b, r) {
-      const g = ctx.createLinearGradient(a, cy - r, a, cy + r);
-      g.addColorStop(0, "#1e293b"); g.addColorStop(0.45, spec.light); g.addColorStop(1, "#0f172a");
-      ctx.fillStyle = g; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.4;
-      ctx.fillRect(a, cy - r, Math.max(2, b - a), r * 2); ctx.strokeRect(a, cy - r, Math.max(2, b - a), r * 2);
-    }
-    seg(x0, g0, gR); seg(g1, x1, gR); seg(g0, g1, rPx);
+    const gR = rPx + 1.8;
 
-    ctx.save(); ctx.beginPath(); ctx.rect(g0, cy - rPx, Math.max(16, g1 - g0), rPx * 2); ctx.clip();
-    for (let k = 0; k < 5; k++) {
-      const baseP = (k / 5) * Math.PI * 2;
-      ctx.strokeStyle = k % 2 === 0 ? `rgba(234,88,12,${0.35 + 0.6 * twistNorm})` : "rgba(15,23,42,0.55)";
-      ctx.lineWidth = 1.6;
+    function cylGrad(a, b, r) {
+      const g = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+      g.addColorStop(0.00, "#0f172a");
+      g.addColorStop(0.18, spec.dark);
+      g.addColorStop(0.46, spec.light);
+      g.addColorStop(0.68, spec.base);
+      g.addColorStop(1.00, "#0f172a");
+      return g;
+    }
+
+    function seg(a, b, r) {
+      if (b <= a) return;
+      ctx.fillStyle = cylGrad(a, b, r);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.3;
+      ctx.fillRect(a, cy - r, b - a, r * 2);
+      ctx.strokeRect(a, cy - r, b - a, r * 2);
+    }
+
+    seg(x0, g0, gR);
+    seg(g1, x1, gR);
+    seg(g0, g1, rPx);
+
+    // Subtle machined shoulder fillets at gauge ends
+    ctx.save();
+    ctx.fillStyle = "rgba(15,23,42,0.28)";
+    ctx.fillRect(g0 - 2, cy - gR, 4, gR * 2);
+    ctx.fillRect(g1 - 2, cy - gR, 4, gR * 2);
+    ctx.restore();
+
+    const gaugeLen = Math.max(16, g1 - g0);
+    if (twistNorm <= 0.001 && gaugeLen < 32) return;
+
+    // Depth-sorted 3D helical bands + reference shear line inside gauge length
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(g0, cy - rPx + 0.5, gaugeLen, Math.max(2, rPx * 2 - 1));
+    ctx.clip();
+
+    const turns = 0.65 + twistNorm * 1.45;
+    const bandCount = 3;
+    const samples = 48;
+    const segments = [];
+
+    for (let b = 0; b < bandCount; b++) {
+      const phase0 = (b / bandCount) * Math.PI * 2;
+      for (let s = 0; s < samples; s++) {
+        const u0 = s / samples;
+        const u1 = (s + 1) / samples;
+        const uMid = (u0 + u1) * 0.5;
+        const ang0 = phase0 + u0 * Math.PI * 2 * turns;
+        const ang1 = phase0 + u1 * Math.PI * 2 * turns;
+        const depth = Math.cos(phase0 + uMid * Math.PI * 2 * turns);
+        segments.push({
+          x0: g0 + u0 * gaugeLen,
+          y0: cy + Math.sin(ang0) * (rPx * 0.88),
+          x1: g0 + u1 * gaugeLen,
+          y1: cy + Math.sin(ang1) * (rPx * 0.88),
+          depth,
+          isPrimary: b === 0
+        });
+      }
+    }
+
+    // Back faces first, then front faces for realistic cylinder wrap
+    segments.sort((a, b) => a.depth - b.depth);
+    for (let i = 0; i < segments.length; i++) {
+      const segItem = segments[i];
+      const front = segItem.depth >= 0;
+      const shade = 0.35 + 0.65 * ((segItem.depth + 1) * 0.5);
       ctx.beginPath();
-      for (let s = 0; s <= 24; s++) {
-        const u = s / 24;
-        const px = g0 + u * (g1 - g0);
-        const py = cy + Math.sin(baseP + u * twistRad) * (rPx * 0.85);
-        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      ctx.moveTo(segItem.x0, segItem.y0);
+      ctx.lineTo(segItem.x1, segItem.y1);
+      ctx.lineCap = "round";
+      if (front) {
+        ctx.strokeStyle = segItem.isPrimary
+          ? `rgba(234, 88, 12, ${0.45 + 0.55 * twistNorm})`
+          : `rgba(249, 115, 22, ${0.25 + 0.45 * shade * twistNorm})`;
+        ctx.lineWidth = segItem.isPrimary ? 2.6 : 1.7;
+      } else {
+        ctx.strokeStyle = `rgba(15, 23, 42, ${0.22 + 0.35 * (1 - shade)})`;
+        ctx.lineWidth = 1.4;
       }
       ctx.stroke();
     }
+
+    // Axial datum stripe showing elastic shear tilt
+    const stripeShift = twistNorm * Math.min(gaugeLen * 0.42, rPx * 2.2);
+    ctx.beginPath();
+    ctx.moveTo(g0 + 2, cy - rPx * 0.45);
+    ctx.lineTo(g1 - 2, cy - rPx * 0.45 + stripeShift * 0.35);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+
+    // Specular cylinder sheen across top-center
+    const sheen = ctx.createLinearGradient(0, cy - rPx, 0, cy + rPx);
+    sheen.addColorStop(0.0, "rgba(15,23,42,0.45)");
+    sheen.addColorStop(0.35, "rgba(255,255,255,0.22)");
+    sheen.addColorStop(0.75, "rgba(15,23,42,0.12)");
+    sheen.addColorStop(1.0, "rgba(15,23,42,0.55)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(g0, cy - rPx, gaugeLen, rPx * 2);
+
     ctx.restore();
   }
 
