@@ -82,17 +82,6 @@
     border-color: var(--lab-accent) !important;
   }
 
-  .exp-header .exp-badge {
-    background: #dbeafe !important;
-    color: #1e3a8a !important;
-    border: 1px solid #93c5fd !important;
-    font-size: 0.75rem !important;
-    font-weight: 700 !important;
-    padding: 4px 12px !important;
-    border-radius: 999px !important;
-    letter-spacing: 0.02em;
-  }
-
   .exp-header h1 {
     color: var(--lab-ink) !important;
     font-size: clamp(1.45rem, 2.4vw, 1.95rem) !important;
@@ -259,7 +248,6 @@
     box-shadow: none;
   }
 
-  /* Video Modal Overlay */
   .video-modal-backdrop {
     display: none;
     position: fixed;
@@ -272,9 +260,7 @@
     padding: 18px;
   }
 
-  .video-modal-backdrop.is-open {
-    display: flex;
-  }
+  .video-modal-backdrop.is-open { display: flex; }
 
   .video-modal-card {
     width: 100%;
@@ -295,11 +281,7 @@
     color: #ffffff;
   }
 
-  .video-modal-head h3 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-  }
+  .video-modal-head h3 { margin: 0; font-size: 1rem; font-weight: 700; }
 
   .video-modal-close {
     background: rgba(255, 255, 255, 0.16);
@@ -312,9 +294,7 @@
     cursor: pointer;
   }
 
-  .video-modal-close:hover {
-    background: rgba(255, 255, 255, 0.28);
-  }
+  .video-modal-close:hover { background: rgba(255, 255, 255, 0.28); }
 
   .video-modal-body {
     padding: 16px;
@@ -348,7 +328,9 @@
     overflow: hidden;
   }
 
-  .exp-rig-panel #machineCanvas {
+  .exp-rig-panel #bendingMachineCanvas {
+    position: relative;
+    z-index: 2;
     width: 100%;
     height: 100%;
     display: block;
@@ -422,39 +404,12 @@
     transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
   }
 
-  .stage-btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    background: var(--lab-subtle);
-  }
-
-  .stage-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .stage-btn.power-on.active {
-    background: #ecfdf5;
-    border-color: #10b981;
-    color: #065f46;
-  }
-
-  .stage-btn.mount-btn.active {
-    background: var(--lab-accent-soft);
-    border-color: var(--lab-accent);
-    color: #1e3a8a;
-  }
-
-  .stage-btn.unmount-btn:not(:disabled) {
-    background: #fffbeb;
-    border-color: #f59e0b;
-    color: #92400e;
-  }
-
-  .stage-btn.power-off:not(:disabled) {
-    background: #fef2f2;
-    border-color: #ef4444;
-    color: #991b1b;
-  }
+  .stage-btn:hover:not(:disabled) { transform: translateY(-1px); background: var(--lab-subtle); }
+  .stage-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .stage-btn.power-on.active { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+  .stage-btn.mount-btn.active { background: var(--lab-accent-soft); border-color: var(--lab-accent); color: #1e3a8a; }
+  .stage-btn.unmount-btn:not(:disabled) { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+  .stage-btn.power-off:not(:disabled) { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
 
   .obs-table th,
   .obs-table th * {
@@ -474,25 +429,9 @@
     transition: filter 0.2s ease;
   }
 
-  .th-name {
-    display: block;
-    font-weight: 700;
-    color: #fb923c;
-    font-size: 0.86rem;
-  }
+  .th-name { display: block; font-weight: 700; font-size: 0.86rem; }
+  .th-formula { display: block; margin-top: 3px; font-size: 0.72rem; font-weight: 500; line-height: 1.3; }
 
-  .th-formula {
-    display: block;
-    margin-top: 3px;
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: #fde68a;
-    line-height: 1.3;
-  }
-
-  /* =======================================
-     DEDICATED BENDING TEST PDF PRINT STYLES
-     ======================================= */
   #bendingPrintOnly,
   #printGraphBox,
   #printCalcSection {
@@ -500,19 +439,9 @@
   }
 
   @media print {
-    .lab-navbar,
-    #starfieldBg,
-    .horizon-waves,
-    .top-bar,
-    .machine-step-panel,
-    .btn-row,
-    .panel-head-actions,
-    .control-group,
-    .rig-box,
-    .graph-box,
-    .video-modal-backdrop,
-    .no-print,
-    .flash-list {
+    .lab-navbar, #starfieldBg, .horizon-waves, .top-bar, .machine-step-panel,
+    .btn-row, .panel-head-actions, .control-group, .rig-box, .graph-box,
+    .video-modal-backdrop, .no-print, .flash-list {
       display: none !important;
     }
 
@@ -579,44 +508,21 @@
       page-break-inside: avoid;
     }
 
-    .calc-trial-block h4 {
-      margin: 0 0 6px;
-      font-size: 0.88rem;
-      color: #1e3a8a;
-    }
+    .calc-trial-block h4 { margin: 0 0 6px; font-size: 0.88rem; color: #1e3a8a; }
 
-    .glass-card,
-    .manual-card,
-    .table-box,
-    .result-banner,
-    .formula-box,
-    .readout-bar {
+    .glass-card, .manual-card, .table-box, .result-banner, .formula-box, .readout-bar {
       box-shadow: none !important;
       border: 1px solid #94a3b8 !important;
       break-inside: avoid;
     }
 
-    .obs-table {
-      width: 100% !important;
-      border-collapse: collapse !important;
-    }
-
-    .obs-table th,
-    .obs-table td {
-      border: 1px solid #334155 !important;
-      padding: 6px 8px !important;
-      font-size: 0.8rem !important;
-    }
+    .obs-table { width: 100% !important; border-collapse: collapse !important; }
+    .obs-table th, .obs-table td { border: 1px solid #334155 !important; padding: 6px 8px !important; font-size: 0.8rem !important; }
   }
 
   @media (max-width: 768px) {
-    .exp-rig-panel .rig-box {
-      min-height: 320px;
-      height: 320px;
-    }
-    .stage-btn-grid {
-      grid-template-columns: 1fr;
-    }
+    .exp-rig-panel .rig-box { min-height: 320px; height: 320px; }
+    .stage-btn-grid { grid-template-columns: 1fr; }
   }
 </style>
 
@@ -653,7 +559,6 @@
     </div>
     <div class="video-modal-body">
       <video id="expDemoVideo" controls playsinline preload="metadata">
-        <!-- Upload your video file to static/videos/bending_demo.mp4 -->
         <source src="{{ url_for('static', filename='videos/bending_demo.mp4') }}" type="video/mp4" />
         Your browser does not support HTML5 video playback.
       </video>
@@ -681,7 +586,7 @@
   <div class="manual-grid">
     <div class="manual-box">
       <h3>Aim</h3>
-      <p>To determine the Young's modulus (E) and maximum bending stress (&sigma;_b) of a simply supported rectangular beam under central point load across 3 trials.</p>
+      <p>To determine the Young's modulus (E) and maximum bending stress (&sigma;<sub>b</sub>) of a simply supported rectangular beam under central point load across 3 trials.</p>
     </div>
     <div class="manual-box">
       <h3>Apparatus</h3>
@@ -689,7 +594,7 @@
     </div>
     <div class="manual-box">
       <h3>Theory &amp; Key Formula</h3>
-      <p>Moment of Inertia I = (b&middot;d&sup3;) / 12 [mm&sup4;]; Central Deflection &delta; = (W&middot;L&sup3;) / (48&middot;E&middot;I) [mm]; Young's Modulus E = (W&middot;L&sup3;) / (48&middot;I&middot;&delta;) [GPa]; Bending Stress &sigma;_b = (3&middot;W&middot;L) / (2&middot;b&middot;d&sup2;) [MPa].</p>
+      <p>Moment of Inertia I = (b&middot;d&sup3;) / 12 [mm&sup4;]; Central Deflection &delta; = (W&middot;L&sup3;) / (48&middot;E&middot;I) [mm]; Young's Modulus E = (W&middot;L&sup3;) / (48&middot;I&middot;&delta;) [GPa]; Bending Stress &sigma;<sub>b</sub> = (3&middot;W&middot;L) / (2&middot;b&middot;d&sup2;) [MPa].</p>
     </div>
     <div class="manual-box">
       <h3>Procedure</h3>
@@ -706,15 +611,15 @@
 <div class="lab-grid">
   <div class="glass-card">
     <h2>1. Controls &amp; Observations</h2>
-    <div class="formula-box">I = bd&sup3;/12 &nbsp;|&nbsp; E = WL&sup3; / (48I&delta;) &nbsp;|&nbsp; &sigma;_b = 3WL / (2bd&sup2;) &nbsp;|&nbsp; b = 25 mm, d = 10 mm</div>
+    <div class="formula-box">I = bd&sup3;/12 &nbsp;|&nbsp; E = WL&sup3; / (48I&delta;) &nbsp;|&nbsp; &sigma;<sub>b</sub> = 3WL / (2bd&sup2;) &nbsp;|&nbsp; b = 25 mm, d = 10 mm</div>
 
     <div class="control-group">
       <label for="matSelect">Beam Material</label>
       <select id="matSelect">
-        <option value="ms">Mild Steel (E ≈ 200–210 GPa)</option>
-        <option value="al">Aluminum Alloy (E ≈ 68–72 GPa)</option>
-        <option value="br">Cartridge Brass (E ≈ 98–105 GPa)</option>
-        <option value="tw">Teak Wood (E ≈ 11–13 GPa)</option>
+        <option value="ms">Mild Steel (E &approx; 200&ndash;210 GPa)</option>
+        <option value="al">Aluminum Alloy (E &approx; 68&ndash;72 GPa)</option>
+        <option value="br">Cartridge Brass (E &approx; 98&ndash;105 GPa)</option>
+        <option value="tw">Teak Wood (E &approx; 11&ndash;13 GPa)</option>
       </select>
     </div>
     <div class="control-group">
@@ -771,17 +676,15 @@
         </a>
       </div>
     </div>
-    <div class="rig-box" id="rigBoxWrapper">
-      <canvas id="machineCanvas"></canvas>
+    <div class="rig-box" id="rigBoxWrapper" data-custom-rig="bending">
+      <canvas id="bendingMachineCanvas" data-rig="bending"></canvas>
     </div>
     <div class="readout-bar" id="expReadout"></div>
 
-    <!-- Off-screen chart used for storage + PDF snapshot -->
     <div class="graph-box" aria-hidden="true">
       <canvas id="expChart"></canvas>
     </div>
 
-    <!-- Shown only inside exported PDF -->
     <div id="printGraphBox">
       <h3 style="margin: 0 0 6px; font-size: 0.95rem; color: #162a45;">Central Load (W) vs. Mid-Span Deflection (&delta;) Graph</h3>
       <img id="printGraphImg" src="" alt="Bending Test Graph" />
@@ -791,19 +694,18 @@
       <table class="obs-table">
         <thead>
           <tr>
-            <th><span class="th-name">Trial</span><span class="th-formula">Run (1–3)</span></th>
+            <th><span class="th-name">Trial</span><span class="th-formula">Run (1&ndash;3)</span></th>
             <th><span class="th-name">Material</span><span class="th-formula">Span L [mm]</span></th>
             <th><span class="th-name">Peak Load</span><span class="th-formula">W [N]</span></th>
             <th><span class="th-name">Deflection &delta;</span><span class="th-formula">WL&sup3;/(48EI) [mm]</span></th>
             <th><span class="th-name">Young's Modulus</span><span class="th-formula">E [GPa]</span></th>
-            <th><span class="th-name">Bending Stress</span><span class="th-formula">&sigma;_b [MPa]</span></th>
+            <th><span class="th-name">Bending Stress</span><span class="th-formula">&sigma;<sub>b</sub> [MPa]</span></th>
           </tr>
         </thead>
         <tbody id="expTbody"></tbody>
       </table>
     </div>
 
-    <!-- Deep Step-by-Step Calculations (auto-populated for PDF) -->
     <div id="printCalcSection">
       <h3>Detailed Step-by-Step Calculations</h3>
       <div id="printCalcContent"></div>
@@ -813,8 +715,14 @@
 {% endblock %}
 
 {% block scripts %}
+<script>
+  window.__SOM_CUSTOM_RIG__ = "bending";
+  window.drawMachineRig = function () {};
+  window.renderExperimentRig = function () {};
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+(function () {
   const GRAPH_STORAGE_KEY = "som_graph_{{ exp.slug }}";
   const RIG_BG = "#e2e8f0";
   const MAX_TRIALS = 3;
@@ -864,7 +772,7 @@
   const spanSlider = document.getElementById("spanSlider");
   const loadSlider = document.getElementById("loadSlider");
   const progSlider = document.getElementById("progSlider");
-  const mCanvas = document.getElementById("machineCanvas");
+  const mCanvas = document.getElementById("bendingMachineCanvas");
   const mCtx = mCanvas.getContext("2d");
 
   let machineOn = false;
@@ -881,6 +789,7 @@
   let timer = null;
   let rows = [];
   let lastValidGraphDataURL = "";
+  let expMarkedCompleteOnServer = false;
 
   // Video modal handlers
   openVideoBtn.addEventListener("click", () => {
@@ -918,6 +827,41 @@
     return t * t * (3 - 2 * t);
   }
 
+  let chart = null;
+  try {
+    chart = new Chart(document.getElementById("expChart").getContext("2d"), {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: "Central Load W (N)",
+            data: [],
+            borderColor: "#1d4ed8",
+            backgroundColor: "rgba(29,78,216,0.14)",
+            pointBackgroundColor: "#ea580c",
+            pointBorderColor: "#ffffff",
+            pointRadius: [],
+            borderWidth: 3,
+            fill: true,
+            tension: 0.25
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        scales: {
+          x: { title: { display: true, text: "Mid-span deflection δ (mm)" } },
+          y: { beginAtZero: true, suggestedMax: 1500, title: { display: true, text: "Applied load W (N)" } }
+        }
+      }
+    });
+  } catch (e) {
+    chart = null;
+  }
+
   function syncGraphPayloadToStorage(chartInstance) {
     try {
       const scales = (chartInstance && chartInstance.options && chartInstance.options.scales) || {};
@@ -943,9 +887,9 @@
           fill: ds.fill !== undefined ? ds.fill : true,
           tension: ds.tension !== undefined ? ds.tension : 0.25
         })),
-        xTitle: (scales.x && scales.x.title && scales.x.title.text) || "",
-        yTitle: (scales.y && scales.y.title && scales.y.title.text) || "",
-        ySuggestedMax: (scales.y && scales.y.suggestedMax) || null,
+        xTitle: (scales.x && scales.x.title && scales.x.title.text) || "Mid-span deflection δ (mm)",
+        yTitle: (scales.y && scales.y.title && scales.y.title.text) || "Applied load W (N)",
+        ySuggestedMax: (scales.y && scales.y.suggestedMax) || 1500,
         readoutText: readoutEl ? readoutEl.innerText.replace(/\s+/g, " ").trim() : "",
         theadHTML: theadEl ? theadEl.innerHTML : "",
         tbodyHTML: tbodyEl ? tbodyEl.innerHTML : ""
@@ -977,18 +921,14 @@
 
   function loadFactorAtRel(relProg) {
     const r = Math.max(0, Math.min(1, relProg));
-    if (r <= LOAD_PHASE_END) {
-      return smoothstep(r / LOAD_PHASE_END);
-    }
+    if (r <= LOAD_PHASE_END) return smoothstep(r / LOAD_PHASE_END);
     return 1 - smoothstep((r - LOAD_PHASE_END) / (1 - LOAD_PHASE_END));
   }
 
   function deflFactorAtRel(relProg, spec) {
     const r = Math.max(0, Math.min(1, relProg));
     const resRatio = spec.maxDeflMM > 0 ? (spec.residualDeflMM / spec.maxDeflMM) : 0.1;
-    if (r <= LOAD_PHASE_END) {
-      return smoothstep(r / LOAD_PHASE_END);
-    }
+    if (r <= LOAD_PHASE_END) return smoothstep(r / LOAD_PHASE_END);
     const u = smoothstep((r - LOAD_PHASE_END) / (1 - LOAD_PHASE_END));
     return 1 - (1 - resRatio) * u;
   }
@@ -1011,54 +951,20 @@
     if (!mountedFlag || !hasStartedFlag) return 0;
     const r = Math.max(0, Math.min(1, relProg));
     const currentSagPx = sagPxAtRel(r, spec, hasStartedFlag, mountedFlag);
-    if (r <= LOAD_PHASE_END) {
-      return currentSagPx;
-    }
+    if (r <= LOAD_PHASE_END) return currentSagPx;
     const u = smoothstep((r - LOAD_PHASE_END) / (1 - LOAD_PHASE_END));
-    const liftAboveBeamPx = 11.5 * u;
-    return currentSagPx - liftAboveBeamPx;
+    return currentSagPx - 11.5 * u;
   }
 
-  const chart = new Chart(document.getElementById("expChart").getContext("2d"), {
-    type: "line",
-    data: {
-      labels: [],
-      datasets: [
-        {
-          label: "Central Load W (N)",
-          data: [],
-          borderColor: "#1d4ed8",
-          backgroundColor: "rgba(29,78,216,0.14)",
-          pointBackgroundColor: "#ea580c",
-          pointBorderColor: "#ffffff",
-          pointRadius: [],
-          borderWidth: 3,
-          fill: true,
-          tension: 0.25
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      scales: {
-        x: { title: { display: true, text: "Mid-span deflection δ (mm)" } },
-        y: { beginAtZero: true, suggestedMax: 1500, title: { display: true, text: "Applied load W (N)" } }
-      }
-    }
-  });
-
   function captureGraphSnapshot() {
+    if (!chart) return;
     const graphCanvas = document.getElementById("expChart");
     if (!graphCanvas) return;
     try {
       chart.resize();
       chart.update("none");
       const url = graphCanvas.toDataURL("image/png", 1.0);
-      if (url && url.length > 2000) {
-        lastValidGraphDataURL = url;
-      }
+      if (url && url.length > 2000) lastValidGraphDataURL = url;
     } catch (e) {}
   }
 
@@ -1204,9 +1110,7 @@
       if (sagPx <= 0.02) return 0;
       const u = (x - midX) / halfSpan;
       const au = Math.abs(u);
-      if (au <= 1) {
-        return sagPx * (1 - 1.5 * au * au + 0.5 * au * au * au);
-      }
+      if (au <= 1) return sagPx * (1 - 1.5 * au * au + 0.5 * au * au * au);
       return -1.5 * sagPx * (au - 1);
     }
 
@@ -1265,8 +1169,8 @@
     const rect = mCanvas.getBoundingClientRect();
     const w = Math.max(320, rect.width || 600);
     const h = Math.max(240, rect.height || 430);
-    mCanvas.width = w * dpr;
-    mCanvas.height = h * dpr;
+    mCanvas.width = Math.round(w * dpr);
+    mCanvas.height = Math.round(h * dpr);
     mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     mCtx.fillStyle = RIG_BG;
     mCtx.fillRect(0, 0, w, h);
@@ -1332,17 +1236,15 @@
       mCtx.lineWidth = 0.9;
       for (let sy = colTopY + 38; sy < baseY - 18; sy += 10) {
         const tickLen = (sy - (colTopY + 38)) % 30 === 0 ? 5 : 2.5;
+        mCtx.beginPath();
         if (idx === 0) {
-          mCtx.beginPath();
           mCtx.moveTo(colX + 14, sy);
           mCtx.lineTo(colX + 14 - tickLen, sy);
-          mCtx.stroke();
         } else {
-          mCtx.beginPath();
           mCtx.moveTo(colX, sy);
           mCtx.lineTo(colX + tickLen, sy);
-          mCtx.stroke();
         }
+        mCtx.stroke();
       }
     });
 
@@ -1531,13 +1433,10 @@
     mCtx.fillRect(magX - magR, magY - magR, magR * 2, magR * 2);
 
     const zoom = 1.75;
-    const focusX = midSpanX;
-    const focusY = beamY + 2;
-
     mCtx.save();
     mCtx.translate(magX, magY);
     mCtx.scale(zoom, zoom);
-    mCtx.translate(-focusX, -focusY);
+    mCtx.translate(-midSpanX, -(beamY + 2));
 
     mCtx.strokeStyle = "#94a3b8";
     mCtx.setLineDash([2, 2]);
@@ -1552,7 +1451,6 @@
       drawBentBeam(mCtx, beamX, beamY, beamW, beamH, suppLeftX, suppRightX, spec, sagPx, hasStarted && relProg > 0.05);
     }
     drawLoadingNose(mCtx, midSpanX, beamY, tipOffsetPx, isContacting);
-
     mCtx.restore();
 
     const sheen = mCtx.createLinearGradient(magX - magR, magY - magR, magX + magR, magY + magR);
@@ -1582,6 +1480,7 @@
   }
 
   function clearGraph() {
+    if (!chart) return;
     chart.data.labels = [];
     chart.data.datasets[0].data = [];
     chart.data.datasets[0].pointRadius = [];
@@ -1609,31 +1508,25 @@
       runBtn.textContent = `Run Trial ${completedTrials + 1} of ${MAX_TRIALS}`;
     }
   }
-let expMarkedCompleteOnServer = false;
 
-function notifyServerExperimentComplete() {
-  if (expMarkedCompleteOnServer) return;
-  expMarkedCompleteOnServer = true;
+  function notifyServerExperimentComplete() {
+    if (expMarkedCompleteOnServer) return;
+    expMarkedCompleteOnServer = true;
 
-  fetch("/api/experiment/{{ exp.slug }}/complete", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      trials: completedTrials,
-      unmounted: !specimenMounted,
-      machine_off: !machineOn
+    fetch("/api/experiment/{{ exp.slug }}/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        trials: completedTrials,
+        unmounted: !specimenMounted,
+        machine_off: !machineOn
+      })
     })
-  })
-  .then((res) => res.json())
-  .then((data) => {
-    if (!data.ok) expMarkedCompleteOnServer = false;
-  })
-  .catch(() => {
-    expMarkedCompleteOnServer = false;
-  });
-}
+      .then((res) => res.json())
+      .then((data) => { if (!data.ok) expMarkedCompleteOnServer = false; })
+      .catch(() => { expMarkedCompleteOnServer = false; });
+  }
 
- 
   function applyWorkflowUI() {
     powerBadge.textContent = machineOn
       ? (specimenMounted ? "● Machine ON • Mounted" : "● Machine ON • Supports Clear")
@@ -1660,24 +1553,14 @@ function notifyServerExperimentComplete() {
     turnOffBtn.disabled = !machineOn || isAnimatingMount || isRunning;
     rigWrapper.classList.toggle("rig-locked-overlay", !machineOn);
 
-    // Enable Download PDF only after at least 1 trial is recorded, beam is unmounted, and machine is turned OFF
-  const canDownloadPdf =
-      completedTrials >= 1 &&
-      !specimenMounted &&
-      !machineOn &&
-      !isAnimatingMount &&
-      !isRunning;
-
+    const canDownloadPdf = completedTrials >= 1 && !specimenMounted && !machineOn && !isAnimatingMount && !isRunning;
     if (downloadPdfBtn) {
       downloadPdfBtn.disabled = !canDownloadPdf;
       downloadPdfBtn.title = canDownloadPdf
         ? "Download complete PDF report"
         : "Complete at least 1 trial, unmount specimen, and turn off the machine first.";
     }
-
-    if (canDownloadPdf) {
-      notifyServerExperimentComplete();
-    }
+    if (canDownloadPdf) notifyServerExperimentComplete();
 
     updateButtonLabel();
   }
@@ -1716,7 +1599,7 @@ function notifyServerExperimentComplete() {
     const peakLoadN = parseFloat(loadSlider.value);
     const sliderPct = parseFloat(progSlider.value);
     const targetRatio = Math.max(0.05, sliderPct / 100);
-    const spec = getBendingSpec(MATS[matSelect.value], activeTrial, spanMM, peakLoadN);
+    const spec = getBendingSpec(MATS[matSelect.value] || MATS.ms, activeTrial, spanMM, peakLoadN);
 
     document.getElementById("spanVal").textContent = spanMM.toFixed(0);
     document.getElementById("loadVal").textContent = peakLoadN.toFixed(0);
@@ -1742,23 +1625,26 @@ function notifyServerExperimentComplete() {
     document.getElementById("expReadout").innerHTML =
       `<span><strong>Trial:</strong> ${activeTrial}/${MAX_TRIALS}</span><span><strong>Progress:</strong> ${displayPct}%</span><span><strong>Load W:</strong> ${Math.round(curLoadN)} N</span><span><strong>Defl. δ:</strong> ${curDeflMM.toFixed(2)} mm</span><span><strong>E:</strong> ${spec.youngsGPa.toFixed(1)} GPa</span><span><strong>State:</strong> ${stateText}</span>`;
 
-    const pointsCount = 24;
-    const dotCheckpoints = new Set([0, 6, 12, 17, pointsCount]);
-    const labels = [], vals = [], radii = [];
-    for (let i = 0; i <= pointsCount; i++) {
-      const rStep = (relProg * i) / pointsCount;
-      labels.push(`${deflAtRel(rStep, spec).toFixed(2)} mm`);
-      vals.push(Number(loadAtRel(rStep, spec).toFixed(1)));
-      radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
+    if (chart) {
+      const pointsCount = 24;
+      const dotCheckpoints = new Set([0, 6, 12, 17, pointsCount]);
+      const labels = [], vals = [], radii = [];
+      for (let i = 0; i <= pointsCount; i++) {
+        const rStep = (relProg * i) / pointsCount;
+        labels.push(`${deflAtRel(rStep, spec).toFixed(2)} mm`);
+        vals.push(Number(loadAtRel(rStep, spec).toFixed(1)));
+        radii.push(dotCheckpoints.has(i) ? 4.5 : 0);
+      }
+
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = vals;
+      chart.data.datasets[0].pointRadius = radii;
+      chart.options.scales.y.suggestedMax = Math.max(1500, Math.ceil((spec.peakLoadN * 1.15) / 200) * 200);
+      chart.update();
+      syncGraphPayloadToStorage(chart);
+      captureGraphSnapshot();
     }
 
-    chart.data.labels = labels;
-    chart.data.datasets[0].data = vals;
-    chart.data.datasets[0].pointRadius = radii;
-    chart.options.scales.y.suggestedMax = Math.max(1500, Math.ceil((spec.peakLoadN * 1.15) / 200) * 200);
-    chart.update();
-    syncGraphPayloadToStorage(chart);
-    captureGraphSnapshot();
     drawRig(curLoadN, curDeflMM, relProg, isDone, spec, displayPct);
 
     if (record) {
@@ -1787,7 +1673,6 @@ function notifyServerExperimentComplete() {
     }
   }
 
-  // Dedicated Download PDF Handler for Bending Test
   downloadPdfBtn.addEventListener("click", () => {
     if (downloadPdfBtn.disabled) return;
     buildStepByStepCalculations();
@@ -1795,10 +1680,7 @@ function notifyServerExperimentComplete() {
 
     const printImg = document.getElementById("printGraphImg");
     const prevTitle = document.title;
-
-    if (printImg && lastValidGraphDataURL) {
-      printImg.src = lastValidGraphDataURL;
-    }
+    if (printImg && lastValidGraphDataURL) printImg.src = lastValidGraphDataURL;
 
     document.title = "{{ exp.code }}_Bending_Test{% if current_user %}_{{ current_user.usn }}{% endif %}";
     setTimeout(() => {
@@ -1880,8 +1762,20 @@ function notifyServerExperimentComplete() {
   });
 
   [matSelect, spanSlider, loadSlider].forEach((el) => el.addEventListener("change", () => refresh(false)));
-  window.addEventListener("resize", () => refresh(false));
+
+  if (typeof ResizeObserver !== "undefined") {
+    let resizeRaf = null;
+    const ro = new ResizeObserver(() => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => refresh(false));
+    });
+    ro.observe(rigWrapper);
+  } else {
+    window.addEventListener("resize", () => requestAnimationFrame(() => refresh(false)));
+  }
+
   applyWorkflowUI();
-  refresh(false);
+  requestAnimationFrame(() => refresh(false));
+})();
 </script>
 {% endblock %}
