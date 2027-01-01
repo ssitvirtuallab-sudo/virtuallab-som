@@ -1,63 +1,214 @@
 {% extends "base.html" %}
 {% block title %}Student Registration | VirtualLab-SOM &bull; SSIT Tumakuru{% endblock %}
 
+{% block extra_css %}
+<style>
+  .auth-page {
+    max-width: 640px;
+    margin: 0 auto 48px auto;
+    padding: 0 16px;
+  }
+
+  .exp-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .exp-badge {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #9a5b13;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .exp-header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2rem;
+    color: #162a45;
+  }
+
+  .exp-header p {
+    margin: 0;
+    color: #4f5d70;
+    font-size: 0.96rem;
+  }
+
+  .glass-card.auth-card {
+    background: linear-gradient(180deg, #fcfbf8 0%, #f5f1e8 100%);
+    border: 1px solid #dfd7c6;
+    border-radius: 14px;
+    padding: 32px 36px;
+    box-shadow: 0 12px 30px rgba(22, 42, 69, 0.08);
+  }
+
+  .auth-card h2 {
+    margin: 0 0 20px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e4ddd0;
+    font-size: 1.2rem;
+    color: #162a45;
+  }
+
+  .auth-card form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 18px;
+  }
+
+  .auth-card .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .auth-card .control-group.full-span,
+  .auth-card .btn-row {
+    grid-column: 1 / -1;
+  }
+
+  .auth-card label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #162a45;
+  }
+
+  .auth-card input,
+  .auth-card select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    font-size: 0.94rem;
+    color: #162a45;
+    background-color: #ffffff;
+    border: 1.5px solid #cfc7b6;
+    border-radius: 8px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .auth-card input:focus,
+  .auth-card select:focus {
+    outline: none;
+    border-color: #162a45;
+    box-shadow: 0 0 0 3px rgba(22, 42, 69, 0.12);
+  }
+
+  .auth-card .btn-row {
+    margin-top: 6px;
+  }
+
+  .auth-card .lab-btn.primary.full {
+    width: 100%;
+    padding: 12px 18px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #162a45;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .auth-card .lab-btn.primary.full:hover {
+    background-color: #203b61;
+  }
+
+  .auth-card .result-banner {
+    margin-top: 20px;
+    padding: 12px 16px;
+    text-align: center;
+    font-size: 0.92rem;
+    color: #4f5d70;
+    background-color: #ece7dc;
+    border: 1px solid #dcd3c2;
+    border-radius: 8px;
+  }
+
+  .auth-card .auth-link {
+    color: #9a5b13;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .auth-card .auth-link:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 600px) {
+    .glass-card.auth-card {
+      padding: 24px 20px;
+    }
+
+    .auth-card form {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="exp-header">
-  <span class="exp-badge">NEW STUDENT ACCOUNT &bull; DEPT. OF MECHANICAL ENGINEERING</span>
-  <h1>Register Student Account</h1>
-  <p>Create your lab profile with your name, USN, semester, and email to run and track experiments.</p>
-</div>
+<div class="auth-page">
+  <div class="exp-header">
+    <span class="exp-badge">NEW STUDENT ACCOUNT &bull; DEPT. OF MECHANICAL ENGINEERING</span>
+    <h1>Register Student Account</h1>
+    <p>Create your lab profile with your name, USN, semester, and email to run and track experiments.</p>
+  </div>
 
-<div class="glass-card auth-card">
-  <h2>Student Registration</h2>
-  <form method="post" action="{{ url_for('register') }}">
-    <div class="control-group">
-      <label for="name">Full Name</label>
-      <input type="text" id="name" name="name" placeholder="e.g., K**U*A" required autofocus />
+  <div class="glass-card auth-card">
+    <h2>Student Registration</h2>
+    <form method="post" action="{{ url_for('register') }}">
+      <div class="control-group full-span">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="e.g., K**U*A" required autofocus />
+      </div>
+
+      <div class="control-group">
+        <label for="usn">University Seat Number (USN)</label>
+        <input type="text" id="usn" name="usn" placeholder="e.g., 23**0**" style="text-transform: uppercase;" required />
+      </div>
+
+      <div class="control-group">
+        <label for="semester">Semester</label>
+        <select id="semester" name="semester" required>
+          <option value="">Select Semester</option>
+          <option value="1">1st Sem</option>
+          <option value="2">2nd Sem</option>
+          <option value="3">3rd Sem</option>
+          <option value="4">4th Sem</option>
+          <option value="5">5th Sem</option>
+          <option value="6">6th Sem</option>
+          <option value="7">7th Sem</option>
+          <option value="8">8th Sem</option>
+        </select>
+      </div>
+
+      <div class="control-group full-span">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="e.g., student@gmail.com" required />
+      </div>
+
+      <div class="control-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" minlength="6" placeholder="Minimum 6 characters" required />
+      </div>
+
+      <div class="control-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" minlength="6" placeholder="Re-enter your password" required />
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="lab-btn primary full">Create Account</button>
+      </div>
+    </form>
+
+    <div class="result-banner">
+      Already registered? <a href="{{ url_for('login') }}" class="auth-link">Login with your USN</a>.
     </div>
-
-    <div class="control-group">
-      <label for="usn">University Seat Number (USN)</label>
-      <input type="text" id="usn" name="usn" placeholder="e.g., 23**0**" style="text-transform: uppercase;" required />
-    </div>
-
-    <div class="control-group">
-      <label for="semester">Semester</label>
-      <select id="semester" name="semester" required>
-        <option value="">Select Semester</option>
-        <option value="1">1st Sem</option>
-        <option value="2">2nd Sem</option>
-        <option value="3">3rd Sem</option>
-        <option value="4">4th Sem</option>
-        <option value="5">5th Sem</option>
-        <option value="6">6th Sem</option>
-        <option value="7">7th Sem</option>
-        <option value="8">8th Sem</option>
-      </select>
-    </div>
-
-    <div class="control-group">
-      <label for="email">Email Address</label>
-      <input type="email" id="email" name="email" placeholder="e.g., student@gmail.com" required />
-    </div>
-
-    <div class="control-group">
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" minlength="6" placeholder="Minimum 6 characters" required />
-    </div>
-
-    <div class="control-group">
-      <label for="confirm_password">Confirm Password</label>
-      <input type="password" id="confirm_password" name="confirm_password" minlength="6" placeholder="Re-enter your password" required />
-    </div>
-
-    <div class="btn-row">
-      <button type="submit" class="lab-btn primary full">Create Account</button>
-    </div>
-  </form>
-
-  <div class="result-banner">
-    Already registered? <a href="{{ url_for('login') }}" class="auth-link">Login with your USN</a>.
   </div>
 </div>
 {% endblock %}
